@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05101c">
-<title>林火之外 · 横屏试玩</title>
+<title>林火之外 · 离线试玩</title>
 <style>*{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 :root{color-scheme:dark;--cream:#f9edce;--amber:#ffb053;--gold:#cfab70;--dim:#a7bec4;--font:"KaiTi","STKaiti","Kaiti SC","FangSong","SimSun",serif;--size:min(1vw,1.81vh)}
 body{background:#040e19;color:var(--cream);margin:0;overflow:hidden;font-family:"Microsoft YaHei","PingFang SC",sans-serif}
@@ -77,6 +77,133 @@ nav{margin-top:calc(var(--size)*4.8);display:grid;gap:calc(var(--size)*1.18);wid
 @media(max-aspect-ratio:3/2){#title{background-position:40% center}.front{left:23vw;width:38vw}.roman{font-size:1vw}nav{width:80%}.trail{font-size:2.1vw;height:6vw}}
 
 
+
+/* Cut edges, warm end grain and heavy keylines shared by the field controls. */
+:root {
+  --amber:#ffd05a;--ink:#050e15;--brass:#ca9955;
+  --board:polygon(0 9%,4% 4%,29% 3%,34% 6%,77% 2%,99% 4%,98% 16%,100% 24%,99% 54%,98% 61%,100% 89%,95% 91%,99% 97%,69% 96%,62% 99%,27% 97%,19% 95%,1% 99%,2% 86%,0 78%,1% 61%,0 39%,2% 31%);
+  --grain:repeating-linear-gradient(-62deg,transparent 0 3px,#7a48142b 3px 5px,transparent 5px 8px);
+  --veneer:linear-gradient(176deg,#fff0a3 0 8%,#ffda67 10% 52%,#ffca44 84%,#d89225 88%);
+}
+button svg{stroke-width:2.6;stroke-linejoin:bevel}
+nav{width:77%;gap:calc(var(--size)*1.02);margin-top:calc(var(--size)*4.15)}
+.trail{font-size:calc(var(--size)*1.9);height:calc(var(--size)*5.04);padding:0 10%;letter-spacing:.12em;filter:drop-shadow(0 .17em .03em #030a11)}
+.trail::before,.trail::after{clip-path:var(--board)}
+.trail::before{background:#f1cc8d}
+.trail::after{inset:4px 5px;background:linear-gradient(90deg,#122432 8%,#142934ee 19% 81%,#132633 92%),var(--grain)}
+.trail.primary::before{background:var(--veneer)}
+.trail.primary::after{display:block;inset:5% 1%;background:var(--grain);mask-image:linear-gradient(90deg,#000,transparent 17% 80%,#000)}
+.trail.primary:hover{filter:drop-shadow(0 .17em .03em #030a11) brightness(1.09)}
+.trail svg:last-child{width:1.15em;stroke-width:3}
+.links{justify-content:space-between;gap:.32em;margin-top:calc(var(--size)*.9);font-size:max(12px,calc(var(--size)*1.21));font-weight:700;width:109%;margin-left:-4.5%}
+.links button{gap:.34em;white-space:nowrap;text-shadow:1px 2px var(--ink)}
+.links svg{color:#f8c570}
+.links i{width:.34em;height:.34em;transform:rotate(45deg);background:#b1804b}
+#tools button,#touch button,#joystick,#cancel{
+  color:#ffe9bd;background:linear-gradient(160deg,#243744 0 14%,#0c1925 18% 81%,#06101b 84%);
+  border:2px solid #d1a769;box-shadow:0 0 0 3px #020912,0 4px 0 3px #020912aa,inset 0 0 0 2px #020912;
+}
+#tools button{width:2.65em;height:2.65em;border-radius:45% 52% 46% 50%}
+#tools button[data-go=menu]{color:#221713;background:var(--veneer);border-color:#ffde80}
+#touch button,#touch #throw{opacity:1;border-width:3px}
+#touch #throw{color:#ffd05a}
+#touch #joystick{border:3px solid #ffd79099;background:#07131d55}
+#joystick b{background:var(--veneer);border:3px solid #160f0c;box-shadow:0 2px 0 2px #0a0d12aa}
+#sheet{
+  --plank:repeating-linear-gradient(171deg,#04101922 0 1px,transparent 2px 8px,#6b8c9d0d 9px 10px,transparent 10px 17px);
+  background:var(--plank),linear-gradient(135deg,#203542 0,#102331 45%,#0b1a27 87%,#172d3b);
+  border:4px solid #050e15;outline:3px solid #be9357;outline-offset:-9px;
+  box-shadow:0 0 0 2px #0008,0 8px 0 2px #020912,0 18px 80px #000b,inset 0 0 0 9px #090f13,inset 0 0 65px #050e1699;
+  padding:1.8em 2.35em;color:#ffeece
+}
+#sheet h2{display:flex;gap:.45em;align-items:center;font-size:2.1em;text-shadow:.09em .09em #02070d}
+#sheet h2:before{content:'';display:block;transform:rotate(-5deg);width:.79em;height:.95em;background:#e65b2b;clip-path:polygon(48% 0,75% 46%,62% 43%,90% 69%,75% 67%,100% 89%,59% 82%,58% 100%,42% 100%,40% 82%,1% 88%,25% 63%,9% 66%,38% 41%,24% 46%)}
+#sheet .close{border-radius:45%;border:2px solid #c6a36d;box-shadow:0 0 0 3px #060e13;background:#091622;width:2.1em;height:2.1em}
+#sheet .close svg{stroke-width:3.5}
+#sheet p{color:#e1dfcd}
+#sheet small,.small{color:#c2d2cc}
+#sheet input,#atlas{border:3px solid #020911;outline:1px solid #a7875c}
+.row{border-bottom:2px dashed #8a76554f}
+#sheet hr{border-bottom:3px double #9a85567a}
+.actions button,.btn,#shelfinfo button{
+  font-weight:700;background:#122333;color:#ffebc5;
+  border:2px solid #d0ac74;border-radius:2px 5px 2px 6px;box-shadow:0 0 0 3px #050c12,0 4px 0 2px #020912bb;
+  text-shadow:1px 1px #050e15
+}
+.actions button.hot,.actions button.hot:hover,.btn.hot,.btn.hot:hover{
+  color:#241807;border-color:#ffda66;text-shadow:none;background:var(--veneer)
+}
+#sheet[data-panel=pause]{text-align:center;width:min(33em,88vw)}
+#sheet[data-panel=pause] h2,#sheet[data-panel=pause] .actions{justify-content:center}
+.pausedclock{font:bold 3.8em Georgia;letter-spacing:.04em;color:#ffd569;text-shadow:.06em .06em var(--ink);margin:.2em 0}
+#sheet[data-panel=pause] .actions{margin:1.65em 0 .4em}
+#modal:has(#sheet[data-panel=room]){background:radial-gradient(ellipse at center,#42251d,#080d14 77%)}
+#sheet[data-panel=room]{
+  width:min(96vw,133vh);font-size:clamp(12px,min(1.52vw,2.2vh),23px);max-height:100vh;
+  margin:0;padding:.4em .65em .55em;border:0;outline:0;box-shadow:none;background:none
+}
+.barnhead{display:flex;gap:1.1em;align-items:center;margin:0 .25em .65em}
+#sheet .barnhead h2{font-size:1.7em;white-space:nowrap}
+.barnhead>span{color:#ffd078;font-weight:bold;white-space:nowrap}
+.barnhead small{flex:1;text-align:center}
+.barnhead .btn{padding:.32em .85em;min-height:2.15em}
+#lodge{position:relative;border:3px solid #ac7543;box-shadow:0 0 0 4px #04090d;background:#1d1819;aspect-ratio:960/500}
+#inside{width:100%;height:100%;display:block}
+#lodge button{position:absolute;transform:translate(-50%,-50%);font-size:1.5em;color:#ffe4a17a}
+#lodge button:hover,#lodge button[aria-pressed=true]{color:var(--amber)}
+#lodge .stand{width:14.16%;height:23.6%}
+#lodge .stand:hover{background:#ffcf6617;outline:2px dashed #ffcf6666}
+#lodge .desk{left:84.58%;top:74%;width:21.35%;height:25%;align-items:flex-end}
+.desk span{background:#0a1116;color:#ffcf68;padding:.22em .6em;font-size:.66em;border:2px solid #bd8a54}
+#shelfinfo{display:flex;align-items:center;gap:1em;min-height:3.55em}
+#focus{font-weight:bold;color:var(--amber);white-space:nowrap}
+#story{font-size:.92em;color:#f1dbbc;flex:1}
+#shelfinfo button{font-size:.88em;padding:.22em .8em;white-space:nowrap}
+#keepsakes{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:.42em}
+#keepsakes button{position:relative;background:#3a271f;border:2px solid #956337;box-shadow:inset 0 0 0 2px #0a0d11}
+#keepsakes button.onstand{border-color:#ffe18d;background:#70422b}
+#keepsakes button.onstand:after{content:'';position:absolute;right:5%;top:7%;width:14%;height:14%;transform:rotate(45deg);background:#ffd472}
+#keepsakes button:hover{border-color:#ffe18d}
+#keepsakes canvas{width:100%;min-width:0;pointer-events:none}
+#keepsakes .locked{background:#151d23;border-color:#3d4142}
+#keepsakes .locked canvas{filter:brightness(.58) grayscale(100%);opacity:.65}
+@media(max-height:520px){
+  #sheet{font-size:13px;padding:1.35em 2em}
+  #sheet h2{font-size:1.65em}
+  .links{font-size:max(10px,calc(var(--size)*1.45));width:119%;margin-left:-9.5%}
+  .trail{font-size:calc(var(--size)*2.07);height:calc(var(--size)*5.5)}
+  .trail::after{inset:3px}
+  #sheet[data-panel=room]{width:min(98vw,126vh);font-size:max(10px,2.72vh)}
+  #shelfinfo{min-height:3.1em}
+  .barnhead{gap:.85em}
+  #keepsakes{gap:.28em}
+  #keepsakes button{border-width:1px}
+  #tools{gap:.84em}
+  #sheet .btn{min-height:2.3em}
+}
+@media(max-aspect-ratio:3/2){
+  nav{width:85%}.trail{font-size:2.25vw;height:6.35vw}.links{font-size:1.63vw}
+}
+
+@media(max-height:520px) and (orientation:landscape) {
+  #sheet[data-panel=daily],#sheet[data-panel=board]{padding:1.1em 1.8em;font-size:clamp(11px,3.16vh,14px)}
+  #sheet[data-panel=daily] p,#sheet[data-panel=board] p{margin:.38em 0;line-height:1.45}
+  #sheet .row{padding:.38em .1em}
+  #sheet[data-panel=daily] .actions,#sheet[data-panel=board] .actions{margin-top:.64em}
+  #sheet .row button,#sheet[data-panel=daily] .btn,#sheet[data-panel=board] .btn{padding:.28em .9em;min-height:2.15em}
+  #sheet input{padding:.28em .56em}
+}
+@media(max-height:540px) and (min-aspect-ratio:8/5) {
+  #sheet[data-panel=room]{width:min(97vw,206vh);display:grid;grid-template-columns:76% 22%;gap:1.25vh 2%;font-size:clamp(11px,3.15vh,16px);padding:.45em .8em}
+  .barnhead{grid-column:1/-1;margin-bottom:.2em}
+  #cabinet{display:flex;flex-direction:column-reverse;align-self:stretch;justify-content:flex-end}
+  #keepsakes{grid-template-columns:repeat(3,1fr);gap:.29em}
+  #shelfinfo{position:relative;align-items:baseline;gap:.55em;flex-direction:column;padding-top:.74em;line-height:1.29}
+  #shelfinfo button{position:absolute;right:1px;top:0;transform:translateY(calc(-100% - .4em));font-size:.94em;width:29%;padding:.7em 0}
+  #story{font-size:.96em}
+  #lodge{align-self:center}
+}
+
 #fileMode{position:absolute;bottom:2vh;left:3vw;font-size:clamp(11px,1vw,17px);color:#e8d3a9;background:#06131ecc;padding:.25em .65em}#fileHelp{position:fixed;inset:0;color:#ffe6ba;background:#081827f5;display:grid;place-content:center;padding:8vw;line-height:1.8;z-index:50}</style>
 </head>
 <body>
@@ -102,12 +229,13 @@ nav{margin-top:calc(var(--size)*4.8);display:grid;gap:calc(var(--size)*1.18);wid
   <symbol id="i-full" viewBox="0 0 30 30"><path d="M11 5H5v6m14-6h6v6M5 19v6h6m8 0h6v-6"/></symbol>
   <symbol id="i-map" viewBox="0 0 30 30"><path d="M3 7l8-3 8 3 8-3v19l-8 3-8-3-8 3zM11 4v19m8-16v19"/></symbol>
   <symbol id="i-close" viewBox="0 0 30 30"><path d="M6 6l18 18m-18 0L24 6"/></symbol>
-  <symbol id="i-more" viewBox="0 0 30 30"><path d="M5 8h20M5 15h20M5 22h20"/></symbol>
+  <symbol id="i-more" viewBox="0 0 30 30"><path fill="currentColor" stroke="none" d="M6 5L12 4L13 25L6 26ZM18 4L24 5L23 26L17 25Z"/></symbol>
+  <symbol id="i-cabin" viewBox="0 0 30 30"><path d="M2 15 15 4 28 15M6 13v13h18V13M11 25v-8h7v8M19 7V3h4v8M13 12h3"/></symbol>
   <symbol id="i-hand" viewBox="0 0 30 30"><path d="m9 24-6-8q0-5 4-2l3 3V6q2-5 4-1v9V4q2-5 4 0v10-8q3-4 4 0v9-5q3-3 4 1v8l-5 8H11z"/></symbol>
   <symbol id="i-throw" viewBox="0 0 30 30"><path d="m4 26 9-14 5 4zM12 12l7 5M16 12Q15 5 25 2q-2 2-2 5l5-2q-1 10-10 9z"/></symbol>
 </defs></svg>
 <canvas id="scene" aria-label="林火之外 · 夜间山路"></canvas>
-<main id="title"><small id="fileMode">横屏试玩 · 成绩仅保存在本机</small>
+<main id="title"><small id="fileMode">离线试玩 · 成绩仅保存在本机</small>
   <div id="embers"></div>
   <div class="front">
     <h1 aria-label="林火之外">
@@ -128,9 +256,9 @@ nav{margin-top:calc(var(--size)*4.8);display:grid;gap:calc(var(--size)*1.18);wid
     </h1>
     <div class="roman">BEYOND THE CAMPFIRE</div>
     <nav>
-      <button class="trail primary" data-go="practice"><svg><use href="#i-pine"/></svg>随机练习<svg><use href="#i-arrow"/></svg></button>
-      <button class="trail" data-go="daily"><svg><use href="#i-fire"/></svg>每日挑战<svg><use href="#i-arrow"/></svg></button>
-      <div class="links"><button data-go="board"><svg><use href="#i-board"/></svg>本机记录</button><i></i><button data-go="guide"><svg><use href="#i-book"/></svg>野外手册</button></div>
+      <button class="trail primary" data-go="daily"><svg><use href="#i-fire"/></svg>每日挑战<svg><use href="#i-arrow"/></svg></button>
+      <button class="trail" data-go="practice"><svg><use href="#i-pine"/></svg>练习模式<svg><use href="#i-arrow"/></svg></button>
+      <div class="links"><button data-go="room"><svg><use href="#i-cabin"/></svg>木屋</button><i></i><button data-go="board"><svg><use href="#i-board"/></svg>本机记录</button><i></i><button data-go="guide"><svg><use href="#i-book"/></svg>野外手册</button></div>
     </nav>
   </div>
 </main>
@@ -144,12 +272,12 @@ nav{margin-top:calc(var(--size)*4.8);display:grid;gap:calc(var(--size)*1.18);wid
   <button title="地图 M" data-go="map" hidden><svg><use href="#i-map"/></svg></button>
   <button title="静音 V" data-go="sound"><svg><use href="#i-sound"/></svg></button>
   <button title="全屏" data-go="full"><svg><use href="#i-full"/></svg></button>
-  <button title="菜单 Esc" data-go="menu" hidden><svg><use href="#i-more"/></svg></button>
+  <button title="暂停 P / Esc" aria-label="暂停" data-go="menu" hidden><svg><use href="#i-more"/></svg></button>
 </div>
 <div id="modal" hidden><section id="sheet" role="dialog" aria-modal="true"></section></div>
 <div id="flash" hidden role="status"></div>
 <aside id="rotate"><svg><use href="#i-pine"/></svg>请横过手机进入山林</aside>
-<div id="fileHelp"><div><b>林火之外 · 横屏试玩</b><br>如果一直停在这里，请将文件保存到电脑，再用新版 Chrome 或 Edge 打开。聊天软件的文件预览可能无法运行游戏。</div></div><script>(function(){'use strict';const modules=Object.create(null);
+<div id="fileHelp"><div><b>林火之外 · 离线试玩</b><br>如果一直停在这里，请将文件保存到电脑，再用新版 Chrome 或 Edge 打开。聊天软件的文件预览可能无法运行游戏。</div></div><script>(function(){'use strict';const modules=Object.create(null);
 modules.map=(()=>{
 const SPEED = 108, PICK = 0.65, REACH = 52, HOME = 82, LIMIT = 420, HUB = 590;
 const FIRE = 147, METER = 24;
@@ -170,7 +298,15 @@ const names = [
     '旧怀表',
     '手记',
     '红围巾',
-    '松脂'
+    '松脂',
+    '指南针',
+    '胶片相机',
+    '搪瓷杯',
+    '铜哨',
+    '旧水壶',
+    '折叠望远镜',
+    '松果挂坠',
+    '旧车票'
 ];
 const lands = [
     '松林',
@@ -203,7 +339,8 @@ function project(p, { a, b }) {
 function nearest(p, roads) {
     let road = roads[0], closest = home, gap = Infinity;
     for (const s of roads){
-        if (gap < 300 && (p.x < Math.min(s.a.x, s.b.x) - 450 || p.x > Math.max(s.a.x, s.b.x) + 450 || p.y < Math.min(s.a.y, s.b.y) - 450 || p.y > Math.max(s.a.y, s.b.y) + 450)) continue;
+        const range = gap + s.r;
+        if (range <= 0 || p.x < Math.min(s.a.x, s.b.x) - range || p.x > Math.max(s.a.x, s.b.x) + range || p.y < Math.min(s.a.y, s.b.y) - range || p.y > Math.max(s.a.y, s.b.y) + range) continue;
         const q = project(p, s), d = dist(q, p) - s.r;
         if (d < gap) {
             gap = d;
@@ -233,7 +370,7 @@ function local(arm, z, side = 0) {
         y: arm === 0 ? -z : z
     };
 }
-const sites = [
+const oldSites = [
     [
         830,
         1020,
@@ -260,7 +397,7 @@ const sites = [
         9940
     ]
 ];
-const bends = [
+const oldBends = [
     [
         0,
         -145,
@@ -304,8 +441,115 @@ const bends = [
         160
     ]
 ];
-function generate(seed) {
+const sites = [
+    [
+        806,
+        862,
+        940
+    ],
+    oldSites[1],
+    oldSites[2],
+    oldSites[3],
+    [
+        9760,
+        9810,
+        9850
+    ]
+];
+const bends = [
+    [
+        0,
+        0,
+        182,
+        50,
+        -202,
+        -262,
+        -30,
+        204,
+        312,
+        -10,
+        -264,
+        -100,
+        196,
+        316,
+        -74,
+        65
+    ],
+    [
+        0,
+        0,
+        154,
+        64,
+        -180,
+        -290,
+        -95,
+        175,
+        310,
+        14,
+        -248,
+        -144,
+        150,
+        308,
+        -80,
+        -34
+    ],
+    [
+        0,
+        0,
+        174,
+        10,
+        -264,
+        -147,
+        174,
+        288,
+        48,
+        -244,
+        -125,
+        203,
+        300,
+        -80,
+        -245,
+        -184
+    ]
+];
+function spine(arm, gates, bend, sign = 1) {
+    const [a, b, c, d, e] = gates;
+    const z = [
+        0,
+        260,
+        a,
+        1460,
+        2080,
+        2670,
+        b,
+        4120,
+        4830,
+        c,
+        6640,
+        7350,
+        d,
+        8880,
+        e,
+        10180
+    ];
+    const path = [
+        hub
+    ];
+    const slope = (i)=>(bend[i + 1] - bend[i - 1]) / (z[i + 1] - z[i - 1]);
+    for(let i = 1; i < z.length; i++){
+        if (i > 1 && i < z.length - 1) {
+            const off = (slope(i - 1) - slope(i)) * (z[i] - z[i - 1]) / 8;
+            path.push(local(arm, (z[i] + z[i - 1]) / 2, sign * ((bend[i - 1] + bend[i]) / 2 + off)));
+        }
+        path.push(local(arm, z[i], bend[i] * sign));
+    }
+    return path;
+}
+const generate = (seed)=>makeWorld(seed, false);
+const generateLegacy = (seed)=>makeWorld(seed, true);
+function makeWorld(seed, legacy) {
     const rng = random(seed), pick = (a)=>a[Math.floor(rng() * a.length)];
+    const terrain = random(seed ^ 0x65B42D);
     const roads = [
         {
             a: home,
@@ -339,6 +583,7 @@ function generate(seed) {
         }
     ];
     const spawns = [], paths = [], ledges = [];
+    const branches = [], rivers = [];
     const sheltered = seed === 314159 || seed !== 271828 && rng() < 0.5;
     const first = pick([
         0,
@@ -354,27 +599,32 @@ function generate(seed) {
         windy: false
     });
     for(let arm = 0; arm < 3; arm++){
-        const sign = rng() < 0.5 ? -1 : 1, bend = bends[(first + arm) % 3];
-        const gates = sites.map(pick);
-        const zlist = [
-            0,
-            700,
-            gates[0],
-            1870,
-            2670,
-            gates[1],
-            4680,
-            gates[2],
-            6940,
-            gates[3],
-            8970,
-            gates[4],
-            10180
-        ];
-        const sides = bend.map((v)=>v * sign);
-        sides.splice(1, 0, 0);
-        const path = zlist.map((z, i)=>local(arm, z, i === 2 ? 0 : sides[i]));
+        const sign = rng() < 0.5 ? -1 : 1, template = (first + arm) % 3;
+        const gates = (legacy ? oldSites : sites).map(pick);
+        let path;
+        if (legacy) {
+            const levels = [
+                0,
+                700,
+                gates[0],
+                1870,
+                2670,
+                gates[1],
+                4680,
+                gates[2],
+                6940,
+                gates[3],
+                8970,
+                gates[4],
+                10180
+            ];
+            const sides = oldBends[template].map((v)=>v * sign);
+            sides.splice(1, 0, 0);
+            path = levels.map((z, i)=>local(arm, z, i === 2 ? 0 : sides[i]));
+        } else path = spine(arm, gates, bends[template], sign);
+        const zlist = path.map((p)=>axis(p, arm));
         paths.push(path);
+        rivers.push(path.filter((p, i)=>zlist[i] >= 2670 && zlist[i] <= 6940));
         function at(z, offset = 0) {
             const i = zlist.findIndex((v)=>v >= z);
             const a = path[i - 1], b = path[i];
@@ -399,20 +649,38 @@ function generate(seed) {
             'gravel',
             'moss'
         ];
+        const widths = grounds.map(()=>pick([
+                98,
+                110,
+                124
+            ]));
+        const zones = [
+            700,
+            gates[0],
+            1870,
+            2670,
+            gates[1],
+            4680,
+            gates[2],
+            6940,
+            gates[3],
+            8970,
+            gates[4],
+            10180
+        ];
         for(let i = 1; i < path.length; i++){
+            const mid = (zlist[i] + zlist[i - 1]) / 2;
+            const k = legacy ? i - 1 : zones.findIndex((end)=>end >= mid);
+            const ground = !legacy && mid > 350 && mid < 1560 ? wet ? 'mud' : noisy ? 'gravel' : 'pine' : grounds[k];
             roads.push({
                 a: path[i - 1],
                 b: path[i],
-                r: pick([
-                    98,
-                    110,
-                    124
-                ]),
-                ground: grounds[i - 1],
+                r: widths[k] + (legacy ? 0 : 12),
+                ground,
                 arm
             });
         }
-        for (const [lo, hi] of [
+        const loops = legacy ? [
             [
                 1430,
                 2630
@@ -429,27 +697,79 @@ function generate(seed) {
                 8370,
                 9630
             ]
-        ]){
-            const s = rng() < 0.5 ? -1 : 1, side = pick([
+        ] : [
+            [
+                350,
+                1560
+            ],
+            [
+                1610,
+                2960
+            ],
+            [
+                2860,
+                3940
+            ],
+            [
+                4070,
+                5490
+            ],
+            [
+                5540,
+                6970
+            ],
+            [
+                6800,
+                8020
+            ],
+            [
+                8110,
+                9420
+            ],
+            [
+                9090,
+                10150
+            ]
+        ];
+        let previous = 1;
+        for (const [i, [lo, hi]] of loops.entries()){
+            const roll = i < 4 ? rng : terrain;
+            const s = roll() < 0.5 ? -1 : 1, radius = [
                 330,
                 405,
                 462
-            ]) * s, w = hi - lo;
-            const branch = [
-                at(lo),
-                at(lo + .28 * w, side * .86),
-                at(lo + .57 * w, side),
-                at(lo + .77 * w, side * .8),
-                at(hi)
-            ];
+            ][Math.floor(roll() * 3)], w = hi - lo;
+            let branch;
+            if (legacy) {
+                const side = radius * s;
+                branch = [
+                    at(lo),
+                    at(lo + .28 * w, side * .86),
+                    at(lo + .57 * w, side),
+                    at(lo + .77 * w, side * .8),
+                    at(hi)
+                ];
+            } else {
+                const side = i === 0 ? -sign * radius : (i === 2 || i === 5 || i === 7 ? -previous : s) * radius;
+                previous = Math.sign(side);
+                branch = [
+                    at(lo),
+                    at(lo + .21 * w, side * .58),
+                    at(lo + .43 * w, side),
+                    at(lo + .69 * w, side * (.73 + terrain() * .32)),
+                    at(lo + .84 * w, side * .39),
+                    at(hi)
+                ];
+            }
+            branches.push(branch);
             for(let j = 1; j < branch.length; j++)roads.push({
                 a: branch[j - 1],
                 b: branch[j],
-                r: 91,
+                r: legacy ? 91 : 109,
                 ground: 'moss',
                 arm
             });
-            if (rng() < 0.5) pits.push({
+            if (roll() < 0.5) pits.push({
                 ...branch[2],
                 windy: false
             });
@@ -514,11 +834,12 @@ function generate(seed) {
                 9410
             ]
         ]){
+            const z = pick(range), offset = pick([
+                36,
+                -40
+            ]);
             items.push({
-                ...at(pick(range), pick([
-                    36,
-                    -40
-                ])),
+                ...at(z, !legacy && z < 700 ? -47 : offset),
                 kind: 5,
                 value: 0,
                 arm
@@ -553,11 +874,12 @@ function generate(seed) {
             9590
         ]){
             if (z > 1400 && z !== 4480 && rng() < .17) continue;
+            const offset = pick([
+                -54,
+                48
+            ]);
             pits.push({
-                ...at(z, pick([
-                    -54,
-                    48
-                ])),
+                ...at(z, !legacy && z < 1400 ? 54 : offset),
                 windy: arm === windArm && z === 4480
             });
         }
@@ -589,6 +911,21 @@ function generate(seed) {
             a[1].value
         ];
     });
+    if (!legacy) {
+        const loot = random(seed ^ 0x59a152);
+        const deck = names.map((_, i)=>i).filter((i)=>i !== 0 && i !== 5);
+        const draw = (pool)=>pool.splice(Math.floor(loot() * pool.length), 1)[0];
+        const hands = arms.map(()=>Array.from({
+                length: 4
+            }, ()=>draw(deck)));
+        for (const [arm, finds] of arms.entries()){
+            const hand = [
+                ...hands[arm],
+                hands[(arm + 1) % 3][Math.floor(loot() * 4)]
+            ];
+            for (const item of finds)item.kind = draw(hand);
+        }
+    }
     return {
         roads,
         items,
@@ -597,20 +934,102 @@ function generate(seed) {
         paths,
         seed,
         sheltered,
-        ledges
+        ledges,
+        layout: legacy ? 1 : 2,
+        branches,
+        rivers
     };
 }
+function moveOnTrail(p, delta, w) {
+    const length = Math.hypot(delta.x, delta.y);
+    if (!length) return {
+        ...p
+    };
+    if (length > 12) {
+        const count = Math.ceil(length / 11), step = {
+            x: delta.x / count,
+            y: delta.y / count
+        };
+        let q = p;
+        for(let i = 0; i < count; i++)q = moveOnTrail(q, step, w);
+        return q;
+    }
+    const target = {
+        x: p.x + delta.x,
+        y: p.y + delta.y
+    };
+    if (Math.abs(target.y) < 170 && target.x < 106) {
+        target.x = Math.max(-64, target.x);
+        if (target.y < -33) {
+            if (p.x >= 106) target.x = 106;
+            else target.y = -33;
+        }
+    }
+    let best = p, error = length;
+    for (const road of w.roads){
+        const { a, b, r } = road;
+        if (p.x < Math.min(a.x, b.x) - r - 12 || p.x > Math.max(a.x, b.x) + r + 12 || p.y < Math.min(a.y, b.y) - r - 12 || p.y > Math.max(a.y, b.y) + r + 12) continue;
+        const q = project(target, road), d = dist(q, target);
+        if (d <= r) return target;
+        if (d - r >= error || dist(p, project(p, road)) > r + 1e-6) continue;
+        const k = (r - 1e-7) / d;
+        const slide = {
+            x: q.x + (target.x - q.x) * k,
+            y: q.y + (target.y - q.y) * k
+        };
+        if (dist(slide, p) > length + 1e-8) continue;
+        best = slide;
+        error = d - r;
+    }
+    return {
+        x: best.x,
+        y: best.y
+    };
+}
+function wayHome(p, w) {
+    const { road, closest } = nearest(p, w.roads);
+    const arm = road.arm;
+    if (arm < 0 || Math.abs(p.y) < 88 && p.x <= HUB + 95) return home;
+    const side = road.ground === 'moss' ? w.branches.find((b)=>b.includes(road.a)) : undefined;
+    const main = w.paths[arm];
+    let back = 116;
+    let from = closest;
+    function follow(path, level) {
+        for(let i = path.length - 1; i >= 0; i--){
+            const q = path[i];
+            if (axis(q, arm) >= level) continue;
+            const d = dist(from, q);
+            if (d >= back) {
+                const k = back / d;
+                return {
+                    x: from.x + (q.x - from.x) * k,
+                    y: from.y + (q.y - from.y) * k
+                };
+            }
+            back -= d;
+            from = q;
+        }
+    }
+    if (side) {
+        const q = follow(side, axis(from, arm) + .001);
+        if (q) return q;
+    }
+    return follow(main, axis(from, arm) + .001) ?? hub;
+}
 
-return {HOME,SPEED,PICK,REACH,LIMIT,FIRE,METER,home,dist,nearest,clamp,depth,names,lands,HUB,rangerSpot,random,hub,generate};})();
+return {HOME,SPEED,PICK,REACH,LIMIT,FIRE,METER,home,dist,nearest,clamp,depth,names,lands,HUB,rangerSpot,moveOnTrail,random,hub,wayHome,generate,generateLegacy};})();
 modules.rules=(()=>{
-const { HOME, SPEED, PICK, REACH, LIMIT, FIRE, METER, home, dist, nearest, clamp, depth, names, lands, HUB, rangerSpot }=modules.map;
+const { HOME, SPEED, PICK, REACH, LIMIT, FIRE, METER, home, dist, nearest, clamp, depth, names, lands, HUB, rangerSpot, moveOnTrail }=modules.map;
 const TAU = Math.PI * 2;
 function initial(w, peaceful = false) {
     return {
         rev: 0,
         seed: w.seed,
+        layout: w.layout,
         peaceful,
         started: 0,
+        pausedAt: 0,
+        pausedTotal: 0,
         hp: 3,
         score: 0,
         resin: 2,
@@ -735,7 +1154,7 @@ function componentArea(all) {
     return Math.round(sum / METER ** 2);
 }
 function finish(s, result) {
-    if (s.result || result === 'escaped' && (!s.home || !s.started || !s.hp)) return;
+    if (s.result || result === 'escaped' && (!s.home || !s.started || !s.hp || s.pausedAt)) return;
     s.result = result;
     s.trace.push([
         Math.round(s.p.x),
@@ -747,8 +1166,25 @@ const clues = [
     '登山牌背后刻着阿远的名字。',
     '表停在凌晨三点，玻璃上有爪痕。',
     '手记末行写着「那东西会学我说话」。',
-    '围巾还挂在矮松上，地上却没有脚印。'
+    '围巾还挂在矮松上，地上却没有脚印。',
+    '割开的松皮下，凝着一滴琥珀色的光。',
+    '指南针的玻璃裂了，裂缝刚好指向北岭。',
+    '相机只剩最后一张底片。阿远一直留着它，等我们合影。',
+    '杯沿有个磕痕。阿远说，这是为了认出自己的杯子。',
+    '铜哨被苔藓堵住了。那我刚才听见的是谁？',
+    '壶里还有半壶水，软木塞却冻死了。',
+    '从镜筒望出去，山对面也有人举着灯。',
+    '阿远用红绳串起的松果，原来一直挂在背包上。',
+    '回程票上写着明天的日期。只买了一张。'
 ];
+function setPause(s, paused, now) {
+    if (s.result || !!s.pausedAt === paused) return;
+    if (paused) s.pausedAt = now;
+    else {
+        if (s.started) s.pausedTotal += Math.max(0, now - s.pausedAt);
+        s.pausedAt = 0;
+    }
+}
 function aim(p, q) {
     const k = Math.min(1, 315 / Math.max(1, dist(p, q)));
     return {
@@ -758,14 +1194,14 @@ function aim(p, q) {
 }
 function tick(s, w, input, now, dt) {
     const cues = [];
-    if (s.result) return cues;
+    if (s.result || s.pausedAt) return cues;
     const say = (name, pan = 0, volume = 1)=>cues.push({
             name,
             pan,
             volume
         });
     if (s.started) {
-        s.left = clamp(LIMIT - (now - s.started) * .001, 0, s.left);
+        s.left = clamp(LIMIT - (now - s.started - (s.pausedTotal || 0)) * .001, 0, s.left);
         s.time = LIMIT - s.left;
         if (!s.left) {
             finish(s, s.home ? 'escaped' : 'failed');
@@ -804,7 +1240,7 @@ function tick(s, w, input, now, dt) {
         if (item.value) {
             s.score += item.value;
             s.clue = clues[item.kind];
-            message(s, '+' + item.value + ' ／ 回木屋才计分', 1.8);
+            message(s, names[item.kind] + ' +' + item.value + ' ／ 回木屋才计分', 1.8);
         } else {
             s.resin++;
             message(s, '松脂 +1', 1.35);
@@ -900,21 +1336,10 @@ function tick(s, w, input, now, dt) {
     let stride = 0;
     if (mag > .08 && !s.pickup && dt) {
         const travel = SPEED * dt / Math.max(1, mag);
-        const q = {
-            x: p.x + input.x * travel,
-            y: p.y + input.y * travel
-        };
-        const n = nearest(q, w.roads);
-        if (n.gap > 0) {
-            const k = n.gap / (n.road.r + n.gap);
-            q.x += (n.closest.x - q.x) * k;
-            q.y += (n.closest.y - q.y) * k;
-        }
-        if (q.x < -64) q.x = -64;
-        if (q.x < 106 && q.y < -33) {
-            if (p.x >= 106) q.x = 106;
-            else q.y = -33;
-        }
+        const q = moveOnTrail(p, {
+            x: input.x * travel,
+            y: input.y * travel
+        }, w);
         const d = dist(p, q);
         if (d <= SPEED * dt + .0001) {
             stride = d;
@@ -1068,7 +1493,7 @@ function tick(s, w, input, now, dt) {
     return cues;
 }
 
-return {aim,nearby,protectedAt,tick,initial,finish};})();
+return {aim,nearby,protectedAt,clues,tick,initial,finish,setPause};})();
 modules.terrain=(()=>{
 const { random, nearest, depth }=modules.map;
 function poly(c, color, line, w, ...coords) {
@@ -1158,7 +1583,7 @@ const palette = {
     pine: '#37434a',
     gravel: '#465360',
     mud: '#244251',
-    moss: '#2c4943'
+    moss: '#37564a'
 };
 const tileSize = 480;
 function paint(w, X, Y) {
@@ -1179,8 +1604,7 @@ function paint(w, X, Y) {
     ])for (const { a, b, r, ground } of roads){
         line(c, border === 32 ? '#0c1823' : border ? '#1c323a' : palette[ground], 2 * r + border, a.x, a.y, b.x, b.y);
     }
-    for (const path of w.paths){
-        const bed = path.slice(4, 9);
+    for (const [arm, bed] of w.rivers.entries()){
         if (bed.every((p)=>Math.abs(X + 240 - p.x) > 1900 || Math.abs(Y + 240 - p.y) > 1900)) continue;
         for (const [width, color] of [
             [
@@ -1201,7 +1625,7 @@ function paint(w, X, Y) {
             c.beginPath();
             let phase = 0;
             for(let j = 1; j < bed.length; j++){
-                const a = bed[j - 1], b = bed[j], east = Math.abs(b.x - a.x) > Math.abs(b.y - a.y);
+                const a = bed[j - 1], b = bed[j], east = arm === 1;
                 for(let step = 0; step < 26; step++){
                     const u = step / 26, t = phase++, d = 52 * Math.sin(t * .103) + Math.sin(t * .49) * 11;
                     c.lineTo(a.x + (b.x - a.x) * u + (east ? 0 : d), a.y + (b.y - a.y) * u + (east ? d : 0));
@@ -1211,7 +1635,7 @@ function paint(w, X, Y) {
         }
         const water = random(w.seed + bed[1].x);
         for(let j = 1; j < bed.length; j++){
-            const a = bed[j - 1], b = bed[j], east = Math.abs(b.x - a.x) > Math.abs(b.y - a.y);
+            const a = bed[j - 1], b = bed[j], east = arm === 1;
             for(let step = 0; step < 100; step++){
                 const u = step / 100, t = (j - 1 + u) * 26, d = 52 * Math.sin(t * .103) + Math.sin(t * .49) * 11 + water() * 43 - 21;
                 const x = a.x + (b.x - a.x) * u + (east ? 0 : d), y = a.y + (b.y - a.y) * u + (east ? d : 0);
@@ -1279,7 +1703,7 @@ class Forest {
     draw(c, w, x, y, width, height) {
         for(let y0 = Math.floor(y / tileSize) * tileSize; y0 <= y + height; y0 += tileSize){
             for(let x0 = Math.floor(x / tileSize) * tileSize; x0 <= x + width; x0 += tileSize){
-                const key = w.seed + ',' + x0 + ',' + y0;
+                const key = w.layout + ',' + w.seed + ',' + x0 + ',' + y0;
                 let tile = this.tiles.get(key);
                 if (!tile) {
                     tile = paint(w, x0, y0);
@@ -1823,18 +2247,117 @@ function relic(c, kind, time) {
             line(c, '#ffaf5d', 2, -9, -9, -2, -11, 4, -10);
             line(c, bone, 2.5, 6, -10, 2, -5);
             break;
-        default:
+        case 5:
             plate(c, 'M-10 11 L-12 1 -1 -15 4 -8 9 -7 12 5 7 12 -2 15Z', '#ed7e1b', ink, 2.6);
             plate(c, 'M-10 1 L-1 -13 3 -7 -2 1 -9 7Z', gold, ink, 0);
             plate(c, 'M-9 8 L-1 3 7 8 2 12 -3 13Z', '#aa3c1c', ink, 0);
             plate(c, 'M0 2 L4 -6 8 -5 10 4 7 8Z', '#ffae24', ink, 0);
             line(c, '#fff6c2', 2.4, -7, 1, -2, -8);
             line(c, gold, 1.4, 7, 9, 10, 5);
+            break;
+        case 6:
+            dot(c, 6, -12, 4, 4, '', ink, 4);
+            dot(c, 6, -12, 4, 4, '', '#e7b872', 1.5);
+            plate(c, 'M-14 -5 L-6 -13 6 -13 14 -5 14 7 6 14 -6 14 -14 6Z', '#c08443', ink, 2);
+            dot(c, 0, .5, 11.8, 11.8, '#274550', ink, 1.6);
+            for(let j = 0; j < 12; j++)line(c, bone, .8, cos(j * PI / 6) * 10, sin(j * PI / 6) * 10, cos(j * PI / 6) * 8.5, sin(j * PI / 6) * 8.5);
+            plate(c, 'M-9 -4 L2 -2 9 4 -1 3Z', '#8eafb2', ink, .8);
+            plate(c, 'M6 -9 L-3 -2 3 2Z', '#fa5735', ink, 1);
+            plate(c, 'M-6 10 L-3 -2 3 2Z', bone, ink, 1);
+            dot(c, 0, 0, 1.8, 1.8, gold, ink, .8);
+            break;
+        case 7:
+            plate(c, 'M-12 -6 L-12 -12 -7 -12 -7 -7Z', bone, ink, 1.8);
+            plate(c, 'M-15 10 L-15 -7 -5 -8 -2 -13 6 -13 9 -8 15 -7 15 11 -13 12Z', '#bdc7ba', ink, 2.4);
+            plate(c, 'M-14 -2 L14 -3 14 8 -14 9Z', '#384046', ink, 1);
+            line(c, bone, 1.3, -13, -6, -7, -6);
+            line(c, '#8c9b8e', 1.4, -11, 1, -11, 5);
+            line(c, ink, 1.6, 1, -10, 4, -10);
+            dot(c, 3, 2, 8.5, 8.5, '#af7142', ink, 1.6);
+            dot(c, 3, 2, 6.4, 6.4, '#335063', ink, 1.3);
+            dot(c, 4, 3, 3.8, 3.8, ink);
+            dot(c, 1, 0, 2.2, 2.2, '#b3ecf4');
+            dot(c, 6, 5, 1, 1, bone);
+            dot(c, -7, -4, 1.3, 1.3, coral);
+            break;
+        case 8:
+            plate(c, 'M6 -6 Q19 -10 16 0 Q15 7 7 9 L7 4 Q12 3 12 -1 L6 -1Z', bone, ink, 2);
+            plate(c, 'M-13 -9 L9 -9 8 10 Q-1 15 -11 10Z', '#fff0cd', ink, 2.2);
+            plate(c, 'M5 -7 L8 -7 7 9 Q3 12 -9 10 L-8 8 3 7Z', '#a3b6ad', ink, 0);
+            dot(c, -2, -9, 11.6, 4.1, '#914721', '#1e4359', 2.7);
+            line(c, '#ffa84e', 1.3, -10, -9, -7, -10, -4, -10);
+            plate(c, 'M-9 5 L-4 -2 1 5Z M-3 5 L1 0 4 5Z', '#286873', ink, .55);
+            line(c, '#b32c24', 1.6, -9, 8, 2, 8);
+            break;
+        case 9:
+            plate(c, 'M-9 1 Q-20 13 -11 15 Q0 18 3 10', '', '#dd522b', 2.8);
+            plate(c, 'M-9 3 Q-16 14 -10 14 Q-1 14 0 9', '', '#f59541', 1);
+            dot(c, -11, 5, 4.6, 4.6, '', '#e5c488', 2);
+            plate(c, 'M-11 -3 L10 -14 15 -9 1 4 Q-6 14 -13 5Z', '#cf782b', ink, 2);
+            plate(c, 'M-10 -2 L9 -12 11 -10 -3 2Z', gold, ink, .9);
+            plate(c, 'M1 -5 L4 -7 6 -5 3 -3Z', ink, ink, .8);
+            dot(c, -6, 2, 8, 7.5, '#ffb73b', ink, 1.5);
+            dot(c, -6, 2, 5, 4.7, '#9e541e', '#fae588', 1);
+            line(c, bone, 1.6, -11, 0, -9, -3, -6, -4);
+            break;
+        case 10:
+            plate(c, 'M-5 -14 Q-17 -15 -11 -2', '', '#bc6540', 2.4);
+            plate(c, 'M-5 -10 L-5 -15 4 -15 4 -10Z', '#c4c7af', ink, 1.8);
+            plate(c, 'M-6 -9 Q-14 -4 -12 9 Q-9 16 8 13 Q14 11 11 -4 L5 -9Z', '#7b946b', ink, 2.4);
+            plate(c, 'M7 -6 Q15 10 6 12 L-6 12 -7 8 4 8Z', '#3c6158', ink, 0);
+            line(c, '#c5d393', 1.5, -10, 2, -9, -3, -6, -6);
+            line(c, '#724323', 3, -11, -1, 11, 3);
+            line(c, '#eeb572', 1, -11, -2, 10, 2);
+            plate(c, 'M-3 -2 L3 -1 2 4 -4 3Z', '#eaa04c', ink, 1.1);
+            break;
+        case 11:
+            plate(c, 'M-12 -5 Q-12 -18 -1 -15 Q9 -15 9 -8', '', '#c1844d', 1.8);
+            plate(c, 'M-10 -5 L10 -6 10 4 -10 4Z', '#cfb17d', ink, 1.7);
+            for (const side of [
+                -1,
+                1
+            ]){
+                c.save();
+                c.scale(side, 1);
+                plate(c, 'M2 -10 L11 -10 11 -3 15 6 3 9 4 1 2 -3Z', '#616f65', ink, 1.9);
+                line(c, '#c2c8a2', 1.5, 4, -7, 10, -7);
+                line(c, '#d6a05b', 2, 5, -2, 11, -3);
+                dot(c, 9, 7, 6.8, 6.3, '#b78a54', ink, 1.5);
+                dot(c, 9, 7, 4.9, 4.6, '#346780', ink, 1.2);
+                dot(c, 7.8, 5.5, 1.6, 1.6, '#cbfcfa');
+                c.restore();
+            }
+            dot(c, 0, 1, 2.5, 2.5, '#bb7441', ink, 1.5);
+            break;
+        case 12:
+            plate(c, 'M-2 -7 Q-12 -18 -4 -17 Q10 -17 1 -7', '', '#e4b765', 2);
+            plate(c, 'M-10 -2 L-9 5 -2 14 3 14 10 3 9 -4 3 -9 -5 -8Z', '#653921', ink, 2);
+            for(let i = 0; i < 4; i++){
+                const y = i * 4 - 4;
+                for(let j = -1; j <= 1; j++){
+                    const x = j * (6 - i * .8);
+                    shape(c, j === 1 ? '#a45f2a' : '#d78a38', ink, .9, x - 3, y - 2, x + 3, y - 2, x + 2, y + 1, x, y + 3, x - 3, y);
+                    line(c, bone, .8, x - 1, y - 1, x + 1, y - 1);
+                }
+            }
+            plate(c, 'M-1 -7 Q5 -16 14 -11 Q8 -4 -1 -7Z', '#86ab5c', ink, 1.2);
+            line(c, '#355a46', 1, 1, -8, 10, -11);
+            break;
+        case 13:
+            plate(c, 'M-15 -10 L15 -10 15 -4 Q10 0 15 3 L15 11 -15 11 -15 4 Q-10 0 -15 -3Z', '#fed596', ink, 2);
+            plate(c, 'M-14 -9 L14 -9 14 -5 -14 -5Z', '#b3421d', ink, 0);
+            line(c, '#994524', 1.3, -12, 8, 12, 8);
+            for(let i = 0; i < 4; i++)line(c, '#914621', .9, 7, -8 + 5 * i, 7, -6 + 5 * i);
+            plate(c, 'M-10 4 L-6 -2 -4 0 -1 -3 4 4Z', '#374854', ink, .5);
+            line(c, '#735134', 1, 10, -3, 10, 4);
+            break;
     }
-    const p = sin(time * 2.7 + kind * 3);
+    const p = sin(time * 2.7 + kind * 2.1);
     if (p > 0) {
-        line(c, '#fff9dc', 1.7, 12 - 4 * p, -12, 12 + 4 * p, -12);
-        line(c, '#fff9dc', 1.7, 12, -12 - 6 * p, 12, -12 + 6 * p);
+        c.translate(13, -12);
+        c.scale(p, p);
+        plate(c, 'M0 -6 L1 -1 5 0 1 1 0 6 -1 1 -5 0 -1 -1Z', '#fff9dc', ink, 0);
+        dot(c, -4, -4, .7, .7, '#ffdd91');
     }
     c.restore();
 }
@@ -1965,7 +2488,583 @@ function desk(c, time) {
     c.restore();
 }
 
-return {cabin,hero,beast,pit,relic,desk,ranger,shelter};})();
+return {plate,shape,line,dot,glow,relic,lantern,cabin,hero,beast,pit,desk,ranger,shelter};})();
+modules.interior=(()=>{
+const { plate, shape, line, dot, glow, relic, lantern }=modules.sprites;
+const { sin, cos, PI } = Math;
+const black = '#100e14', deep = '#211617', copper = '#a36035';
+const gold = '#f5b957', light = '#ffecad';
+const stands = [
+    155,
+    287
+].flatMap((y)=>[
+        330,
+        480,
+        630
+    ].map((x)=>({
+            x,
+            y
+        })));
+function layer(c) {
+    c.save();
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+}
+function rect(c, x, y, w, h, color) {
+    c.fillStyle = color;
+    c.fillRect(x, y, w, h);
+}
+function fade(c, x, y, w, h, start, end) {
+    const g = c.createLinearGradient(x, y, x, y + h);
+    g.addColorStop(0, start);
+    g.addColorStop(1, end);
+    c.fillStyle = g;
+    c.fillRect(x, y, w, h);
+}
+function nail(c, x, y) {
+    dot(c, x, y, 3.2, 3.2, '#af7147', black, 1.5);
+    line(c, '#562f25', 1, x - 1.2, y + 1, x + 1.2, y - 1);
+}
+function plank(c, x, y, w, h, color) {
+    layer(c);
+    c.translate(x, y);
+    shape(c, color, black, 2.4, 0, 1, w, -.6, w - 1, h, 3, h + 1);
+    line(c, '#efad685c', 1.7, 3, 3, w * .48, 2, w - 3, 2);
+    line(c, '#180f18a1', 2, 4, h - 2, w * .7, h - 3, w - 3, h - 2);
+    const count = Math.ceil((h - 6) * w / 530);
+    for(let i = 0; i < count; i++){
+        const t = i * 6.7 + x * .9 + y * .23;
+        const len = Math.min(w * .5, 9 + 42 * Math.abs(sin(t * 3.8)));
+        const a = 3 + (w - len - 6) * Math.abs(sin(t * .8)), b = 4 + (h - 8) * Math.abs(cos(t * 3));
+        line(c, i % 3 === 0 ? '#e59a524b' : '#180f167b', 1.2, a, b, a + len * .46, b + sin(t), a + len, b + .4);
+    }
+    c.restore();
+}
+function walls(c) {
+    rect(c, 0, 0, 960, 500, black);
+    for(let i = 0; i < 11; i++){
+        const y = i * 34;
+        plank(c, -8, y, 504, 34, i % 2 ? '#5b3325' : '#47281f');
+        plank(c, 480, y, 490, 34, i % 2 ? '#3c2826' : '#462a24');
+    }
+    fade(c, 0, 0, 960, 365, '#120f1ad9', '#160c1055');
+    fade(c, 0, 361, 960, 139, '#301e1d', '#84512d');
+    for(let i = -7; i < 8; i++){
+        const a = 480 + 81 * i, b = 480 + 151 * i;
+        line(c, black, 3, a, 362, b, 501);
+        line(c, '#c5824b', 1.3, a + 4, 365, b + 6, 501);
+        for(let j = 1; j <= 8; j++){
+            const t = sin(i * 3.3 + j * 23) * .3 + .44;
+            const x = a + j * 9 + (b - a + j * 7) * t, y = 362 + t * 139;
+            line(c, j % 4 ? '#261720a1' : '#eb99513f', 1.7, x, y, x + i * 4 + j * .5, y + 8, x + i * 12 + j * 1.25, y + 24);
+        }
+        const t = (i * 13 + 96) % 5 * .16 + .16;
+        const x = a + (b - a) * t, y = 362 + t * 139;
+        line(c, deep, 2, x, y, x + 81 + 70 * t, y);
+    }
+    plate(c, 'M290 395 L645 395 780 515 163 515Z', '#772e24', black, 4);
+    plate(c, 'M301 402 L638 402 754 515 185 515Z', '#a54f31', '#d9904e', 2);
+    plate(c, 'M309 414 L628 414 715 511 223 511Z', '#6e312a', '#401e20', 3);
+    for(let i = -5; i <= 5; i++){
+        const x = 469 + 29 * i;
+        shape(c, '#e1a15e', deep, 1.5, x - 12, 408, x, 404, x + 12, 408, x, 412);
+        const u = 469 + 37 * i;
+        shape(c, '#cb854d', deep, 2, u - 16, 451, u - i * 3, 436, u + 16, 451, u + i * 3, 469);
+        line(c, '#5b2823', 3, u, 447, u + 2, 453);
+    }
+    for(let i = 0; i < 29; i++)line(c, '#e4b06c', 2, 291 + i * 12, 395, 287 + i * 12, 390);
+    for (const x of [
+        0,
+        215,
+        720,
+        945
+    ]){
+        layer(c);
+        c.translate(x + 25, 0);
+        c.rotate(PI / 2);
+        plank(c, -5, 0, 372, 29, '#46261d');
+        for (const y of [
+            74,
+            337
+        ])nail(c, y, 14);
+        c.restore();
+    }
+    plate(c, 'M0 0 L37 0 3 119 -8 134Z M960 0 L915 0 963 132Z', '#33201e', black, 5);
+    plank(c, -5, 3, 970, 35, '#43251d');
+    blackBeam(c, 0, 52, 960);
+    for (const x of [
+        222,
+        737
+    ]){
+        layer(c);
+        c.translate(x, 46);
+        const sign = x > 480 ? -1 : 1;
+        c.scale(sign, 1);
+        plate(c, 'M-5 69 L-86 0 -48 0 -5 40Z', '#543122', black, 3);
+        line(c, '#a06038', 1.9, -8, 60, -70, 7);
+        nail(c, -52, 12);
+        c.restore();
+    }
+}
+function blackBeam(c, x, y, w) {
+    rect(c, x, y - 16, w, 16, '#0b0c12d9');
+    line(c, '#895438', 1.5, x, y - 14, x + w, y - 14);
+}
+function windowView(c) {
+    layer(c);
+    c.translate(841, 165);
+    glow(c, 0, 0, 200, '#448bc17c');
+    plate(c, 'M-87 -86 L84 -86 84 87 -86 88Z', '#482923', black, 6);
+    rect(c, -77, -77, 154, 152, '#0a2940');
+    fade(c, -76, -76, 152, 151, '#08192e', '#5894ac');
+    glow(c, 27, -38, 70, '#a8e7fb88');
+    dot(c, 27, -38, 22, 22, '#ffefc0', '#c0e3da', 1.3);
+    for (const [x, y, r] of [
+        [
+            13,
+            -42,
+            4
+        ],
+        [
+            19,
+            -49,
+            3
+        ],
+        [
+            24,
+            -52,
+            2
+        ],
+        [
+            23,
+            -26,
+            3
+        ],
+        [
+            32,
+            -24,
+            2
+        ],
+        [
+            38,
+            -41,
+            5
+        ]
+    ]){
+        dot(c, x, y, r, r * .86, '#b7a46d3d');
+    }
+    for(let i = 0; i < 41; i++){
+        const x = sin(i * 12) * 72, y = -70 + Math.abs(cos(i * 53)) * 67;
+        if (Math.hypot(x - 27, y + 38) > 24) dot(c, x, y, i % 7 === 0 ? 1.4 : .66, .84, '#cfebea');
+    }
+    plate(c, 'M-76 8 L-31 -37 15 16 45 -12 76 13 76 70 -76 70Z', '#29485d', black, 1.5);
+    plate(c, 'M-76 9 L-31 -37 -10 -14 -28 -23 -21 -8 -37 -19 -43 -9 -43 -15 -66 5Z M27 4 L45 -12 59 1 45 -5 37 6 39 -1Z', '#a0c7ce', black, 0);
+    for(let j = 0; j < 2; j++){
+        for(let i = 0; i < 9; i++){
+            const x = -65 + i * 16, h = (j === 0 ? 40 : 26) + sin(i * 3.4 + j * 17) * 15;
+            const y = (j === 0 ? 43 : 69) - h;
+            shape(c, j === 0 ? '#132e42' : '#081926', black, 0, x - 12, y + h, x - 6, y + h * .53, x - 9, y + h * .57, x - 3, y + h * .3, x - 6, y + h * .4, x, y, x + 6, y + h * .39, x + 3, y + h * .31, x + 10, y + h * .69, x + 7, y + h * .64, x + 12, y + h, x + 2, y + h, x + 2, 73, x - 3, 73, x - 3, y + h);
+        }
+    }
+    plate(c, 'M-76 42 L-10 -76 2 -76 -64 43Z M-70 67 L14 -76 19 -76 -63 67Z', '#b9eff319', black, 0);
+    for (const x of [
+        -76,
+        0,
+        76
+    ]){
+        line(c, black, 11, x, -79, x, 76);
+        line(c, '#513533', 6, x, -78, x, 76);
+        line(c, '#71929c', 1.8, x + 4, -78, x + 4, 74);
+    }
+    for (const y of [
+        -78,
+        0,
+        76
+    ]){
+        line(c, black, 11, -82, y, 81, y);
+        line(c, '#52352b', 6, -82, y, 81, y);
+        line(c, '#77919b', 1.5, -77, y - 3, 76, y - 3);
+    }
+    plank(c, -94, -95, 188, 15, '#633925');
+    plank(c, -95, 81, 189, 17, '#663c27');
+    line(c, '#bad6cd', 2.2, -87, 82, 82, 82);
+    plate(c, 'M50 -78 Q45 -26 76 25 L58 79 71 73 84 77 91 68 88 18 91 -78Z', '#6a2426', black, 3.7);
+    line(c, '#b74c31', 3, 56, -75, 60, -30, 76, 16);
+    line(c, '#411622', 4, 71, -76, 70, -39, 78, 7);
+    line(c, '#ad412e', 3, 79, -75, 82, -2);
+    line(c, black, 9, 73, 19, 89, 17);
+    line(c, gold, 5, 73, 19, 89, 17);
+    line(c, '#bd4b2e', 2.5, 77, 26, 69, 68);
+    c.restore();
+}
+function hearth(c) {
+    layer(c);
+    c.translate(116, 340);
+    glow(c, 0, -63, 252, '#e7732388');
+    plate(c, 'M-94 20 L-93 -148 -61 -253 54 -253 89 -142 93 20Z', '#563737', black, 5);
+    for(let j = 0; j < 5; j++){
+        const y = -248 + j * 19, w = 54 + j * 6;
+        for(let i = 0; i < 3; i++){
+            const l = -w + 2 * i * w / 3, r = l + 2 * w / 3;
+            shape(c, [
+                '#694536',
+                '#60413b',
+                '#493638'
+            ][(i + j) % 3], black, 2.5, l, y, r - 2, y + 1, r + 4, y + 17, l - 4, y + 18);
+            line(c, '#b27450', 1.4, l + 4, y + 4, r - 5, y + 4);
+        }
+    }
+    plate(c, 'M-29 -222 L-11 -228 0 -234 13 -228 27 -223 22 -189 0 -176 -22 -188Z', '#623722', black, 3);
+    line(c, '#b87943', 1.5, -23, -217, 0, -228, 20, -217);
+    for (const side of [
+        -1,
+        1
+    ]){
+        layer(c);
+        c.scale(side, 1);
+        plate(c, 'M1 -199 Q22 -200 38 -219 L38 -241 33 -229 27 -232 31 -222 20 -212 20 -234 15 -228 14 -213 2 -205Z', '#dfb780', black, 2.6);
+        line(c, '#ffe8ac', 1, 13, -208, 25, -215, 35, -223);
+        c.restore();
+    }
+    plate(c, 'M-9 -204 L0 -210 9 -204 5 -190 -5 -190Z', '#cda273', black, 2);
+    for(let j = 0; j < 7; j++){
+        const y = -141 + j * 22;
+        for(let i = 0; i < 5; i++){
+            const x = -90 + i * 36;
+            const color = [
+                '#765040',
+                '#87563b',
+                '#533635',
+                '#654138'
+            ][(i * 3 + j * 3) % 4];
+            shape(c, color, black, 2.6, x, y + 2, x + 32, y - 1, x + 36, y + 3, x + 35, y + 19, x + 6, y + 21, x, y + 16);
+            line(c, '#bc7247', 1.5, x + 3, y + 4, x + 28, y + 2);
+            line(c, '#392126', 1.5, x + 20, y + 16, x + 30, y + 10);
+        }
+    }
+    plate(c, 'M-75 8 L-74 -74 Q-69 -122 0 -125 Q63 -124 73 -74 L75 9Z', '#250f16', black, 4);
+    for(let j = 0; j < 11; j++){
+        const a = PI * (j / 11 - 1), b = a + PI / 11;
+        shape(c, j % 2 ? '#7c4433' : '#976348', black, 2.5, 60 * cos(a), -65 + 44 * sin(a), 81 * cos(a), -65 + 66 * sin(a), 81 * cos(b), -65 + 66 * sin(b), 60 * cos(b), -65 + 44 * sin(b));
+        line(c, '#ffc476', 2, 61 * cos(a + .04), -65 + 45 * sin(a + .04), 61 * cos(b - .04), -65 + 45 * sin(b - .04));
+    }
+    for (const side of [
+        -1,
+        1
+    ]){
+        for(let j = 0; j < 3; j++){
+            const y = -65 + j * 24;
+            shape(c, j % 2 ? '#7c4433' : '#976348', black, 2.2, side * 60, y, side * 81, y, side * 82, y + 24, side * 60, y + 24);
+            line(c, '#df8e50', 2, side * 62, y + 4, side * 62, y + 20);
+        }
+    }
+    plank(c, -102, -161, 202, 20, '#884327');
+    line(c, '#fcba60', 2, -96, -159, 94, -160);
+    plate(c, 'M-93 6 L92 6 108 27 101 37 -103 37 -109 26Z', '#56352a', black, 4);
+    line(c, '#d17a43', 3, -102, 25, 98, 25);
+    for(let j = 0; j < 4; j++){
+        const x = -45 + j * 26;
+        shape(c, '#9b3e1f', black, 3, x, -3, x + 18, -24, x + 34, -23, x + 16, 4);
+        dot(c, x, -1, 10, 8, '#e76c2d', black, 2.5);
+        dot(c, x, -1, 6, 5, '', '#521c1b', 2);
+    }
+    plate(c, 'M43 -177 Q42 -200 54 -200 Q70 -200 67 -178', '', '#c99656', 3);
+    plate(c, 'M39 -164 L34 -175 29 -181 35 -183 42 -178 47 -186 62 -186 71 -175 69 -163Z', '#2a5052', black, 3);
+    line(c, '#78aa92', 2.5, 43, -167, 41, -174, 48, -181, 55, -182);
+    line(c, black, 4, 43, -185, 65, -185);
+    dot(c, 54, -189, 4, 4, '#c48747', black, 2);
+    for(let row = 0; row < 3; row++){
+        for(let j = 0; j < 4 - row; j++){
+            const x = -97 + j * 22 + row * 11, y = 71 - row * 16;
+            shape(c, '#633725', black, 2.8, x - 8, y - 8, x + 18, y - 23, x + 28, y - 17, x + 26, y - 7, x + 4, y + 9);
+            line(c, '#bd7240', 2, x - 3, y - 7, x + 17, y - 19);
+            dot(c, x, y, 12, 10, '#cb8749', black, 3);
+            dot(c, x, y, 7.3, 6.4, '', '#693728', 1.5);
+            dot(c, x, y, 3, 3, '#74412e');
+            line(c, black, 1.4, x + 6, y - 7, x + 3, y - 3);
+        }
+    }
+    c.restore();
+}
+function blaze(c, time) {
+    layer(c);
+    c.translate(116, 329);
+    glow(c, 0, -26, 121 + 8 * sin(time * 8), '#fb5428ac');
+    glow(c, 0, 4, 232 + 16 * sin(time * 4), '#ff8f313b');
+    for(let j = 0; j < 6; j++){
+        const x = -37 + j * 14;
+        const t = time * (6 + j * .5) + 3 * j;
+        const h = 40 + 30 * sin((j + .5) * PI / 6) + 9 * sin(t);
+        const d = 9 * cos(t * .7);
+        shape(c, '#f14817', '#c13d17', 1.5, x - 11, 0, x - 14, -h * .39, x - 8 + d, -h * .74, x - 6, -h * .56, x + d, -h, x + 5, -h * .6, x + 10 + d * .5, -h * .44, x + 11, -5, x + 6, 0);
+        shape(c, '#ff9d20', black, 0, x - 12, 1, x - 8, -h * .61, x - 4, -h * .41, x + d, -h * .88, x + 4, -h * .51, x + 10, -h * .31, x + 9, 0);
+        shape(c, '#ffdc48', black, 0, x - 9, 1, x - 4, -h * .33, x - 2, -h * .22, x + d * .5, -h * .57, x + 6, -h * .3, x + 9, 0);
+    }
+    plate(c, 'M-38 2 L-26 -10 -22 -23 -14 -10 -5 -31 0 -20 7 -32 11 -9 19 -17 22 -9 33 -23 38 2Z', '#fffbc2', black, 0);
+    for(let j = 0; j < 18; j++){
+        const age = (time * (.8 + j * .012) + j * .65) % 1;
+        const x = sin(j * 21) * 33 + 6 * cos(7 * age + j), y = -18 - age * (68 + 18 * sin(j));
+        line(c, j % 2 ? light : gold, 2.6 - age, x, y, x + 2, y - 5 + age);
+    }
+    glow(c, 0, -13, 84, '#ffb33162');
+    c.restore();
+}
+function candle(c, x, y, h, t) {
+    dot(c, x, y, 12, 4, '#c97f40', black, 2.2);
+    shape(c, '#ebba76', black, 2, x - 7, y, x - 6, y - h, x + 7, y - h, x + 6, y);
+    line(c, light, 2, x - 3, y - 5, x - 3, y - h + 4, x + 2, y - h + 4, x + 3, y - h + 11);
+    line(c, black, 2, x, y - h, x, y - h - 6);
+    glow(c, x, y - h - 7, 65 + sin(t * 6) * 4, '#ff973596');
+    shape(c, light, '#ff9920', 2, x - 4, y - h - 5, x + sin(t * 7) * 2, y - h - 18, x + 4, y - h - 6, x, y - h - 3);
+}
+function table(c) {
+    layer(c);
+    c.translate(812, 370);
+    dot(c, 10, 65, 125, 20, '#100f1cab');
+    for (const x of [
+        -81,
+        92
+    ]){
+        plank(c, x - 7, -8, 19, 72, '#713921');
+        nail(c, x + 3, 46);
+    }
+    plate(c, 'M-97 13 L-64 -54 110 -54 134 7 133 27 -94 34Z', '#8d512c', black, 4);
+    line(c, '#cd7338', 2, -94, 24, 130, 17);
+    for(let i = 0; i < 4; i++)line(c, deep, 2, -94 + i * 7, 17 - 17 * i, 125 - i * 6, 11 - 16 * i);
+    glow(c, -3, -23, 101, '#ffbd3551');
+    plate(c, 'M-52 -42 L-13 -49 22 -43 69 -53 83 0 72 9 78 13 75 46 34 41 4 48 -24 41 -59 45 -64 13Z', '#deac68', black, 3);
+    plate(c, 'M-52 -42 L-13 -49 22 -43 69 -53 83 0 72 9 78 13 -64 16Z', '#fce1a4', black, 1.8);
+    plate(c, 'M-13 -48 L22 -43 35 40 5 46 -18 40 -17 15Z', '#bc8c475a', black, 0);
+    line(c, copper, 1.3, -13, -47, -18, 14, -19, 38);
+    line(c, copper, 1.3, 22, -43, 31, 14, 34, 40);
+    plate(c, 'M-46 3 L-27 -18 -18 -9 -6 -22 8 -4 0 -9 -6 -12 -11 -4 -28 -9Z', '#48626a', black, 1.1);
+    line(c, '#568796', 3, 48, -47, 43, -28, 54, -14, 42, 2, 54, 22, 51, 42);
+    const path = [
+        [
+            -42,
+            26
+        ],
+        [
+            -23,
+            23
+        ],
+        [
+            -9,
+            10
+        ],
+        [
+            15,
+            6
+        ],
+        [
+            7,
+            -11
+        ],
+        [
+            18,
+            -25
+        ],
+        [
+            32,
+            -29
+        ]
+    ];
+    c.setLineDash([
+        5,
+        5
+    ]);
+    line(c, '#733328', 3, ...path.flat());
+    c.setLineDash([]);
+    line(c, '#ab321c', 4, 24, -35, 36, -23);
+    line(c, '#ab321c', 4, 24, -23, 36, -35);
+    dot(c, 67, -14, 14, 11, '#b46d38', black, 2.5);
+    dot(c, 67, -15, 11, 9, '#e2dfa9', black, 1.7);
+    plate(c, 'M60 -10 L65 -17 73 -21 69 -13Z', '#c34129', black, 1.4);
+    line(c, black, 6, -61, 3, -29, -24);
+    line(c, gold, 3, -61, 3, -34, -20);
+    c.save();
+    c.translate(3, 26);
+    plate(c, 'M72 -77 L107 -77 120 -30 82 -26Z', '#752e20', black, 3);
+    plate(c, 'M82 -26 L119 -30 119 -23 82 -19Z', '#f3d18c', black, 1.7);
+    line(c, '#dda05b', 2, 80, -74, 89, -31);
+    line(c, gold, 3, 88, -66, 104, -66);
+    line(c, gold, 1.4, 91, -62, 101, -62);
+    c.restore();
+    c.restore();
+}
+function shelf(c) {
+    layer(c);
+    dot(c, 480, 381, 258, 21, '#0b0b13a8');
+    plate(c, 'M240 76 L720 76 722 389 681 389 679 373 279 373 276 390 239 390Z', '#5f3222', black, 4);
+    for (const { x, y } of stands){
+        rect(c, x - 72, y - 63, 144, 126, '#22181a');
+        for(let i = 0; i < 5; i++){
+            const a = x - 72 + i * 29;
+            rect(c, a, y - 62, 28, 122, i % 2 ? '#512b1d' : '#45251c');
+            line(c, '#160f10', 2, a, y - 62, a, y + 59);
+            line(c, '#7d4325', 1.2, a + 3, y - 61, a + 3, y + 59);
+            for(let j = 0; j < 5; j++){
+                const b = a + 6 + j * 4, t = y + sin(j * 4.7 + i * 8) * 37;
+                line(c, '#29191a', 1, b, t - 13, b + 1.3, t, b, t + 18);
+            }
+        }
+        fade(c, x - 72, y - 64, 144, 126, '#110d12ed', '#2415141a');
+        glow(c, x, y + 11, 77, '#f3943074');
+        shape(c, '#894325', black, 2, x - 61, y + 39, x + 61, y + 39, x + 72, y + 61, x - 72, y + 61);
+        line(c, '#e0964b', 2, x - 64, y + 51, x + 62, y + 51);
+        for(let i = 0; i < 9; i++){
+            const a = x - 60 + 15 * i;
+            line(c, '#422019', 1.3, a, y + 50, a - (i - 4), y + 42);
+        }
+        dot(c, x, y + 45, 43, 7, '#2a1416', black, 2);
+        dot(c, x, y + 42, 42, 6, '#ae6a32', black, 2);
+        dot(c, x, y + 42, 37, 4, '#5c3120', '#e49846', 1.5);
+        for (const side of [
+            -1,
+            1
+        ]){
+            const l = x + side * 69;
+            shape(c, '#5e3021', black, 2, l, y - 62, l, y - 30, l - side * 23, y - 55, l - side * 26, y - 62);
+            line(c, '#aa6233', 1.5, l - side * 5, y - 40, l - side * 16, y - 54);
+        }
+        dot(c, x, y - 55, 18, 5, '#bf7230', black, 2);
+        dot(c, x, y - 54, 13, 3, '#ffdc80');
+        glow(c, x, y - 49, 29, '#ffcb6385');
+        shape(c, '#ffcd6020', black, 0, x - 11, y - 53, x + 11, y - 53, x + 49, y + 42, x - 49, y + 42);
+    }
+    for(let j = 0; j < 4; j++){
+        const x = 255 + 150 * j;
+        layer(c);
+        c.translate(x + 6, 88);
+        c.rotate(PI / 2);
+        plank(c, 0, 0, 270, 12, '#8c4d2b');
+        c.restore();
+    }
+    for (const side of [
+        -1,
+        1
+    ]){
+        layer(c);
+        c.translate(480 + side * 234, 81);
+        c.rotate(PI / 2);
+        plank(c, 0, -10, 288, 19, '#7c4127');
+        for(let j = 0; j < 9; j++){
+            const x = 20 + j * 32;
+            shape(c, '#b96e31', black, 1.5, x - 9, 0, x, -6, x + 9, 0, x, 5);
+        }
+        c.restore();
+    }
+    for (const y of [
+        215,
+        347
+    ]){
+        plank(c, 234, y, 492, 13, '#8c4e2b');
+        line(c, '#eaa259', 1.7, 236, y + 2, 722, y + 2);
+        for (const x of [
+            255,
+            405,
+            555,
+            705
+        ])nail(c, x, y + 6);
+    }
+    plank(c, 229, 71, 502, 22, '#804125');
+    plank(c, 225, 62, 510, 12, '#985529');
+    for(let x = 255; x < 719; x += 45)nail(c, x, 83);
+    line(c, '#d79443', 2, 232, 64, 721, 64);
+    plank(c, 239, 359, 483, 12, '#6d341f');
+    plate(c, 'M361 72 L401 58 447 58 480 29 513 58 559 58 599 72Z', '#78381d', black, 3);
+    line(c, '#d08a40', 2, 386, 67, 407, 62, 450, 62, 480, 35, 511, 62, 555, 62, 575, 68);
+    plate(c, 'M455 68 L467 55 472 60 481 44 499 68Z', '#eeb55d', black, 2.2);
+    for (const side of [
+        -1,
+        1
+    ]){
+        for(let j = 0; j < 4; j++){
+            const x = 480 + side * (36 + j * 10);
+            shape(c, '#b97336', black, 1.3, x, 69, x + side * 4, 64, x + side * 8, 69);
+        }
+    }
+    c.restore();
+}
+function carvedRoom(c) {
+    layer(c);
+    walls(c);
+    windowView(c);
+    glow(c, 837, 241, 196, '#58a2c44a');
+    hearth(c);
+    shelf(c);
+    table(c);
+    for (const x of [
+        196,
+        755
+    ]){
+        line(c, black, 4, x, 0, x, 85);
+        for(let j = 5; j < 80; j += 10)dot(c, x, j, 2.1, 4.8, '', '#a16036', 1.4);
+    }
+    const vignette = c.createRadialGradient(480, 245, 228, 480, 245, 568);
+    vignette.addColorStop(0, '#0c081200');
+    vignette.addColorStop(.7, '#130d1529');
+    vignette.addColorStop(1, '#020915bb');
+    c.fillStyle = vignette;
+    c.fillRect(0, 0, 960, 500);
+    c.restore();
+}
+let room;
+function interior(c, time, slots, selected) {
+    layer(c);
+    c.beginPath();
+    c.rect(0, 0, 960, 500);
+    c.clip();
+    if (!room && typeof OffscreenCanvas !== 'undefined') {
+        const canvas = new OffscreenCanvas(1920, 1000);
+        const brush = canvas.getContext('2d');
+        if (brush) {
+            brush.scale(2, 2);
+            carvedRoom(brush);
+            room = canvas;
+        }
+    }
+    if (room) c.drawImage(room, 0, 0, 960, 500);
+    else carvedRoom(c);
+    blaze(c, time);
+    candle(c, 52, 177, 21, time);
+    candle(c, 72, 177, 33, time + .8);
+    candle(c, 756, 338, 27, time + 1);
+    glow(c, 815, 365, 121, '#ffad3736');
+    for (const x of [
+        196,
+        755
+    ]){
+        layer(c);
+        c.translate(x, 84);
+        c.rotate(.045 * sin(time * 1.5 + x));
+        c.scale(2.35, 2.35);
+        c.translate(0, 7);
+        glow(c, 0, 0, 35 + sin(time * 3), '#f880306c');
+        lantern(c, time);
+        c.restore();
+    }
+    stands.forEach(({ x, y }, i)=>{
+        const kind = slots[i] ?? -1;
+        layer(c);
+        c.translate(x, y);
+        if (i === selected) {
+            glow(c, 0, 1, 92, '#ffc45975');
+            plate(c, 'M-67 -50 L-59 -58 59 -58 67 -50 67 50 59 58 -59 58 -67 50Z', '', '#ffbf4e', 4.3);
+            plate(c, 'M-64 -48 L-58 -55 58 -55 64 -48 64 48 58 55 -58 55 -64 48Z', '', light, 1);
+        }
+        if (kind >= 0) {
+            dot(c, 0, 40, 30, 3.8, '#120d15ca');
+            c.scale(2.42, 2.42);
+            c.translate(0, 15);
+            relic(c, kind, time);
+        }
+        c.restore();
+    });
+    c.restore();
+}
+
+return {interior,stands};})();
 modules.input=(()=>{
 const { aim }=modules.rules;
 class Controls {
@@ -1989,7 +3088,7 @@ class Controls {
         y: 0
     };
     active;
-    constructor(active, command, unlock){
+    constructor(active, command, unlock, atCabin){
         this.active = active;
         const cv = document.querySelector('#scene');
         const stick = document.querySelector('#joystick');
@@ -2000,12 +3099,14 @@ class Controls {
             unlock();
             if ([
                 'Escape',
+                'KeyP',
                 'KeyV',
                 'KeyM'
             ].includes(e.code) && !e.repeat) {
-                if (this.pointer >= 0) this.release();
+                if (this.pointer >= 0 && e.code === 'Escape') this.release();
                 else command({
                     Escape: 'menu',
+                    KeyP: 'pause',
                     KeyV: 'sound',
                     KeyM: 'map'
                 }[e.code]);
@@ -2037,6 +3138,10 @@ class Controls {
             }
             if (t === use) {
                 this.interact = true;
+                return;
+            }
+            if (t === cv && atCabin(e.clientX, e.clientY)) {
+                command('room');
                 return;
             }
             if (e.pointerType === 'touch' && (t === stick || stick.contains(t) || e.clientX < innerWidth * .48)) {
@@ -2172,6 +3277,7 @@ class Soundscape {
     nextBreeze = 0;
     leftFoot = false;
     unlock() {
+        if (this.paused) return;
         if (!this.ctx) {
             const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
             if (!AC) return;
@@ -2222,6 +3328,13 @@ class Soundscape {
             this.bed(this.fire, 2650, 0.038, 0.12);
         }
         if (this.ctx.state !== 'running') this.ctx.resume().catch(()=>{});
+    }
+    paused = false;
+    setPaused(value) {
+        this.paused = value;
+        if (!this.ctx) return;
+        if (value) void this.ctx.suspend().catch(()=>{});
+        else void this.ctx.resume().catch(()=>{});
     }
     setMuted(muted) {
         this.muted = muted;
@@ -2362,7 +3475,7 @@ class Soundscape {
         }
     }
     play(name, pan = 0, volume = 1) {
-        if (!this.ctx || this.muted || !volume) return;
+        if (!this.ctx || this.muted || this.paused || !volume) return;
         const t = this.ctx.currentTime + 0.003;
         const echo = name.startsWith('echo-');
         const terrain = echo ? name.slice(5) : name;
@@ -2482,14 +3595,22 @@ function put(key, value) {
     if (!writable) document.querySelector('#fileMode').textContent = '当前浏览器不允许保存，关闭后进度会丢失';
     return true;
 }
-const current = ()=>local('match', null);
+function current() {
+    const match = local('match', null);
+    if (match?.save) {
+        match.save.pausedAt ??= 0;
+        match.save.pausedTotal ??= 0;
+    }
+    return match;
+}
 function persist(match) {
     match.save.rev++;
     return put('match', match);
 }
 const now = ()=>Date.now();
-const today = ()=>new Date(now() + 28800000).toISOString().slice(0, 10);
+const dateAt = (ms)=>new Date(ms + 28800000).toISOString().slice(0, 10);
 const version = 'forest-1';
+const limit = 420000, grace = 4000;
 async function newRounds(date) {
     const seeds = [];
     for(let i = 1; seeds.length < 3; i++){
@@ -2501,7 +3622,7 @@ async function newRounds(date) {
         let h = 0;
         if (globalThis.crypto?.subtle) {
             const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
-            h = new DataView(hash).getUint32(0);
+            h = new DataView(hash).getUint32(0, true);
         } else {
             for (const ch of value)h = Math.imul(h, 131) + ch.charCodeAt(0) >>> 0;
         }
@@ -2513,17 +3634,52 @@ async function newRounds(date) {
             seed,
             status: 'ready',
             startedAt: null,
+            pausedAt: null,
+            pausedTotal: 0,
             score: 0,
             counted: false,
             save: null
         }));
 }
+function alignClock(r, stamp) {
+    r.pausedAt ??= null;
+    r.pausedTotal ??= 0;
+    if (!r.save || r.startedAt == null) return;
+    const spent = (r.pausedAt ?? r.finishedAt ?? stamp) - r.startedAt - r.pausedTotal;
+    const time = Math.min(limit, Math.max(0, spent)) / 1000;
+    r.save = {
+        ...r.save,
+        started: r.startedAt,
+        pausedAt: r.pausedAt ?? 0,
+        pausedTotal: r.pausedTotal,
+        time,
+        left: limit / 1000 - time
+    };
+}
+function record(r, status, score, stamp) {
+    r.status = status;
+    r.score = status === 'escaped' ? score : 0;
+    r.finishedAt = stamp;
+    r.save = null;
+    if (r.score > local('solo.best', 0)) put('solo.best', r.score);
+}
 async function api(action = 'state', body = {}) {
-    const date = body.date || action.split('?date=')[1] || today();
+    const stamp = now(), today = dateAt(stamp);
+    const date = body.date || action.split('?date=')[1] || today;
+    if (date !== today && date !== dateAt(stamp - 86400000)) throw new Error('无效的挑战日期，请刷新');
     const key = 'solo.' + date;
     let rounds = local(key, []);
+    if (date !== today && !rounds.some((r)=>r.status !== 'ready')) throw new Error('昨日没有你的场次');
     if (!rounds.length) rounds = await newRounds(date);
-    let best = local('solo.best', 0);
+    for (const round of rounds){
+        alignClock(round, stamp);
+        const end = round.startedAt + round.pausedTotal + limit;
+        if (round.status === 'running' && round.pausedAt == null && stamp >= end + grace) {
+            const s = round.save;
+            record(round, s?.home && s.hp > 0 ? 'escaped' : s?.hp === 0 ? 'dead' : 'failed', s?.score ?? 0, end);
+            put(key, rounds);
+        }
+    }
     const r = rounds[body.slot - 1];
     if (action === 'name') {
         const name = body.name.trim();
@@ -2531,7 +3687,7 @@ async function api(action = 'state', body = {}) {
         put('solo.name', name);
     }
     if (action === 'reserve') {
-        if (!r || r.status !== 'ready' || date !== today()) throw new Error('场次已更新，请重新选择');
+        if (!r || r.status !== 'ready' || date !== today) throw new Error('场次已更新，请重新选择');
         if (rounds.some((q)=>[
                 'running',
                 'reserved'
@@ -2539,22 +3695,43 @@ async function api(action = 'state', body = {}) {
         r.status = 'reserved';
     }
     if (action === 'start') {
-        if (r.status !== 'reserved') throw new Error('这场已经开始');
+        if (r?.status !== 'reserved') throw new Error('这场已经开始');
         r.status = 'running';
-        r.startedAt = body.save?.started || now();
+        r.startedAt = stamp;
+        r.save = body.save ?? null;
+        alignClock(r, stamp);
     }
-    if (action === 'finish') {
-        if (![
-            'running',
-            'reserved'
-        ].includes(r.status)) throw new Error('已结算');
-        r.status = body.status;
-        r.score = r.status === 'escaped' ? body.score : 0;
-        r.save = null;
-        best = Math.max(best, r.score);
-        put('solo.best', best);
-    } else if (body.save && r?.status === 'running') {
-        r.save = body.save;
+    if ([
+        'pause',
+        'resume',
+        'save',
+        'finish'
+    ].includes(action)) {
+        const abandon = action === 'finish' && body.status === 'failed';
+        if (r?.status !== 'running' && !(r?.status === 'reserved' && abandon)) throw new Error('该场未出发或已经结算');
+        const paused = r.pausedAt != null;
+        if (action === 'pause') {
+            if (paused) throw new Error('本场已经暂停');
+            if (stamp >= r.startedAt + r.pausedTotal + limit) throw new Error('本场已到时');
+            r.pausedAt = stamp;
+        }
+        if (action === 'resume' && !paused) throw new Error('本场没有暂停');
+        if (action === 'finish' && paused && !abandon) throw new Error('请先继续探索再结算');
+        if (paused && action !== 'save') {
+            r.pausedTotal += Math.max(0, stamp - r.pausedAt);
+            r.pausedAt = null;
+        }
+        if (action === 'finish') {
+            record(r, body.status, body.score, stamp);
+        } else {
+            const rev = body.save?.rev;
+            if (!Number.isSafeInteger(rev) || rev <= (r.save?.rev ?? -1)) throw new Error('存档版本已过期，请刷新');
+            r.save = paused ? {
+                ...r.save,
+                rev
+            } : body.save;
+            alignClock(r, stamp);
+        }
     }
     const counted = rounds.filter((q)=>q.status === 'escaped').sort((a, b)=>b.score - a.score || a.slot - b.slot).slice(0, 2);
     for (const q of rounds)q.counted = counted.includes(q);
@@ -2575,21 +3752,22 @@ async function api(action = 'state', body = {}) {
         version,
         id,
         name,
-        now: now(),
-        best,
+        now: stamp,
+        resetAt: Date.parse(date + 'T00:00:00+08:00') + 86400000,
+        best: local('solo.best', 0),
         rounds,
         board,
         remaining: rounds.filter((q)=>q.status === 'ready').length
     };
 }
 
-return {api,put,local,current,persist,now};})();
+return {local,put,api,current,persist,now};})();
 modules.render=(()=>{
 const { Forest, line, oval, poly, reeds }=modules.terrain;
-const { dist, home, hub, depth, nearest, random, clamp, FIRE, METER, lands, PICK, HUB, rangerSpot }=modules.map;
+const { dist, home, hub, depth, nearest, random, clamp, FIRE, METER, lands, PICK, HUB, rangerSpot, wayHome }=modules.map;
 const { cabin, hero, beast, pit, relic, desk, ranger, shelter }=modules.sprites;
 const { nearby, protectedAt }=modules.rules;
-const cream = '#f8edcd', gold = '#ffb75b', sky = '#aacbd4', ink = '#061521', pi = Math.PI;
+const cream = '#f8edcd', gold = '#ffcf60', sky = '#c2d6ce', ink = '#030a10', pi = Math.PI;
 const font = '"Microsoft YaHei","PingFang SC",sans-serif';
 function clock(left) {
     const sec = Math.ceil(left);
@@ -2602,8 +3780,53 @@ function text(c, what, x, y, size = 16, color = cream, align = 'center', strong 
     c.textBaseline = 'middle';
     c.fillText(what, x, y);
 }
-function plate(c, x, y, width, height, edge = '#c4aa7666') {
-    poly(c, '#06131ef0', edge, 1, x + 5, y, x + width - 6, y, x + width, y + 4, x + width - 2, y + height - 5, x + width - 6, y + height, x + 5, y + height, x, y + height - 5, x + 1, y + 4);
+function plate(c, x, y, width, height, edge = '#b69a6b') {
+    const r = x + width, b = y + height;
+    c.save();
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+    const points = [
+        x + 3,
+        y + 2,
+        x + width * .66,
+        y,
+        r - 9,
+        y + 1,
+        r,
+        y + 4,
+        r - 1,
+        y + height * .42,
+        r - 4,
+        y + height * .51,
+        r,
+        b - 6,
+        r - 7,
+        b - 1,
+        x + width * .53,
+        b - 1,
+        x + width * .44,
+        b - 2,
+        x + 7,
+        b,
+        x,
+        b - 5,
+        x + 2,
+        y + height * .53,
+        x,
+        y + 5
+    ];
+    c.translate(1, 2);
+    poly(c, ink, ink, 5, ...points);
+    c.translate(-1, -2);
+    poly(c, '#101d25', edge, 2.2, ...points);
+    line(c, '#35434a', 1.5, x + 6, y + 6, x + width * .5, y + 4, r - 9, y + 5);
+    line(c, '#020b10', 2, x + 5, b - 6, r - 10, b - 5);
+    for(let i = 0; i < 4; i++){
+        const j = 4 + i * 3;
+        line(c, '#7c6544', 1.4, x + j, b - 4, x + j + 5, b - 9);
+        line(c, '#7c6544', 1.3, r - j, y + 4, r - j - 4, y + 9);
+    }
+    c.restore();
 }
 function glow(c, x, y, r, color, alpha) {
     const g = c.createRadialGradient(x, y, 0, x, y, r);
@@ -2621,7 +3844,7 @@ function ring(c, p, r, color, w, from = 0, to = 2 * pi) {
 }
 function tag(c, x, y, label, size = 15, color = cream) {
     c.font = 'bold ' + size + 'px ' + font;
-    const w = c.measureText(label).width + 30;
+    const w = c.measureText(label).width + 40;
     plate(c, x - w / 2, y - 16, w, 32);
     text(c, label, x, y, size, color);
 }
@@ -2640,15 +3863,6 @@ function guidePost(c, p, txt, d = 1) {
         line(c, '#b9804c', 1.5, -31 * d, -50, 26 * d, -52, 37 * d, -42);
         text(c, txt, -1, -41, 12, '#f5dba7');
     });
-}
-function wayBack(s, w) {
-    const { road } = nearest(s.p, w.roads);
-    const a = road.arm;
-    if (a === -1 || dist(s.p, hub) < 155) return home;
-    const d = dist(s.p, road.a);
-    if (d > 100) return road.a;
-    const prev = w.roads.find((r)=>r.arm === a && dist(r.b, road.a) < .01);
-    return prev?.a ?? hub;
 }
 class Renderer {
     forest = new Forest();
@@ -2733,13 +3947,20 @@ class Renderer {
                 y: 129
             }, '南  芦花');
         }
-        for (const r of w.roads)if (r.ground === 'moss' && dist(r.a, r.b) > 280 && visible(r.a) && dist(r.a, hub) > 1200 && w.roads.some((k)=>k.arm === r.arm && k.ground !== 'moss' && dist(r.a, k.a) > 10 && dist(r.a, k.b) > 10 && nearest(r.a, [
-                k
-            ]).gap < 0)) {
-            guidePost(c, {
-                x: r.a.x - 42,
-                y: r.a.y - 28
-            }, '苔径');
+        for (const [a, b] of w.branches)if (visible(a, 190)) {
+            const t = Math.atan2(b.y - a.y, b.x - a.x);
+            const p = {
+                x: a.x + Math.cos(t) * 157,
+                y: a.y + Math.sin(t) * 157
+            };
+            guidePost(c, p, '苔径', b.x > a.x ? 1 : -1);
+            at(c, {
+                x: p.x,
+                y: p.y + 15
+            }, ()=>{
+                c.rotate(t);
+                poly(c, '#98b586', ink, 2, -7, -10, 9, 0, -7, 10, -3, 0);
+            });
         }
         for (const f of w.pits)if (visible(f) && !lights.some((l)=>l.x === f.x && l.y === f.y)) {
             at(c, f, ()=>pit(c, time, false, f.windy));
@@ -2858,13 +4079,14 @@ class Renderer {
             ring(c, aim, 6, cream, 2);
             tag(c, aim.x, aim.y + 47, '松开投掷 · 1 松脂', 14);
         }
+        const roads = w.roads.filter((r)=>Math.max(r.a.x, r.b.x) > x - 260 && Math.min(r.a.x, r.b.x) < x + W + 260 && Math.max(r.a.y, r.b.y) > y - 260 && Math.min(r.a.y, r.b.y) < y + H + 260);
         for(let i = Math.floor(x / 59); i * 59 < x + W; i++)for(let j = Math.floor(y / 54); j * 54 < y + H + 65; j++){
             const r = random(w.seed + i * 101 + j * 7031), q = {
                 x: i * 59 + r() * 44,
                 y: j * 54 + r() * 45
             };
             if (r() > .57) continue;
-            const n = nearest(q, w.roads);
+            const n = nearest(q, roads);
             if (n.gap > 0 || n.road.ground !== 'mud') continue;
             const motion = dist(p, q) < 48 || s.enemies.some((b)=>dist(q, b) < 60);
             c.globalAlpha = lit(q) ? .64 : .37;
@@ -2877,6 +4099,9 @@ class Renderer {
             ring(c, p, 34, gold, 4, -pi / 2, pi * 2 * (1 - (s.pickup.done - s.time) / PICK) - pi / 2);
         }
         const action = nearby(s, w);
+        if (s.home && !aim) {
+            tag(c, 0, -187, '点击进入木屋', 14, cream);
+        }
         if (!s.pickup && action && !aim) tag(c, p.x, p.y + 43, (touch ? '' : 'E   ') + action.text, 16, gold);
         c.restore();
         const blood = s.safeUntil - s.time;
@@ -2900,7 +4125,11 @@ class Renderer {
         plate(c, 18, 17, 294, 48);
         for(let i = 0; i < 3; i++){
             const x = 35 + i * 25;
-            poly(c, s.hp > i ? '#e85c37' : '#273845', s.hp > i ? '#ff9567' : '#597381', 1.2, x, 37, x + 5, 33, x + 10, 36, x + 15, 33, x + 20, 37, x + 19, 43, x + 10, 51, x + 1, 43);
+            poly(c, s.hp > i ? '#ed552c' : '#273845', ink, 3.4, x - 1, 36, x + 4, 31, x + 10, 35, x + 16, 31, x + 21, 36, x + 20, 43, x + 10, 52, x, 43);
+            if (s.hp > i) {
+                line(c, '#ffbf71', 2.3, x + 2, 39, x + 3, 36, x + 5, 35);
+                poly(c, '#b0321c', '', 0, x + 18, 38, x + 18, 42, x + 10, 50, x + 5, 45, x + 10, 46);
+            }
         }
         line(c, '#b3976b88', 1, 116, 28, 116, 54, 116, 28);
         at(c, {
@@ -2915,8 +4144,12 @@ class Renderer {
         text(c, '携带', 220, 41, 14, sky);
         text(c, String(s.score), 273, 41, 22, gold);
         const urgent = s.left <= 60;
-        plate(c, W / 2 - 69, 14, 138, 53, urgent ? '#ff6a3b' : undefined);
-        text(c, clock(s.left), W / 2, 39, 31, urgent ? '#ff8355' : cream);
+        plate(c, W / 2 - 71, 14, 142, 53, urgent ? '#ff6a3b' : '#e6be72');
+        text(c, clock(s.left), W / 2, 39, 31, urgent ? '#ff8355' : gold);
+        for (const v of [
+            -56,
+            56
+        ])poly(c, '#b18e55', '', 0, W / 2 + v, 34, W / 2 + v + 4, 40, W / 2 + v, 46, W / 2 + v - 4, 40);
         const { ground: g, arm } = nearest(s.p, w.roads).road;
         const env = {
             pine: '松针',
@@ -2926,20 +4159,23 @@ class Renderer {
         }[g];
         tag(c, 110, 89, s.home ? '木屋   /   安全' : lands[depth(s.p)] + '   /   ' + env + (protectedAt(s, s.p) ? '   ·   安全' : ''), 14, sky);
         if (!s.home) {
-            const q = wayBack(s, w);
+            const q = wayHome(s.p, w);
             c.save();
-            c.translate(W / 2, 96);
+            c.translate(W / 2, 98);
             c.rotate(Math.atan2(q.y - s.p.y, q.x - s.p.x));
-            poly(c, gold, ink, 2, 18, 0, -11, -9, -6, 0, -11, 9);
+            oval(c, 0, 0, 21, 21, ink);
+            ring(c, home, 19, '#ba975e', 2);
+            poly(c, gold, ink, 2, 18, 0, -12, -9, -7, 0, -12, 9);
+            poly(c, '#c47425', '', 0, 15, 0, -10, 7, -6, 0);
             c.restore();
             const meters = Math.max(1, Math.round(dist(s.p, home) / METER));
-            tag(c, W / 2, 128, '木屋  ' + meters + ' m', 14);
+            tag(c, W / 2, 137, '木屋  ' + meters + ' m', 14);
         } else text(c, s.started ? '计时继续' : '离屋开始计时', W / 2, 85, 14, cream);
         if (s.note && s.note.until > s.time) tag(c, W / 2, H - 88, s.note.text, touch ? 15 : 17, s.note.urgent ? '#ff8456' : gold);
         else if (arm >= 0 && dist(s.p, hub) > 9890) tag(c, W / 2, H - 88, '山径尽头 · 该折返了', 16);
         else if (!s.score && dist(s.p, home) < 380) tag(c, W / 2, H - 88, '捡东西，活着带回木屋', 17);
         if (!touch) {
-            const help = 'WASD  移动      E  交互      按住左键瞄准 · 右键取消      M  地图';
+            const help = 'WASD  移动     E  交互     左键瞄准 · 右键取消     M  地图     P  暂停';
             tag(c, W / 2, H - 31, help, 14, sky);
             text(c, mode + '  ·  ' + w.seed, 22, H - 29, 13, sky, 'left', false);
         }
@@ -2952,25 +4188,99 @@ function drawMap(cv, s, w) {
     const c = cv.getContext('2d');
     function pos(q) {
         const offset = q.x - HUB;
+        const vertical = clamp((Math.abs(q.y) - Math.abs(offset)) / 540, 0, 1);
+        const east = clamp((offset - Math.abs(q.y)) / 540, 0, 1);
         return {
-            x: 175 + (offset < 0 ? offset * .105 : offset * .0375),
-            y: 241 + q.y * .0205
+            x: 169 + offset * ((offset < 0 ? .118 : .038) + vertical * (offset < 0 ? -.045 : .035)),
+            y: 241 + q.y * (.0205 + .051 * east)
         };
     }
-    c.fillStyle = '#091822';
+    const paper = c.createRadialGradient(288, 226, 54, 300, 235, 420);
+    paper.addColorStop(0, '#f3deaa');
+    paper.addColorStop(1, '#b58650');
+    c.fillStyle = paper;
     c.fillRect(0, 0, 600, 482);
-    for(let j = 0; j < 600; j += 38){
-        line(c, '#a6b7aa11', 1, j, 0, j, 482);
-        line(c, '#a6b7aa11', 1, 0, j, 600, j);
+    const rnd = random(w.seed);
+    for(let i = 0; i < 3600; i++){
+        c.fillStyle = i % 2 ? '#6d4b2a29' : '#fff3c338';
+        c.fillRect(rnd() * 600, rnd() * 482, 1 + rnd() * 3, rnd() * 2);
     }
+    c.lineJoin = 'round';
     c.lineCap = 'round';
-    for (const road of w.roads){
-        const a = pos(road.a), b = pos(road.b);
-        line(c, '#465f68', 7, a.x, a.y, b.x, b.y);
+    for(let j = 0; j < 600; j += 50){
+        line(c, '#593f241c', 1, j, 0, j, 482);
+        line(c, '#593f241c', 1, 0, j, 600, j);
+    }
+    const brown = '#39291d';
+    for(let i = 0; i < 90; i++){
+        const x = 22 + rnd() * 547, y = 20 + rnd() * 445, r = 5 + rnd() * 9;
+        if (Math.abs(x - 170) < 63 || Math.abs(y - 240) < 105) continue;
+        if (x > 398) {
+            line(c, '#51351959', 2, x - r, y, x, y - r * 1.3, x + r, y);
+            for(let k = 0; k < 4; k++)line(c, '#51351952', 1.5, x + k * 3, y - r * 1.3 + k * 3.8, x + k * 3 - 5, y - r * 1.3 + k * 3.8 + 6);
+        } else {
+            line(c, '#5a452f5c', 2, x, y, x, y - r * 1.5, x - r * .5, y - r * .55, x, y - r * 1.5, x + r * .5, y - r * .55);
+            line(c, '#5a452f5c', 2, x - r * .5, y - 1, x, y - r, x + r * .5, y - 1);
+        }
+    }
+    for (const j of [
+        9,
+        15
+    ]){
+        c.strokeStyle = '#75542e';
+        c.lineWidth = j === 9 ? 4 : 1;
+        c.strokeRect(j, j, 600 - 2 * j, 482 - 2 * j);
+    }
+    for (const [x, y] of [
+        [
+            26,
+            26
+        ],
+        [
+            574,
+            26
+        ],
+        [
+            26,
+            456
+        ],
+        [
+            574,
+            456
+        ]
+    ])poly(c, brown, '', 0, x - 7, y, x, y - 7, x + 7, y, x, y + 7);
+    for (const branch of w.branches){
+        c.beginPath();
+        for (const q of branch){
+            const b = pos(q);
+            c.lineTo(b.x, b.y);
+        }
+        c.strokeStyle = '#406447';
+        c.lineWidth = 5;
+        c.stroke();
+    }
+    for (const path of [
+        [
+            home,
+            hub
+        ],
+        ...w.paths
+    ]){
+        c.beginPath();
+        for (const q of path){
+            const b = pos(q);
+            c.lineTo(b.x, b.y);
+        }
+        c.strokeStyle = brown;
+        c.lineWidth = 9;
+        c.stroke();
+        c.strokeStyle = '#edc07b';
+        c.lineWidth = 4;
+        c.stroke();
     }
     c.beginPath();
     c.lineWidth = 5;
-    c.strokeStyle = gold;
+    c.strokeStyle = '#bd361d';
     for (const [x, y] of s.trace.concat([
         [
             s.p.x,
@@ -2986,28 +4296,133 @@ function drawMap(cv, s, w) {
     c.stroke();
     for (const id of s.ever){
         const q = pos(w.pits[id]);
-        oval(c, q.x, q.y, 5, 5, '#ff6132');
+        oval(c, q.x, q.y, 7, 7, ink);
+        oval(c, q.x, q.y, 4, 4, '#ff8c27');
     }
     for (const ledge of s.shelters){
         const q = pos(ledge);
         poly(c, sky, ink, 2, q.x - 9, q.y + 7, q.x, q.y - 10, q.x + 9, q.y + 7);
     }
     const p = pos(s.p);
-    text(c, '北 · 鹿角径', 222, 36, 21, sky, 'left');
-    text(c, '南 · 芦花荡', 215, 447, 21, sky, 'left');
-    text(c, '东 · 碎石溪', 478, 199, 21, sky);
-    text(c, '木屋', 69, 243, 24, cream);
-    text(c, '松林', 285, 299, 20, sky);
-    text(c, '河谷', 379, 299, 20, sky);
-    text(c, '雾岭', 506, 299, 20, sky);
-    ring(c, p, 13, cream, 3);
-    oval(c, p.x, p.y, 6, 6, cream);
+    text(c, '北 · 鹿角径', 228, 46, 22, brown, 'left');
+    text(c, '南 · 芦花荡', 228, 438, 22, brown, 'left');
+    text(c, '东 · 碎石溪', 481, 157, 22, brown);
+    text(c, '木屋', 55, 241, 22, brown);
+    text(c, '松林', 285, 319, 21, brown);
+    text(c, '河谷', 379, 319, 21, brown);
+    text(c, '雾岭', 506, 319, 21, brown);
+    ring(c, p, 13, ink, 7);
+    ring(c, p, 13, '#fff5dd', 3.6);
+    oval(c, p.x, p.y, 6, 6, '#aa311a');
 }
 
 return {Renderer,clock,drawMap};})();
+modules.gallery=(()=>{
+const { names }=modules.map;
+const { clues }=modules.rules;
+const { local, put }=modules.storage;
+const { relic }=modules.sprites;
+const { interior, stands }=modules.interior;
+const blank = ()=>({
+        seen: [],
+        slots: Array(6).fill(-1)
+    });
+function remember(kinds) {
+    const data = local('album', blank());
+    for (const k of kinds){
+        if (names[k] && !data.seen.includes(k)) data.seen.push(k);
+    }
+    put('album', data);
+}
+class Gallery {
+    data = blank();
+    root;
+    active = 0;
+    time = -1;
+    open(root, inGame) {
+        this.root = root;
+        this.data = local('album', blank());
+        const empty = this.data.slots.indexOf(-1);
+        this.active = empty < 0 ? 0 : empty;
+        this.time = -1;
+        const order = [
+            ...this.data.seen,
+            ...names.map((_, k)=>k).filter((k)=>!this.data.seen.includes(k))
+        ];
+        root.innerHTML = `
+      <header class="barnhead"><h2>猎人木屋</h2><span>收藏 ${this.data.seen.length} / ${names.length}</span>
+      <small data-clock></small>
+      <button class="btn" data-go="decor"></button>
+      <button class="btn hot" data-go="close">离开木屋</button></header>
+      <div id="lodge">
+        <canvas id="inside" width="1536" height="800" aria-label="壁炉与六格陈列架"></canvas>
+        ${stands.map((p, i)=>`<button data-slot="${i}" class="stand" style="left:${p.x / 9.6}%;top:${p.y / 5}%"></button>`).join('')}
+        ${inGame ? '<button class="desk" data-go="map"><span>地图桌</span></button>' : ''}
+      </div>
+      <div id="cabinet"><div id="shelfinfo">
+        <span id="focus"></span><span id="story"></span>
+        <button data-shelf-clear>收起</button>
+      </div>
+      <div id="keepsakes">${order.map((k)=>`<button data-relic="${k}" aria-label="${names[k]}" title="${names[k]}" class="${this.data.seen.includes(k) ? '' : 'locked'}"><canvas width="100" height="92"></canvas></button>`).join('')}</div></div>`;
+        for (const el of root.querySelectorAll('[data-relic]')){
+            const c = el.querySelector('canvas').getContext('2d');
+            c.scale(2.25, 2.25);
+            c.translate(22, 35);
+            relic(c, Number(el.dataset.relic), 0);
+        }
+        this.labels();
+        this.paint(performance.now());
+    }
+    labels(special = '') {
+        const { slots, seen } = this.data, k = slots[this.active];
+        for (const el of this.root.querySelectorAll('[data-slot]')){
+            const i = Number(el.dataset.slot);
+            el.setAttribute('aria-label', '第 ' + (i + 1) + ' 格 · ' + (names[slots[i]] || '空位'));
+            el.setAttribute('aria-pressed', String(i === this.active));
+            el.innerText = slots[i] < 0 ? '＋' : '';
+        }
+        for (const el of this.root.querySelectorAll('[data-relic]')){
+            el.classList.toggle('onstand', slots.includes(Number(el.dataset.relic)));
+        }
+        this.root.querySelector('[data-shelf-clear]').disabled = k < 0;
+        this.root.querySelector('#focus').textContent = '第 ' + (this.active + 1) + ' 格 · ' + (names[k] || '空位');
+        this.root.querySelector('#story').textContent = special || clues[k] || (seen.length ? '先选木架空位，再点下方藏品摆放。' : '进山拾取物资后，就能在这里陈列。');
+    }
+    interact(target) {
+        const el = target.closest('[data-slot],[data-relic],[data-shelf-clear]');
+        if (!el) return;
+        const { slots, seen } = this.data;
+        if (el.hasAttribute('data-slot')) this.active = Number(el.dataset.slot);
+        else if (el.hasAttribute('data-relic')) {
+            const k = Number(el.dataset.relic);
+            if (!seen.includes(k)) {
+                this.labels(names[k] + '尚未收集，去山路上找找。');
+                return;
+            }
+            const from = slots.indexOf(k);
+            if (from !== -1) slots[from] = slots[this.active];
+            slots[this.active] = k;
+        } else slots[this.active] = -1;
+        put('album', this.data);
+        this.labels();
+        this.time = -1;
+    }
+    paint(ms) {
+        if (this.time > 0 && ms - this.time < 42) return;
+        this.time = ms;
+        const c = this.root.querySelector('#inside').getContext('2d');
+        c.setTransform(1.6, 0, 0, 1.6, 0, 0);
+        c.save();
+        interior(c, ms / 1000, this.data.slots, this.active);
+        c.restore();
+    }
+}
+
+return {Gallery,remember};})();
 modules.main=(()=>{
-const { generate, lands, dist, FIRE }=modules.map;
-const { tick, initial, finish }=modules.rules;
+const { generate, generateLegacy, lands, dist, FIRE }=modules.map;
+const { tick, initial, finish, setPause }=modules.rules;
+const { Gallery, remember }=modules.gallery;
 const { Renderer, clock, drawMap }=modules.render;
 const { Controls }=modules.input;
 const { Soundscape }=modules.audio;
@@ -3015,9 +4430,14 @@ const { api, put, local, current, persist, now }=modules.storage;
 const $ = (selector)=>document.querySelector(selector);
 const title = $('#title'), modal = $('#modal'), sheet = $('#sheet'), touch = $('#touch');
 const audio = new Soundscape(), scene = new Renderer($('#scene'));
-const controls = new Controls(()=>!!game && !panel && !game.save.result, go, ()=>audio.unlock());
+const gallery = new Gallery();
+const controls = new Controls(()=>!!game && !panel && !game.save.result && !game.save.pausedAt, go, ()=>audio.unlock(), (x, y)=>{
+    const q = scene.world(x, y);
+    return !!game?.save.home && q.x >= -110 && q.x <= 110 && q.y >= -209 && q.y <= 4;
+});
 let game = null, w, panel = '', muted = local('mute', false), decor = local('decor', 0);
 let last = 0, stored = 0, synced = 0, remote = false, posting = false, day = null, toast = 0, pending = false;
+let syncingPause = false, returnTo = '', roomFrom = '';
 const icon = (s)=>'<svg><use href="#i-' + s + '"/></svg>';
 const esc = (s)=>s.replace(/[&<>"']/g, (t)=>'&#' + t.charCodeAt(0) + ';');
 const button = (go, label, hot = false, disabled = false)=>'<button class="btn ' + (hot ? 'hot' : '') + '" data-go="' + go + '" ' + (disabled ? 'disabled' : '') + '>' + label + '</button>';
@@ -3036,7 +4456,7 @@ function sound() {
     el.title = muted ? '开启声音 V' : '静音 V';
 }
 function ui() {
-    title.hidden = !!game;
+    title.hidden = !!game || panel === 'room';
     touch.hidden = !game || !!panel || !controls.touch;
     for (const key of [
         'map',
@@ -3049,26 +4469,62 @@ function ui() {
 function dialog(name, heading, html, close = true) {
     controls.reset();
     panel = name;
+    sheet.dataset.panel = name;
     sheet.innerHTML = '<h2>' + heading + '</h2>' + (close ? '<button class="close" data-go="close" aria-label="关闭">' + icon('close') + '</button>' : '') + html;
     sheet.scrollTop = 0;
     ui();
 }
 function closePanel() {
     panel = '';
+    sheet.dataset.panel = '';
     sheet.innerHTML = '';
     controls.reset();
     ui();
+    if (!game) audio.update(0, false);
+}
+const trimLabel = ()=>'门饰 · ' + [
+        '原木',
+        '彩旗',
+        '花环'
+    ][decor];
+function openRoom() {
+    if (game && !game.save.home) return;
+    roomFrom = panel;
+    dialog('room', '', '', false);
+    gallery.open(sheet, !!game);
+    sheet.querySelector('[data-go=decor]').innerText = trimLabel();
+}
+function alignClock(m, r) {
+    const s = m.save;
+    if (!r.startedAt) return;
+    s.started = r.startedAt;
+    s.pausedAt = r.pausedAt ?? 0;
+    s.pausedTotal = r.pausedTotal ?? 0;
+    if (r.save) {
+        s.time = r.save.time;
+        s.left = r.save.left;
+    }
 }
 function openGame(match, started = false) {
+    const s = match.save;
+    s.pausedAt ??= 0;
+    s.pausedTotal ??= 0;
     game = match;
     remote = started;
-    w = generate(game.save.seed);
+    w = s.layout === 2 ? generate(s.seed) : generateLegacy(s.seed);
     last = 0;
     stored = 0;
     synced = performance.now();
+    remember(s.collected.map((id)=>w.items[id].kind));
+    returnTo = '';
     closePanel();
     persist(match);
     if (match.save.result) result();
+    else if (s.pausedAt) {
+        scene.render(s, w, s.time, 0, null, controls.touch, decor, match.daily ? '每日 ' + match.daily.slot : '练习');
+        audio.setPaused(true);
+        pauseMenu();
+    }
 }
 function practice(seed, peaceful = false) {
     const first = !local('played', false);
@@ -3083,6 +4539,7 @@ function leave() {
     game = null;
     put('match', null);
     closePanel();
+    audio.setPaused(false);
     audio.update(0, false);
 }
 function map() {
@@ -3090,15 +4547,11 @@ function map() {
     const s = game.save, home = s.home;
     dialog('map', home ? '木屋地图桌' : '山路图', `
     <div class="mapwrap"><canvas id="atlas"></canvas>
-    <div><div class="small">种子 ${w.seed}　·　${game.daily ? '每日第 ' + game.daily.slot + ' 场' : s.peaceful ? '无怪验算' : '随机练习'}</div>
+    <div><div class="small">种子 ${w.seed}　·　${game.daily ? '每日第 ' + game.daily.slot + ' 场' : s.peaceful ? '无怪验算' : '练习模式'}</div>
     <p>携带 <strong>${s.score}</strong>　 松脂 <b>${s.resin}</b>　生命 <b>${s.hp}</b></p>
-    <div class="small">白圈是你，金线是足迹，红点是火坑。<br>沿原路返回西侧的木屋才能结算。</div>
+    <div class="small">白圈是你，朱线是足迹，绿线是苔径。<br>沿原路返回西侧的木屋才能结算。</div>
     <p>${s.clue || '阿远进山后没回来。路上留有他的东西。'}</p>
-    ${home ? button('decor', '门饰 · ' + [
-        '原木',
-        '彩旗',
-        '花环'
-    ][decor]) + ' ' + button('listen', '关灯听声') : ''}
+    ${home ? button('room', '木屋陈列') + ' ' + button('listen', '关灯听声') : ''}
     </div></div>
     <div class="actions">${home && s.started ? button('settle', '结算撤离', true) : ''}${button('close', s.started ? '继续探索' : '出发', !s.started || !home)}
     <span class="small" data-clock></span></div>`);
@@ -3134,12 +4587,13 @@ function updateKnocks(ms) {
 }
 function result(label = '') {
     if (!game) return;
+    audio.setPaused(false);
     const s = game.save, ok = s.result === 'escaped', daily = game.daily;
     const best = local('best', 0);
     if (!daily && !s.peaceful && ok && s.score > best) put('best', s.score);
     dialog('result', ok ? '平安撤离' : s.result === 'dead' ? '倒在林中' : '未能撤离', `
     <div class="mapwrap"><canvas id="atlas"></canvas>
-    <div><div class="small">${daily ? '每日第 ' + daily.slot + ' 场' : s.peaceful ? '无怪验算' : '随机练习'}　·　种子 ${w.seed}</div>
+    <div><div class="small">${daily ? '每日第 ' + daily.slot + ' 场' : s.peaceful ? '无怪验算' : '练习模式'}　·　种子 ${w.seed}</div>
     <p>${ok ? '带回' : '失去'} <strong>${s.score}</strong> 分　${ok ? '' : '本局不计分'}</p>
     <div class="small">最深到达　${lands[s.zone]}　／　用时 ${clock(s.time)}<br>点亮营火　${s.ever.length} 处<br>最大连通火光面积　${s.area} m²</div>
     <p>${ok ? s.clue || '木屋的火还没有熄灭。' : s.result === 'dead' ? '最后一串脚步声，来自另一个方向。' : '七分钟到了。只有回到木屋才安全。'}</p>
@@ -3197,7 +4651,7 @@ async function submit() {
 function guide() {
     dialog('guide', '野外手册', `
     <p>阿远失踪前，只留下一句话。<b>「山里要是有人叫你，先听它的脚步。」</b></p>
-    <div class="small">出门后有 7 分钟。全山遗留物共 1000 分，选一条路深入，按木屋箭头折返。回到屋内，打开地图桌选择结算。查看地图和回屋都照常计时。</div>
+    <div class="small">离屋后有 7 分钟。选一条山路，跟随箭头折返，在地图桌结算。按 P 或点右上角暂停键可以暂停。看地图、回木屋都照常计时。拾取过的物品可在木屋陈列，点木屋就能进入。</div>
     <p><b>${controls.touch ? '左摇杆移动，右手交互' : 'WASD 移动，E 交互，M 地图，V 静音'}</b><br>用 1 份松脂点燃火坑。火圈内安全，红旗标着容易熄灭的风口。小灯只能照明。</p>
     <div class="small">${controls.touch ? '拖动火把瞄准，松手投出，拖回原处或移到取消区可取消。' : '按住鼠标左键瞄准，松开投出，右键或 Esc 取消。'}火把消耗 1 松脂，能暂时引开回声兽。碎石响，苔径静，留心芦苇里摇晃的黑影。三次受伤就会失去全部携带分。</div>
     <hr><b>演示山路</b>　<small>随时重试，不计入每日成绩</small>
@@ -3245,20 +4699,84 @@ async function board(tab) {
         dialog(tab, '本机记录', subtitle + `<div class="small">离线记录 · 按第 1 / 2 / 3 场排列，橙色为计分场次</div>` + (rows || '<p>今天还没有成功撤离的记录。</p>') + '<div class="actions">' + button('daily', '每日挑战', true) + button('board', '刷新记录') + button('close', '返回') + '</div>');
     }
 }
-function menu() {
+function pauseMenu() {
     if (!game) return;
     const s = game.save;
-    dialog('menu', '行囊', `<p>种子 ${w.seed}　·　<span data-clock></span></p>
-    <p>${controls.touch ? '拖动火把瞄准，松开投出，拖回取消。' : 'WASD 移动，E 拾取或点火，M 查看地图。按住左键瞄准，松开投掷，右键取消。'}火把和点火都消耗 1 松脂。</p>
-    <div class="small">带回遗留物，在木屋地图桌结算。${game.daily ? '放弃每日挑战会消耗本场机会。' : '练习不会影响本机记录。'}</div>
-    <div class="actions">${button('close', '继续探索', true)}${button('map', s.home ? '地图桌' : '地图')}${button('sound', muted ? '开启声音' : '静音')}${button('abandon', '放弃本局')}</div>`);
+    dialog('pause', syncingPause ? '正在同步…' : '已暂停', `
+    <div class="pausedclock">${clock(s.left)}</div>
+    <div class="small">${game.daily ? '每日挑战 · 第 ' + game.daily.slot + ' 场' : s.peaceful ? '无怪验算' : '练习模式'}　/　种子 ${w.seed}　/　携带 ${s.score} 分</div>
+    <div class="actions">${button('resume', '继续探索', true, syncingPause)}${button('sound', muted ? '开启声音' : '静音')}${button('abandon', '放弃本局', false, syncingPause)}</div>`, false);
+}
+async function changePause(paused) {
+    const m = game;
+    if (!m || syncingPause || m.save.result || !!m.save.pausedAt === paused) return;
+    const s = m.save;
+    if (paused) {
+        returnTo = panel;
+        if (s.started) for (const c of tick(s, w, {
+            x: 0,
+            y: 0
+        }, now(), 0))audio.play(c.name, c.pan, c.volume);
+        if (s.result) {
+            result();
+            return;
+        }
+        setPause(s, true, now());
+        audio.setPaused(true);
+    }
+    if (m.daily && s.started) {
+        syncingPause = true;
+        pauseMenu();
+        let r;
+        try {
+            if (pending) await waitStart;
+            if (!remote) throw Error('未开始同步');
+            persist(m);
+            const d = await api(paused ? 'pause' : 'resume', {
+                ...m.daily,
+                save: s
+            }, true);
+            r = d.rounds[m.daily.slot - 1];
+        } catch  {
+            try {
+                const d = await api('state?date=' + m.daily.date);
+                r = d.rounds[m.daily.slot - 1];
+            } catch  {}
+            if (!!r?.pausedAt !== paused || !r) flash('未同步成功，请检查连接后重试');
+        } finally{
+            syncingPause = false;
+        }
+        if (r?.startedAt) {
+            alignClock(m, r);
+            s.rev = Math.max(r.save?.rev ?? 0, s.rev);
+            if (![
+                'running',
+                'reserved'
+            ].includes(r.status)) {
+                s.result = r.status;
+                result();
+                return;
+            }
+        } else if (paused) s.pausedAt = 0;
+    } else if (!paused) setPause(s, false, now());
+    persist(m);
+    if (s.pausedAt) pauseMenu();
+    else {
+        audio.setPaused(false);
+        last = 0;
+        closePanel();
+        if (returnTo === 'room') openRoom();
+        if (returnTo === 'map') map();
+        if (returnTo === 'listen') listen();
+        returnTo = '';
+    }
 }
 async function go(key) {
     audio.unlock();
     if (key === 'sound') {
         muted = !muted;
         sound();
-        if (panel === 'menu') menu();
+        if (panel === 'pause') pauseMenu();
         return;
     }
     if (key === 'full') {
@@ -3269,13 +4787,45 @@ async function go(key) {
     if (panel === 'result' && [
         'menu',
         'close',
-        'map'
+        'map',
+        'pause'
     ].includes(key)) return;
-    if (panel === 'busy') return;
+    if (panel === 'busy' || syncingPause) return;
+    if (panel === 'confirm' && [
+        'menu',
+        'close',
+        'pause'
+    ].includes(key)) {
+        pauseMenu();
+        return;
+    }
+    if (game && (key === 'pause' || key === 'resume' || key === 'menu' && (!panel || panel === 'pause'))) {
+        await changePause(!game.save.pausedAt);
+        return;
+    }
+    if (game?.save.pausedAt && !game.save.result && ![
+        'abandon',
+        'quit',
+        'backpause'
+    ].includes(key)) return;
+    if (key === 'backpause') {
+        pauseMenu();
+        return;
+    }
     if (key !== 'knock') audio.play('click', 0, .46);
     if (key === 'menu' || key === 'close') {
-        if (panel) closePanel();
-        else if (game) menu();
+        if (panel === 'room' && roomFrom === 'map') map();
+        else closePanel();
+        return;
+    }
+    if (key === 'room') {
+        openRoom();
+        return;
+    }
+    if (key === 'decor') {
+        decor = (decor + 1) % 3;
+        put('decor', decor);
+        sheet.querySelector('[data-go=decor]').innerText = trimLabel();
         return;
     }
     if (key === 'map') {
@@ -3338,7 +4888,10 @@ async function go(key) {
                 'running'
             ].includes(r.status)) throw new Error('场次已结束');
             const save = r.save ?? initial(generate(r.seed));
-            if (r.startedAt) save.started = r.startedAt;
+            if (r.startedAt) alignClock({
+                daily,
+                save
+            }, r);
             openGame({
                 daily,
                 save
@@ -3383,12 +4936,6 @@ async function go(key) {
         practice(w.seed, game.save.peaceful);
         return;
     }
-    if (key === 'decor') {
-        decor = (decor + 1) % 3;
-        put('decor', decor);
-        map();
-        return;
-    }
     if (key === 'settle') {
         const s = game.save;
         tick(s, w, {
@@ -3400,7 +4947,7 @@ async function go(key) {
         return;
     }
     if (key === 'abandon') {
-        dialog('confirm', '放弃本局？', '<p>携带的分数将全部失去。' + (game.daily ? '本场每日机会无法重试。' : '') + '</p><div class="actions">' + button('close', '继续探索', true) + button('quit', '确认放弃') + '</div>');
+        dialog('confirm', '放弃本局？', '<p>携带的分数将全部失去。' + (game.daily ? '本场每日机会无法重试。' : '') + '</p><div class="actions">' + button('backpause', '返回暂停页', true) + button('quit', '确认放弃') + '</div>');
         return;
     }
     if (key === 'quit') {
@@ -3412,8 +4959,22 @@ async function go(key) {
     }
 }
 document.addEventListener('click', (e)=>{
-    const button = e.target.closest('[data-go]');
-    if (button) void go(button.dataset.go);
+    const target = e.target;
+    const btn = target.closest('[data-go]');
+    if (btn) {
+        void go(btn.dataset.go);
+        return;
+    }
+    if (panel === 'room') {
+        gallery.interact(target);
+        return;
+    }
+    if (!game && !panel) {
+        const k = Math.max(innerWidth / 1672, innerHeight / 941);
+        const x = (e.clientX - (innerWidth - 1672 * k) * (innerWidth / innerHeight <= 1.5 ? .4 : .5)) / k;
+        const y = (e.clientY - (innerHeight - 941 * k) * .5) / k;
+        if (x >= 735 && x <= 915 && y >= 411 && y <= 519) void go('room');
+    }
 });
 let waitStart;
 async function startRemote(m) {
@@ -3455,7 +5016,7 @@ function saveNetwork(m) {
     });
 }
 function checkpoint() {
-    if (!game || game.save.result) return;
+    if (!game || game.save.result || syncingPause || game.save.pausedAt) return;
     persist(game);
     saveNetwork(game);
 }
@@ -3469,9 +5030,13 @@ document.addEventListener('visibilitychange', ()=>{
 addEventListener('resize', ()=>scene.resize());
 function frame(ms) {
     requestAnimationFrame(frame);
+    if (panel === 'room') {
+        gallery.paint(ms);
+        if (!game) audio.update(.78, true);
+    }
     if (!game) return;
     const s = game.save;
-    if (s.result) return;
+    if (s.result || s.pausedAt || syncingPause) return;
     const dt = last ? Math.min(.1, (ms - last) / 1000) : 0;
     last = ms;
     const input = controls.read(s.p, (x, y)=>scene.world(x, y));
@@ -3481,6 +5046,7 @@ function frame(ms) {
         audio.play(a.name, a.pan, a.volume);
         if (panel && a.name.startsWith('warn')) flash(a.name === 'warn60' ? '只剩 1 分钟 · 尽快返回木屋' : '最后 15 秒 · 回到木屋内');
     }
+    if (s.collected.length > count) remember(s.collected.slice(count).map((id)=>w.items[id].kind));
     if (s.result) {
         audio.update(0, false);
         result();
@@ -3499,7 +5065,8 @@ function frame(ms) {
     const clockNode = document.querySelector('[data-clock]');
     if (clockNode) clockNode.innerText = s.started ? clock(s.left) + ' · 计时继续' : '离屋开始计时';
     const heat = Math.max(0, ...s.lights.map((l)=>1 - dist(s.p, l) / (FIRE * 2.3)));
-    audio.update(heat, true);
+    audio.update(panel === 'room' ? .78 : heat, true);
+    if (panel === 'room') return;
     scene.render(s, w, ms * .001, dt, controls.target, controls.touch, decor, game.daily ? '每日 ' + game.daily.slot : s.peaceful ? '无怪验算' : '练习');
 }
 async function boot() {
@@ -3518,7 +5085,7 @@ async function boot() {
         }
         if (r.status === 'reserved' || r.status === 'running') {
             if (r.save && r.save.rev > match.save.rev) match.save = r.save;
-            if (r.startedAt) match.save.started = Math.min(match.save.started || Infinity, r.startedAt);
+            if (r.startedAt) alignClock(match, r);
             openGame(match, !!r.startedAt);
         } else {
             match.save.result = r.status;
@@ -3546,5 +5113,4 @@ requestAnimationFrame(frame);
 return {};})();
 document.getElementById('fileHelp').remove();})();</script>
 </body></html>
-
 
