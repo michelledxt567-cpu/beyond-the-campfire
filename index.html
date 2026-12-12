@@ -67,7 +67,8 @@ nav{margin-top:calc(var(--size)*4.8);display:grid;gap:calc(var(--size)*1.18);wid
 #sheet hr{margin:1em 0;border:none;border-bottom:1px solid #9a85564f}
 .mapwrap{display:grid;grid-template-columns:49% auto;gap:1.5em;align-items:center;margin-top:.85em}
 #atlas{display:block;width:100%;background:#071620;border:1px solid #79858566}
-#flash{position:fixed;top:15%;left:50%;transform:translateX(-50%);padding:.7em 1.4em;border:1px solid var(--gold);background:#071522;color:var(--cream);pointer-events:none}
+#flash{position:fixed;top:2.6%;left:50%;transform:translateX(-50%);padding:.7em 1.4em;background:#020507;color:#ffdc94;pointer-events:none;clip-path:polygon(0 7%,98% 0,100% 95%,2% 100%);font-size:clamp(12px,2.3vh,20px)}
+#flash:after{position:absolute;content:'';z-index:-1;inset:4px;background:#172c38;clip-path:inherit}
 #rotate{display:none;background:#071723}
 #heard{padding:1.3em;background:#030c17;border:1px solid #3d5056;margin:1em 0;text-align:center;letter-spacing:.14em;color:#f1c78c}
 #modal:has(#heard){background:#000e}
@@ -204,6 +205,109 @@ nav{width:77%;gap:calc(var(--size)*1.02);margin-top:calc(var(--size)*4.15)}
   #lodge{align-self:center}
 }
 
+
+/* A cut four-sided board. The scroll area sits inside the ink silhouette. */
+#frame{
+  --cutwood:polygon(0 3.4%,98.8% 0,100% 97.7%,1.65% 100%);
+  position:relative;isolation:isolate;filter:drop-shadow(1px 7px 0 #010409) drop-shadow(0 14px 24px #01071099)
+}
+#frame:before,#frame:after{
+  content:'';position:absolute;z-index:-2;inset:-9px -10px -8px;background:#010406;clip-path:var(--cutwood)
+}
+#frame:after{
+  z-index:-1;inset:-2px -2px 0;
+  background:repeating-linear-gradient(171deg,#04101922 0 1px,transparent 2px 8px,#6b8c9d0d 9px 10px,transparent 10px 17px),
+   linear-gradient(135deg,#294252 0,#102331 47%,#0b1a27 87%,#172d3b)
+}
+#frame:has([data-panel=room]):before,#frame:has([data-panel=room]):after{display:none}
+#sheet:not([data-panel=room]){
+  background:none;border:0;outline:none;box-shadow:none;max-height:90vh;
+  clip-path:var(--cutwood);scrollbar-width:thin
+}
+#frame:has(#heard):after{background:#06101a}
+#sheet .close{right:1.75em;top:1.35em}
+#sheet .btn,.actions button,.trail,#extras button,.gift{
+  --board:polygon(0 6%,98% 0,100% 91%,3% 100%);
+  border:none;border-radius:0;position:relative;isolation:isolate;
+  box-shadow:none;filter:drop-shadow(0 .12em 0 #03090f)
+}
+#sheet .btn,#sheet .btn.hot,#sheet .btn:hover,#extras button{background:none}
+#sheet .btn:before,#sheet .btn:after,#extras button:before,#extras button:after,.gift:before,.gift:after{
+  z-index:-2;position:absolute;content:'';inset:-3px;background:#020609;clip-path:var(--board)
+}
+#sheet .btn:after,#extras button:after,.gift:after{
+  inset:0;z-index:-1;background:var(--grain),linear-gradient(110deg,#304856,#152c3a)
+}
+#sheet .btn.hot:after{background:var(--veneer)}
+#sheet .btn.hot:disabled{opacity:.65}
+#sheet .btn.hot:hover:not(:disabled){color:#181106;filter:brightness(1.13)}
+.trail:before,.trail.primary:before{inset:-5px;background:#00050a}
+.trail:after{inset:0;background:var(--grain),linear-gradient(100deg,#253e4c,#112739)}
+.trail.primary:after{inset:0;mask-image:none;background:var(--veneer)}
+#extras{
+  position:absolute;right:max(2.25vw,env(safe-area-inset-right));bottom:max(5.2vh,env(safe-area-inset-bottom));
+  font-size:clamp(13px,min(1.32vw,2.7vh),23px);display:flex;gap:1em
+}
+#extras button{font-weight:700;padding:.68em .88em;gap:.4em;letter-spacing:.05em}
+#extras svg{color:#ffd269;stroke-width:2.4}
+#extras button.bonus{color:#ffd364}
+#extras .bonus svg{filter:drop-shadow(0 0 5px #ff7d1e)}
+#sheet:is([data-panel=shop],[data-panel=pack],[data-panel=ready],[data-panel=signin],[data-panel=skins]){
+  width:min(91vw,55em);padding:2.05em 2.65em
+}
+.tabline{display:flex;gap:.65em;margin:1em 0 1.25em}
+.tabline button{flex:1}
+.balance{display:flex;align-items:center;gap:.55em}
+.balance small{margin-left:auto;text-align:right}
+.wares,.kit,.wardrobe,.gifts,.milestones{display:grid;gap:.6em;grid-template-columns:repeat(3,1fr);margin:1em 0}
+.kit{grid-template-columns:repeat(5,1fr)}
+.wardrobe{grid-template-columns:repeat(7,1fr);gap:.22em}
+.wares>div,.kit>div,.wardrobe>div,.milestones button{
+  display:flex;align-items:center;justify-content:flex-start;gap:.48em;
+  flex-direction:column;padding:.95em .18em;background:#020d177d;clip-path:polygon(1% 0,100% 2%,98% 100%,0 98%);text-align:center
+}
+.wares canvas,.wardrobe canvas,.kit canvas,.gift canvas{
+  width:min(96%,6.4em);height:auto;aspect-ratio:176/164;filter:drop-shadow(0 3px 1px #01060b55)
+}
+.wares canvas,.kit canvas,.wardrobe canvas{background:radial-gradient(ellipse,#ffc15727 0,transparent 70%)}
+.kit canvas,.wardrobe canvas{width:5.4em}
+#sheet .kit small,#sheet .wares small{max-width:95%;line-height:1.4}
+#sheet .wares .btn,#sheet .kit .btn,#sheet .wardrobe .btn{margin:.32em 0;padding:.42em .7em;min-height:2.35em;font-size:.93em}
+#sheet .kit .btn{margin-top:auto}
+#sheet .wardrobe b{white-space:nowrap;font-size:.9em}
+.wardrobe .chosen,.kit .chosen{background:#83542669}
+#sheet .chosen .btn:disabled{opacity:.95;color:#fed069}
+.gifts{grid-template-columns:1fr 1fr;gap:1em}
+.gift{gap:.9em;text-align:left;padding:.5em .4em}
+.gift canvas{width:4.4em}
+.gift span{font-size:1.1em;font-weight:bold;color:#ffdc8c}
+.gift small{display:block;font-weight:normal}
+.gift:disabled{opacity:.65}
+.milestones{grid-template-columns:repeat(6,1fr);font-size:.9em}
+.milestones button:disabled{opacity:.72}
+#sheet .milestones .earned{opacity:1;background:#84562e55}
+.milestones b{font-size:1.32em}
+.seedgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:.65em;margin-top:1em}
+#sheet .seedgrid button{font-size:.95em;padding:.35em}
+@media(max-height:540px){
+  #sheet:is([data-panel=shop],[data-panel=pack],[data-panel=ready],[data-panel=signin],[data-panel=skins]){
+    font-size:clamp(11px,3.3vh,14px);padding:1.5em 2.4em;width:min(91vw,55em)
+  }
+  .tabline{position:absolute;top:1.5em;right:5.2em;margin:0;gap:.85em}
+  #sheet .tabline button{padding:.26em .7em;font-size:.96em;min-height:2.15em}
+  .wares,.wardrobe,.kit,.gifts,.milestones{margin:.52em 0}
+  .wares canvas,.kit canvas,.wardrobe canvas,.gift canvas{width:4em}
+  .wares>div,.kit>div,.wardrobe>div,.milestones button{padding:.46em .15em;gap:.35em}
+  .actions{margin-top:.68em}
+  #extras{gap:.68em}
+}
+@media(max-width:640px){
+  .tabline{position:static;margin:.7em 0}
+  #sheet .tabline button{padding:.26em}
+  .wardrobe{grid-template-columns:repeat(4,1fr)}
+  .kit{grid-template-columns:repeat(3,1fr)}
+  .milestones{grid-template-columns:repeat(3,1fr)}
+}
 #fileMode{position:absolute;bottom:2vh;left:3vw;font-size:clamp(11px,1vw,17px);color:#e8d3a9;background:#06131ecc;padding:.25em .65em}#fileHelp{position:fixed;inset:0;color:#ffe6ba;background:#081827f5;display:grid;place-content:center;padding:8vw;line-height:1.8;z-index:50}</style>
 </head>
 <body>
@@ -231,11 +335,14 @@ nav{width:77%;gap:calc(var(--size)*1.02);margin-top:calc(var(--size)*4.15)}
   <symbol id="i-close" viewBox="0 0 30 30"><path d="M6 6l18 18m-18 0L24 6"/></symbol>
   <symbol id="i-more" viewBox="0 0 30 30"><path fill="currentColor" stroke="none" d="M6 5L12 4L13 25L6 26ZM18 4L24 5L23 26L17 25Z"/></symbol>
   <symbol id="i-cabin" viewBox="0 0 30 30"><path d="M2 15 15 4 28 15M6 13v13h18V13M11 25v-8h7v8M19 7V3h4v8M13 12h3"/></symbol>
+  <symbol id="i-shop" viewBox="0 0 30 30"><path d="M6 4h18l4 9q-4 5-8 0-5 5-10 0-4 5-8 0zM6 16v10h18V16m-12 9v-6h6v6M11 5l-1 8m9-8 1 8"/></symbol>
+  <symbol id="i-sign" viewBox="0 0 30 30"><path d="m4 7 21-1 1 20H4zm5-4v6m11-6v6M4 12h21M10 18l4 4 6-7"/></symbol>
   <symbol id="i-hand" viewBox="0 0 30 30"><path d="m9 24-6-8q0-5 4-2l3 3V6q2-5 4-1v9V4q2-5 4 0v10-8q3-4 4 0v9-5q3-3 4 1v8l-5 8H11z"/></symbol>
   <symbol id="i-throw" viewBox="0 0 30 30"><path d="m4 26 9-14 5 4zM12 12l7 5M16 12Q15 5 25 2q-2 2-2 5l5-2q-1 10-10 9z"/></symbol>
 </defs></svg>
 <canvas id="scene" aria-label="林火之外 · 夜间山路"></canvas>
 <main id="title"><small id="fileMode">离线试玩 · 成绩仅保存在本机</small>
+  <div id="extras"><button data-go="shop"><svg><use href="#i-shop"/></svg>积分商城</button><button data-go="signin"><svg><use href="#i-sign"/></svg>每日签到</button></div>
   <div id="embers"></div>
   <div class="front">
     <h1 aria-label="林火之外">
@@ -274,7 +381,7 @@ nav{width:77%;gap:calc(var(--size)*1.02);margin-top:calc(var(--size)*4.15)}
   <button title="全屏" data-go="full"><svg><use href="#i-full"/></svg></button>
   <button title="暂停 P / Esc" aria-label="暂停" data-go="menu" hidden><svg><use href="#i-more"/></svg></button>
 </div>
-<div id="modal" hidden><section id="sheet" role="dialog" aria-modal="true"></section></div>
+<div id="modal" hidden><div id="frame"><section id="sheet" role="dialog" aria-modal="true"></section></div></div>
 <div id="flash" hidden role="status"></div>
 <aside id="rotate"><svg><use href="#i-pine"/></svg>请横过手机进入山林</aside>
 <div id="fileHelp"><div><b>林火之外 · 离线试玩</b><br>如果一直停在这里，请将文件保存到电脑，再用新版 Chrome 或 Edge 打开。聊天软件的文件预览可能无法运行游戏。</div></div><script>(function(){'use strict';const modules=Object.create(null);
@@ -318,6 +425,35 @@ const arms = [
     '东 · 碎石溪',
     '南 · 芦花荡'
 ];
+const seeds = [
+    314159,
+    271828,
+    199353,
+    249468,
+    661540,
+    173205,
+    223607,
+    141421,
+    161803,
+    244949,
+    264575,
+    282843,
+    316228,
+    331662,
+    346410,
+    360555,
+    374166,
+    387298,
+    412311,
+    424264
+];
+function dailySeeds(date) {
+    const draw = random(Number(date.replace(/-/g, '')) ^ 0x5827f4);
+    const available = seeds.slice();
+    return Array.from({
+        length: 3
+    }, ()=>available.splice(Math.floor(draw() * available.length), 1)[0]);
+}
 const dist = (a, b)=>Math.hypot(a.x - b.x, a.y - b.y);
 const clamp = (x, lo, hi)=>Math.min(hi, Math.max(lo, x));
 function random(n) {
@@ -355,7 +491,7 @@ function nearest(p, roads) {
     };
 }
 function depth(p) {
-    const z = Math.max(Math.abs(p.y), p.x - HUB);
+    const z = dist(p, hub);
     return z < 2760 ? 0 : z < 6610 ? 1 : 2;
 }
 function axis(p, arm) {
@@ -545,7 +681,7 @@ function spine(arm, gates, bend, sign = 1) {
     }
     return path;
 }
-const generate = (seed)=>makeWorld(seed, false);
+const generateV2 = (seed)=>makeWorld(seed, false);
 const generateLegacy = (seed)=>makeWorld(seed, true);
 function makeWorld(seed, legacy) {
     const rng = random(seed), pick = (a)=>a[Math.floor(rng() * a.length)];
@@ -937,8 +1073,344 @@ function makeWorld(seed, legacy) {
         ledges,
         layout: legacy ? 1 : 2,
         branches,
-        rivers
+        rivers,
+        wells: [],
+        birds: [],
+        turns: []
     };
+}
+const profiles = [
+    [
+        0,
+        34,
+        -65,
+        0,
+        -78,
+        -30
+    ],
+    [
+        0,
+        22,
+        -74,
+        -14,
+        -81,
+        -26
+    ],
+    [
+        0,
+        38,
+        -49,
+        8,
+        -69,
+        -39
+    ],
+    [
+        0,
+        28,
+        -58,
+        -20,
+        -86,
+        -21
+    ],
+    [
+        0,
+        37,
+        -70,
+        -7,
+        -72,
+        -32
+    ],
+    [
+        0,
+        30,
+        -39,
+        12,
+        -67,
+        -36
+    ],
+    [
+        0,
+        23,
+        -60,
+        5,
+        -83,
+        -30
+    ],
+    [
+        0,
+        35,
+        -53,
+        -18,
+        -72,
+        -19
+    ]
+];
+const levels = [
+    0,
+    620,
+    1780,
+    4150,
+    6760,
+    9350,
+    12650
+];
+const interpolate = (a, b, k)=>({
+        x: a.x + (b.x - a.x) * k,
+        y: a.y + (b.y - a.y) * k
+    });
+function generate(id) {
+    const seed = seeds.includes(id) ? id : seeds[Math.abs(Math.trunc(id) || 0) % seeds.length];
+    const w = generateV2(seed);
+    const rng = random(seed ^ 0x744b731);
+    const between = (a, b)=>Math.round(a + rng() * (b - a));
+    const twist = rng() < .5 ? 1 : -1;
+    const deep = w.paths.map((_, a)=>w.items.filter((i)=>i.arm === a && i.value).slice(1).reduce((n, p)=>n + p.value, 0));
+    const candidates = [
+        0,
+        1,
+        2
+    ].filter((a)=>deep[a] === Math.min(...deep));
+    const other = candidates[between(0, candidates.length - 1)];
+    const start = (other + (rng() < .5 ? 1 : 2)) % 3, end = 3 - other - start;
+    const entrance = between(3180, 3540), exit = between(8020, 8180) - entrance;
+    const windy = between(0, 2);
+    const hot = w.sheltered;
+    const bird = between(435, 525);
+    w.layout = 3;
+    w.roads = w.roads.slice(0, 1);
+    w.spawns = [];
+    w.branches = [];
+    w.pits = w.pits.slice(0, hot ? 2 : 1);
+    for(let arm = 0; arm < 3; arm++){
+        const angles = profiles[(between(0, 7) + arm) % profiles.length];
+        const turns = [
+            hub
+        ], normals = [];
+        for (const [i, angle] of angles.entries()){
+            const t = (angle * twist + (arm - 1) * 90) * Math.PI / 180;
+            const len = levels[i + 1] - levels[i], p = turns[i];
+            normals.push({
+                x: -Math.sin(t),
+                y: Math.cos(t)
+            });
+            turns.push({
+                x: p.x + len * Math.cos(t),
+                y: p.y + len * Math.sin(t)
+            });
+        }
+        w.turns.push(turns);
+        const band = (z)=>levels.findIndex((x)=>x >= z) - 1;
+        function at(z, side = 0) {
+            if (z === 0) return hub;
+            const k = band(z);
+            const q = interpolate(turns[k], turns[k + 1], (z - levels[k]) / (levels[k + 1] - levels[k]));
+            return {
+                x: q.x + normals[k].x * side,
+                y: q.y + normals[k].y * side
+            };
+        }
+        const finds = [
+            between(970, 1190),
+            between(5550, 6070),
+            between(8270, 8790),
+            between(10650, 11130),
+            between(11900, 12130)
+        ];
+        const resin = [
+            between(560, 710),
+            between(1900, 2110),
+            between(2940, 3050),
+            between(5010, 5190),
+            between(7050, 7300),
+            between(8870, 9100),
+            between(11400, 11620)
+        ];
+        const knots = [
+            ...levels,
+            ...finds
+        ];
+        let n = 0, m = 0;
+        for (const item of w.items)if (item.arm === arm) {
+            Object.assign(item, item.value ? at(finds[n++]) : at(resin[m++], rng() < .5 ? -44 : 42));
+        }
+        if (arm === start || arm === end) {
+            const z = arm === start ? entrance : exit;
+            w.wells[arm === start ? 0 : 1] = at(z);
+            knots.push(z);
+        }
+        const terrain = [
+            'pine',
+            arm === 0 ? 'pine' : arm === 1 ? 'gravel' : 'mud',
+            'gravel',
+            'mud',
+            'gravel',
+            'pine'
+        ];
+        const lanes = [
+            [
+                970,
+                1420
+            ],
+            [
+                2200,
+                3700
+            ],
+            [
+                4590,
+                6280
+            ],
+            [
+                7200,
+                8900
+            ],
+            [
+                9830,
+                10870
+            ],
+            [
+                11000,
+                12200
+            ]
+        ];
+        for(let room = 0; room < levels.length - 1; room++){
+            const a = turns[room], b = turns[room + 1], ground = terrain[room];
+            const r = room === 0 ? 124 : 112;
+            w.roads.push({
+                a,
+                b,
+                r,
+                ground,
+                arm,
+                room
+            });
+        }
+        for (const [i, [lo, hi]] of lanes.entries()){
+            const room = band(lo), coin = i === 0 ? -twist : rng() < .5 ? 1 : -1;
+            const side = (i === 1 && angles[1] - angles[2] > 87 ? twist : coin) * between(326, 485);
+            const z = (t)=>lo + (hi - lo) * t;
+            const lane = [
+                at(lo),
+                at(z(.23), side * .67),
+                at(z(.48), side),
+                at(z(.69), side * (.62 + .45 * rng())),
+                at(z(.84), side * .37),
+                at(hi)
+            ];
+            w.branches.push(lane);
+            for(let j = 1; j < lane.length; j++)w.roads.push({
+                a: lane[j - 1],
+                b: lane[j],
+                r: 104,
+                arm,
+                room,
+                ground: 'moss'
+            });
+            if (rng() < .5) w.pits.push({
+                ...lane[2],
+                windy: false
+            });
+            knots.push(lo, hi);
+        }
+        const chain = hot ? [
+            245,
+            490,
+            735,
+            980,
+            1225
+        ] : [
+            410,
+            1160
+        ];
+        for (const z of [
+            ...chain,
+            1550,
+            2250,
+            2490,
+            2810,
+            3850,
+            4290,
+            5330,
+            5590,
+            6430,
+            7030,
+            7510,
+            7940,
+            9210,
+            9650,
+            9920,
+            10300,
+            11330,
+            11800,
+            12420
+        ]){
+            if (z > 1400 && z !== 5330 && rng() < .18) continue;
+            w.pits.push({
+                ...at(z, z < 1400 ? 55 : rng() < .5 ? -64 : 65),
+                windy: arm === windy && z === 5330
+            });
+        }
+        for (const z of [
+            1260,
+            2120,
+            2820,
+            3690,
+            5280,
+            6070,
+            7400,
+            8660,
+            10200,
+            11800
+        ]){
+            w.spawns.push(at(z + between(0, 150), rng() < .5 ? -58 : 57));
+        }
+        w.birds[arm === 1 ? 0 : arm === 0 ? 1 : 2] = at(arm === 1 ? bird : arm === 0 ? between(1950, 2720) : between(5100, 6100), -33);
+        w.ledges[arm] = at(7640, arm === 1 ? -76 : 79);
+        w.rivers[arm] = [
+            at(2730),
+            at(3530),
+            at(4150),
+            at(5240),
+            at(6230),
+            at(6760),
+            at(7420)
+        ];
+        w.paths[arm] = [
+            ...new Set(knots)
+        ].sort((a, b)=>a - b).map((z)=>at(z));
+    }
+    const linked = between(0, 1);
+    for (const side of [
+        0,
+        1
+    ]){
+        if (side !== linked && rng() < .52) continue;
+        const outer = side === 0 ? 0 : 2;
+        const a = local(outer, between(295, 345)), b = local(1, between(290, 348));
+        const lane = [
+            a,
+            {
+                x: HUB + 176,
+                y: a.y * .96
+            },
+            {
+                x: b.x - 20,
+                y: a.y * .69
+            },
+            b
+        ];
+        w.branches.push(lane);
+        for(let j = 1; j < lane.length; j++){
+            w.roads.push({
+                a: lane[j - 1],
+                b: lane[j],
+                r: 98,
+                ground: 'moss',
+                room: 0,
+                arm: outer
+            });
+        }
+    }
+    return w;
 }
 function moveOnTrail(p, delta, w) {
     const length = Math.hypot(delta.x, delta.y);
@@ -994,6 +1466,17 @@ function wayHome(p, w) {
     const main = w.paths[arm];
     let back = 116;
     let from = closest;
+    if (w.layout === 3) {
+        const reverse = side ? side.slice(0, side.indexOf(road.a) + 1).reverse() : [];
+        reverse.push(...w.turns[arm].slice(0, (road.room ?? 0) + 1).reverse());
+        for (const q of reverse){
+            const d = dist(from, q);
+            if (d >= back) return interpolate(from, q, back / d);
+            back -= d;
+            from = q;
+        }
+        return hub;
+    }
     function follow(path, level) {
         for(let i = path.length - 1; i >= 0; i--){
             const q = path[i];
@@ -1017,12 +1500,40 @@ function wayHome(p, w) {
     return follow(main, axis(from, arm) + .001) ?? hub;
 }
 
-return {HOME,SPEED,PICK,REACH,LIMIT,FIRE,METER,home,dist,nearest,clamp,depth,names,lands,HUB,rangerSpot,moveOnTrail,random,hub,wayHome,generate,generateLegacy};})();
+return {HOME,SPEED,PICK,REACH,LIMIT,FIRE,METER,home,dist,nearest,clamp,depth,names,lands,HUB,rangerSpot,moveOnTrail,random,dailySeeds,hub,wayHome,arms,generate,generateV2,generateLegacy,seeds};})();
 modules.rules=(()=>{
-const { HOME, SPEED, PICK, REACH, LIMIT, FIRE, METER, home, dist, nearest, clamp, depth, names, lands, HUB, rangerSpot, moveOnTrail }=modules.map;
+const { HOME, SPEED, PICK, REACH, LIMIT, FIRE, METER, home, dist, nearest, clamp, depth, names, lands, HUB, rangerSpot, moveOnTrail, random }=modules.map;
 const TAU = Math.PI * 2;
-function initial(w, peaceful = false) {
+const WINDUP = .89 * .8, BLAZE = 211;
+function fieldState(w) {
     return {
+        pack: [],
+        spent: [],
+        skin: 0,
+        runId: '',
+        boots: 0,
+        blaze: 0,
+        slow: 0,
+        fallen: false,
+        wellUsed: false,
+        jumps: [],
+        warp: -2,
+        birds: (w.birds || []).map((p)=>({
+                ...p,
+                dir: 0,
+                walk: 0,
+                until: 0
+            }))
+    };
+}
+function initial(w, peaceful = false) {
+    const rng = random(w.seed ^ 0x70a5), pool = w.spawns.map((_, i)=>i);
+    const frogs = new Set();
+    if (w.layout === 3) for(let i = 0; i < Math.floor(w.spawns.length / 5); i++){
+        frogs.add(pool.splice(Math.floor(rng() * pool.length), 1)[0]);
+    }
+    return {
+        ...fieldState(w),
         rev: 0,
         seed: w.seed,
         layout: w.layout,
@@ -1076,7 +1587,11 @@ function initial(w, peaceful = false) {
                 chase: 0,
                 attack: 0,
                 rest: 0,
-                roar: 0
+                roar: 0,
+                frog: frogs.has(i),
+                tongue: 0,
+                hop: 0,
+                retreat: 0
             }))
     };
 }
@@ -1088,7 +1603,77 @@ function message(s, text, duration = 2.4, urgent = false) {
         urgent
     };
 }
-const protectedAt = (s, p)=>dist(p, home) <= HOME || s.lights.some((f)=>dist(p, f) <= FIRE) || s.shelters.some((q)=>dist(q, p) <= 98);
+const protectedAt = (s, p)=>dist(p, home) <= HOME || s.lights.some((f)=>dist(p, f) <= FIRE) || s.shelters.some((q)=>dist(q, p) <= 98) || s.blaze > s.time && dist(p, s.p) <= BLAZE;
+const speed = (s)=>SPEED * (s.boots > s.time ? 1.5 : 1) * (s.slow > s.time ? .5 : 1);
+const carriedBirds = (s)=>s.birds.filter((q)=>q.until > s.time).sort((a, b)=>a.until - b.until);
+function jump(s, to) {
+    s.trace.push([
+        s.p.x,
+        s.p.y
+    ]);
+    s.jumps.push(s.trace.length);
+    s.p.x = to.x;
+    s.p.y = to.y;
+    s.trace.push([
+        to.x,
+        to.y
+    ]);
+    s.warp = s.time;
+    s.walk = 0;
+    s.steps = 0;
+    s.pickup = null;
+    s.home = dist(to, home) <= HOME;
+    s.echo = [];
+    s.waves = [];
+}
+function repel(s, b) {
+    if (s.blaze <= s.time || dist(s.p, b) > BLAZE) return;
+    const a = Math.atan2(b.y - s.p.y, b.x - s.p.x);
+    b.x = s.p.x + (BLAZE + 1) * Math.cos(a);
+    b.y = s.p.y + (BLAZE + 1) * Math.sin(a);
+    b.attack = 0;
+    b.tongue = 0;
+    b.chase = 0;
+}
+function useGear(s, item) {
+    if (s.result || s.pausedAt || !s.pack.includes(item) || s.spent.includes(item) || s.peaceful) return false;
+    if (s.fallen !== (item === 3)) {
+        if (!s.fallen) message(s, '复活叶 · 倒下后可以使用');
+        return false;
+    }
+    if (!s.started && item !== 4) {
+        message(s, '离开木屋后使用');
+        return false;
+    }
+    if (item === 0) {
+        s.boots = s.time + 18;
+        message(s, '疾跑靴 · 移速提升 50%');
+    } else if (item === 1) {
+        s.blaze = s.time + 30;
+        for (const b of s.enemies)repel(s, b);
+        message(s, '巨型火把 · 30 秒随身火光');
+    } else if (item === 2) {
+        if (s.home) {
+            message(s, '已经在木屋内');
+            return false;
+        }
+        jump(s, {
+            x: 32,
+            y: 0
+        });
+        message(s, '传送石 · 已回到木屋，可在地图桌结算', 3, true);
+    } else if (item === 3) {
+        s.fallen = false;
+        s.hp = 1;
+        s.safeUntil = s.time + 4;
+        message(s, '复活叶 · 恢复一格生命', 2, true);
+    } else if (item === 4) {
+        s.resin++;
+        message(s, '签到松脂 +1');
+    } else return false;
+    s.spent.push(item);
+    return true;
+}
 function nearby(s, w) {
     if (s.home) return {
         type: 'table',
@@ -1100,6 +1685,23 @@ function nearby(s, w) {
         type: 'item',
         id: item,
         text: '拾取' + names[w.items[item].kind]
+    };
+    const meal = carriedBirds(s)[0];
+    if (meal && s.lights.some((f)=>dist(f, s.p) <= 90 && (!f.expires || f.expires > s.time))) return {
+        type: 'roast',
+        id: s.birds.indexOf(meal),
+        text: s.hp === 3 ? '烤野鸡 · 生命已满' : '烤野鸡 · 恢复 1 血'
+    };
+    const bird = s.birds.findIndex((b)=>b.until === 0 && dist(s.p, b) < 78);
+    if (bird >= 0) return {
+        type: 'catch',
+        id: bird,
+        text: '抓野鸡'
+    };
+    if (!s.wellUsed && w.wells?.[0] && dist(s.p, w.wells[0]) <= 78) return {
+        type: 'well',
+        id: 0,
+        text: '跳入传送井 · 单向'
     };
     const pit = w.pits.findIndex((q, i)=>!s.lights.some((f)=>f.id === i) && dist(s.p, q) <= 75);
     if (pit >= 0) return {
@@ -1155,6 +1757,7 @@ function componentArea(all) {
 }
 function finish(s, result) {
     if (s.result || result === 'escaped' && (!s.home || !s.started || !s.hp || s.pausedAt)) return;
+    s.fallen = false;
     s.result = result;
     s.trace.push([
         Math.round(s.p.x),
@@ -1204,7 +1807,7 @@ function tick(s, w, input, now, dt) {
         s.left = clamp(LIMIT - (now - s.started - (s.pausedTotal || 0)) * .001, 0, s.left);
         s.time = LIMIT - s.left;
         if (!s.left) {
-            finish(s, s.home ? 'escaped' : 'failed');
+            finish(s, s.fallen ? 'dead' : s.home ? 'escaped' : 'failed');
             return cues;
         }
         for (const [sec, bit] of [
@@ -1232,6 +1835,25 @@ function tick(s, w, input, now, dt) {
             type
         });
     s.waves = s.waves.filter((e)=>e.at > t - 1.05);
+    for (const [i, b] of s.birds.entries()){
+        if (b.until > 0 && b.until <= t) {
+            b.until = -1;
+            say('flutter');
+            message(s, '野鸡逃走了', 2);
+        }
+        if (b.until !== 0 || !s.started || dist(p, b) > 650) continue;
+        const origin = w.birds[i], a = t * .88 + 2 * i;
+        const q = {
+            x: origin.x + Math.sin(a) * 39,
+            y: origin.y + Math.cos(2 * a) * 24
+        };
+        const d = dist(b, q), k = Math.min(1, 52 * dt / Math.max(d, .01));
+        b.dir = Math.atan2(q.y - b.y, q.x - b.x);
+        b.x += (q.x - b.x) * k;
+        b.y += (q.y - b.y) * k;
+        b.walk += d * k * .135;
+    }
+    if (s.fallen) return cues;
     if (s.pickup && s.pickup.done <= t) {
         const id = s.pickup.id, item = w.items[id];
         s.collected.push(id);
@@ -1250,6 +1872,26 @@ function tick(s, w, input, now, dt) {
     }
     if (input.use && !s.pickup && !s.home) {
         const a = nearby(s, w);
+        if (a?.type === 'well') {
+            jump(s, w.wells[1]);
+            s.wellUsed = true;
+            say('warp');
+            wave(p, 'gold');
+            message(s, '抵达另一口井 · 通路已封闭', 3, true);
+        }
+        if (a?.type === 'catch') {
+            s.birds[a.id].until = t + 40;
+            say('flutter');
+            message(s, '抓到野鸡 · 40 秒内到营火旁烤熟', 2.5);
+        }
+        if (a?.type === 'roast') {
+            const full = s.hp === 3;
+            s.birds[a.id].until = -1;
+            s.hp = Math.min(3, s.hp + 1);
+            say('pickup');
+            wave(p, 'gold');
+            message(s, full ? '吃掉烤野鸡 · 生命已满' : '烤野鸡 · 生命 +1');
+        }
         if (a?.type === 'item') s.pickup = {
             id: a.id,
             done: t + PICK
@@ -1335,13 +1977,13 @@ function tick(s, w, input, now, dt) {
     const wasHome = s.home, mag = Math.hypot(input.x, input.y);
     let stride = 0;
     if (mag > .08 && !s.pickup && dt) {
-        const travel = SPEED * dt / Math.max(1, mag);
+        const travel = speed(s) * dt / Math.max(1, mag);
         const q = moveOnTrail(p, {
             x: input.x * travel,
             y: input.y * travel
         }, w);
         const d = dist(p, q);
-        if (d <= SPEED * dt + .0001) {
+        if (d <= speed(s) * dt + .0001) {
             stride = d;
             p.x = q.x;
             p.y = q.y;
@@ -1375,7 +2017,7 @@ function tick(s, w, input, now, dt) {
                 mud: 215
             }[ground];
             let heard = false;
-            for (const b of s.enemies)if (dist(p, b) < range && b.rest < t) {
+            for (const b of s.enemies)if (!b.frog && dist(p, b) < range && b.rest < t) {
                 b.target = {
                     ...p
                 };
@@ -1416,10 +2058,66 @@ function tick(s, w, input, now, dt) {
     }
     const safe = protectedAt(s, p);
     for (const [i, b] of s.enemies.entries()){
+        repel(s, b);
         const d = dist(p, b);
         if (d > 950) continue;
-        const lure = s.torches.slice().reverse().find((q)=>q.landed && dist(q, b) < 575);
         const den = w.spawns[i];
+        if (b.frog) {
+            const sees = stride > .001 && !safe && d < 245 && b.retreat <= t && !protectedAt(s, b);
+            if (!sees && (b.attack > 0 || b.chase > t || !stride && d < 192 && b.retreat <= t)) {
+                b.attack = 0;
+                b.chase = 0;
+                b.retreat = t + 2.1;
+                const angle = Math.atan2(b.y - p.y, b.x - p.x) + .35;
+                b.target = {
+                    x: b.x + Math.cos(angle) * 310,
+                    y: b.y + Math.sin(angle) * 310
+                };
+            }
+            if (sees && b.rest <= t) {
+                b.dir = Math.atan2(p.y - b.y, p.x - b.x);
+                b.chase = t + .8;
+                if (!b.attack) {
+                    b.attack = t + .88;
+                    say('croak', pan(b));
+                    wave(b, 'frog');
+                    message(s, '黏蛙 · 站住别动', 1.1);
+                } else if (t >= b.attack) {
+                    b.attack = 0;
+                    b.rest = t + 5.6;
+                    b.tongue = t + .28;
+                    b.target = {
+                        ...p
+                    };
+                    s.slow = t + 5;
+                    say('sticky', pan(b));
+                    wave(p, 'frog');
+                    message(s, '被黏住了 · 移速减半 5 秒', 1.7);
+                }
+            }
+            if (!b.attack && b.tongue <= t) {
+                const a = t * .6 + i;
+                const retreat = t < b.retreat;
+                const dest = retreat ? b.target : {
+                    x: den.x + Math.cos(a) * 90,
+                    y: den.y + Math.sin(a) * 90
+                };
+                const step = (t + i * .23) % .62 / .62;
+                b.hop = step < .6 ? Math.sin(Math.PI * step / .6) : 0;
+                const v = dist(b, dest), k = Math.min(1, (retreat ? 390 : 178) * dt * b.hop / Math.max(v, .001));
+                const q = {
+                    x: b.x + (dest.x - b.x) * k,
+                    y: b.y + (dest.y - b.y) * k
+                };
+                b.dir = Math.atan2(dest.y - b.y, dest.x - b.x);
+                if (protectedAt(s, b) || !protectedAt(s, q)) {
+                    b.x = q.x;
+                    b.y = q.y;
+                }
+            } else b.hop = 0;
+            continue;
+        }
+        const lure = s.torches.slice().reverse().find((q)=>q.landed && dist(q, b) < 575);
         if (lure) {
             b.attack = 0;
             b.chase = 0;
@@ -1436,7 +2134,8 @@ function tick(s, w, input, now, dt) {
                     say('hurt');
                     message(s, '受伤 · 趁它后退快走', 1.7, true);
                     if (!s.hp) {
-                        finish(s, 'dead');
+                        if (s.pack.includes(3) && !s.spent.includes(3)) s.fallen = true;
+                        else finish(s, 'dead');
                         return cues;
                     }
                 }
@@ -1446,7 +2145,7 @@ function tick(s, w, input, now, dt) {
         const pushed = protectedAt(s, b);
         if (!lure && !pushed && !safe && t >= b.rest && t >= s.safeUntil) {
             if (d < 64) {
-                b.attack = t + .89;
+                b.attack = t + WINDUP;
                 b.walk = 0;
                 say('growl', pan(b));
                 wave(b, 'hurt');
@@ -1493,7 +2192,7 @@ function tick(s, w, input, now, dt) {
     return cues;
 }
 
-return {aim,nearby,protectedAt,clues,tick,initial,finish,setPause};})();
+return {aim,nearby,protectedAt,BLAZE,WINDUP,carriedBirds,clues,tick,initial,finish,setPause,fieldState,useGear};})();
 modules.terrain=(()=>{
 const { random, nearest, depth }=modules.map;
 function poly(c, color, line, w, ...coords) {
@@ -1789,8 +2488,141 @@ function lantern(c, time) {
     line(c, '#fffbe7', 2, 0, -3, 0, 2);
     line(c, bone, 1, -3, -5, 1, -5);
 }
-function hero(c, dir, walk, time) {
+const cloth = [
+    [
+        '#bd311a',
+        '#f36228',
+        '#ffa34f',
+        '#df4c22',
+        '#38505b',
+        bone
+    ],
+    [
+        '#68371d',
+        '#cb8039',
+        '#ffce73',
+        '#49896d',
+        '#37584b',
+        '#c6f7c6'
+    ],
+    [
+        '#7297bd',
+        '#e7f3fb',
+        '#fff9ec',
+        '#e18ca9',
+        '#6386ae',
+        '#b5eeff'
+    ],
+    [
+        '#1c664b',
+        '#80bb49',
+        '#d2ee82',
+        '#e0bd4d',
+        '#49762f',
+        '#e8fa7f'
+    ],
+    [
+        '#633891',
+        '#9a68df',
+        '#d8b1ff',
+        '#59bad9',
+        '#60418f',
+        '#aeebff'
+    ],
+    [
+        '#2c6e81',
+        '#479aab',
+        '#c6f2ee',
+        '#c55230',
+        '#3c7080',
+        '#ffe1a1'
+    ],
+    [
+        '#222341',
+        '#4d4c75',
+        '#aaa9cf',
+        '#c8346d',
+        '#302e57',
+        '#acffc8'
+    ]
+];
+function headdress(c, skin, time, stride) {
+    if (skin === 1) {
+        for (const side of [
+            -1,
+            1
+        ]){
+            c.save();
+            c.scale(side, 1);
+            plate(c, 'M5 -48 L12 -57 10 -65 15 -62 18 -71 19 -60 26 -63 21 -56 16 -55 11 -47Z', '#ffe3ab', ink, 2.2);
+            line(c, '#be8243', 1.2, 10, -50, 16, -57, 20, -58);
+            plate(c, 'M7 -48 L19 -50 16 -45 10 -43Z', '#b36731', ink, 1.8);
+            c.restore();
+        }
+        plate(c, 'M-5 -50 L0 -55 5 -50 0 -47Z', '#d8f19f', ink, 1.5);
+    } else if (skin === 2) {
+        for (const side of [
+            -1,
+            1
+        ]){
+            c.save();
+            c.translate(side * 5, -50);
+            c.rotate(side * .25 + .09 * stride + sin(time * 2) * .03);
+            plate(c, 'M-4 0 Q-9 -23 -2 -23 Q6 -25 4 0Z', '#e8f4fe', ink, 2);
+            plate(c, 'M-2 -3 Q-5 -19 -1 -20 Q3 -20 2 -4Z', '#ed96ae', ink, 0);
+            c.restore();
+        }
+        dot(c, -10, -39, 4.1, 4.3, '#e6f5ff', ink, 1.4);
+        dot(c, -10, -39, 1.9, 2, '#ea8daf');
+    } else if (skin === 3) {
+        c.save();
+        c.rotate(.025 * stride);
+        plate(c, 'M-3 -51 Q-15 -56 -16 -66 Q-1 -65 -3 -51Z', '#70ad3d', ink, 1.9);
+        line(c, '#c6f16f', 1.1, -4, -54, -12, -62);
+        plate(c, 'M-4 -52 Q0 -66 15 -66 Q11 -53 -4 -52Z', '#b4d65b', ink, 2.2);
+        line(c, '#3c7835', 1.1, -2, -54, 10, -63);
+        plate(c, 'M-18 -42 Q-13 -56 0 -54 Q13 -54 17 -43 L11 -46 9 -43 6 -47 2 -45 -2 -49 -8 -43 -8 -46Z', '#73ab32', ink, 2);
+        line(c, '#d1eb6a', 1.4, -12, -49, -5, -52, -1, -52);
+        dot(c, -11, -46, 3, 3, '#ed532e', ink, 1.1);
+        dot(c, -7, -48, 2.7, 2.8, '#ffaf44', ink, 1.2);
+        c.restore();
+    } else if (skin === 4) {
+        plate(c, 'M-14 -51 L-7 -63 -16 -65 -21 -60 -20 -69 -10 -72 3 -70 12 -53 12 -47Z', '#7742ae', ink, 2.3);
+        line(c, '#d5a0ff', 1.5, -17, -68, -11, -70, -2, -69);
+        plate(c, 'M-12 -54 L11 -55 12 -49 -14 -49Z', '#67c7ec', ink, 1.4);
+        plate(c, 'M-20 -46 Q-6 -52 20 -52 L14 -46 -13 -43Z', '#a66de0', ink, 2);
+        plate(c, 'M3 -60 L5 -55 10 -54 6 -51 7 -46 2 -49 -3 -46 -2 -52 -5 -55 1 -55Z', gold, ink, 1.3);
+        line(c, gold, 1, -20, -62, -21, -55);
+        dot(c, -21, -55, 2, 2, gold, ink, 1);
+        glow(c, -21, -55, 7, '#faef9885');
+    } else if (skin === 5) {
+        plate(c, 'M-25 -45 L-3 -62 3 -62 25 -47 20 -43 -12 -41Z', '#e6a647', ink, 2.5);
+        for(let j = -4; j <= 4; j++)line(c, j % 2 ? '#995321' : '#ffdf7d', 1.2, j * .7, -59, j * 4.5, -45);
+        line(c, '#654222', 2.2, -21, -45, 22, -47);
+        line(c, '#fae088', 1.6, -14, -45, 11, -46);
+        plate(c, 'M-9 -58 L-3 -63 4 -63 10 -58Z', '#c63c22', ink, 1.3);
+        line(c, '#eac478', 1.6, -18, -44, -18, -35);
+        plate(c, 'M-18 -38 L-14 -32 -19 -29 -22 -33Z', '#e45125', ink, 1.2);
+    } else if (skin === 6) {
+        for (const side of [
+            -1,
+            1
+        ]){
+            c.save();
+            c.scale(side, 1);
+            plate(c, 'M3 -52 L14 -63 14 -44 9 -48Z', '#353450', ink, 2.1);
+            plate(c, 'M7 -52 L12 -58 12 -49Z', '#dd729d', ink, 0);
+            c.restore();
+        }
+        plate(c, 'M1 -54 Q-2 -50 3 -48 Q-4 -44 -5 -50 Q-5 -54 1 -54Z', gold, ink, 1);
+        line(c, bone, 1.1, -10, -39, -16, -40);
+        line(c, bone, 1.1, -9, -37, -16, -36);
+        dot(c, 0, -28, 2.8, 2.7, gold, ink, 1.2);
+    }
+}
+function hero(c, dir, walk, time, skin = 0) {
     begin(c);
+    const [hood, top, trim, scarf, tunic, eyes] = cloth[skin] ?? cloth[0];
     const side = cos(dir), tilt = sin(dir), stride = sin(walk), bob = 1 - cos(2 * walk);
     const away = tilt < -.58;
     c.scale(side < 0 ? -1 : 1, 1);
@@ -1805,10 +2637,19 @@ function hero(c, dir, walk, time) {
         line(c, '#b2b9a3', 1, foot + 2, -4 - lift, foot + 4, -4 - lift);
     }
     c.translate(0, -bob + sin(3 * time) * .52);
-    plate(c, 'M-9 -29 Q-4 -35 5 -30 L11 -14 7 -15 8 -11 -8 -12 -12 -11 -10 -18Z', '#38505b', ink, 2.6);
+    if (skin === 6) {
+        c.save();
+        c.translate(-7, -12);
+        c.rotate(.13 * cos(time * 3 + stride));
+        plate(c, 'M1 -3 Q-15 6 -18 -12 Q-20 -21 -14 -20 Q-11 -20 -12 -12 Q-10 -5 -2 -9Z', top, ink, 2);
+        line(c, '#bb9ae2', 1.6, -17, -16, -13, -16);
+        c.restore();
+    }
+    plate(c, 'M-9 -29 Q-4 -35 5 -30 L11 -14 7 -15 8 -11 -8 -12 -12 -11 -10 -18Z', tunic, ink, 2.6);
     plate(c, 'M-7 -28 L-11 -10 -1 -12 2 -21 3 -13 6 -12 5 -27Z', '#21313b', ink, 1);
     line(c, '#ba7646', 2, -7, -19, 6, -18);
     line(c, '#f6c282', 1.8, 1, -19, 3, -19);
+    if (skin) line(c, trim, 1.4, -9, -13, -4, -14, 3, -14, 6, -13);
     if (!away) {
         plate(c, 'M-14 -29 Q-16 -27 -14 -19 L-16 -16 -9 -15 -6 -28Z', '#915535', ink, 2);
         dot(c, -11, -29, 4.1, 3.5, '#b17947', ink, 1.7);
@@ -1825,9 +2666,9 @@ function hero(c, dir, walk, time) {
     c.translate(0, 9);
     lantern(c, time);
     c.restore();
-    shape(c, '#a22919', ink, 1.8, -6, -32, -17, -30 + stride * 1.6, -21, -32 + stride * 2, -18, -27 + stride, -21, -24 + stride, -12, -25, -4, -28);
-    plate(c, 'M-9 -35 Q-2 -40 8 -33 L10 -27 8 -27 8 -23 -1 -27 -12 -24 -11 -28 -15 -27Z', coral, ink, 1.9);
-    line(c, '#ff9241', 1.2, -12, -28, -7, -32, 5, -31);
+    shape(c, skin ? scarf : '#a22919', ink, 1.8, -6, -32, -17, -30 + stride * 1.6, -21, -32 + stride * 2, -18, -27 + stride, -21, -24 + stride, -12, -25, -4, -28);
+    plate(c, 'M-9 -35 Q-2 -40 8 -33 L10 -27 8 -27 8 -23 -1 -27 -12 -24 -11 -28 -15 -27Z', scarf, ink, 1.9);
+    line(c, trim, 1.2, -12, -28, -7, -32, 5, -31);
     if (away) {
         plate(c, 'M-7 -25 Q0 -28 7 -25 L8 -14 -8 -14Z', '#9c5a35');
         plate(c, 'M-7 -26 H7 L6 -21 -1 -19 -6 -22Z', '#d68e53', ink, 1);
@@ -1839,23 +2680,24 @@ function hero(c, dir, walk, time) {
         line(c, '#ffd291', 1.2, -3, -27, 3, -27);
     }
     c.translate(.4 * stride, .7 * tilt);
-    plate(c, 'M-11 -34 Q-16 -41 -7 -51 L-9 -54 Q-1 -56 6 -51 Q13 -47 12 -39 L14 -35 9 -31 -4 -29 -14 -32Z', '#bd311a', ink, 2.6);
-    plate(c, 'M-12 -39 Q-10 -49 -4 -50 L-7 -53 Q1 -54 6 -50 L10 -46 4 -47 -2 -43 -5 -38 -6 -42 -10 -36Z', '#f36228', ink, 0);
-    line(c, '#ffa34f', 1.7, -9, -46, -5, -50, -6, -52, 0, -52);
-    for(let i = 0; i < 4; i++)line(c, '#641f1e', .85, -11 + i * 1.5, -38 + i % 2, -10 + i * 1.5, -34.5 + i % 2);
+    plate(c, 'M-11 -34 Q-16 -41 -7 -51 L-9 -54 Q-1 -56 6 -51 Q13 -47 12 -39 L14 -35 9 -31 -4 -29 -14 -32Z', hood, ink, 2.6);
+    plate(c, 'M-12 -39 Q-10 -49 -4 -50 L-7 -53 Q1 -54 6 -50 L10 -46 4 -47 -2 -43 -5 -38 -6 -42 -10 -36Z', top, ink, 0);
+    line(c, trim, 1.7, -9, -46, -5, -50, -6, -52, 0, -52);
+    for(let i = 0; i < 4; i++)line(c, '#14131c88', .85, -11 + i * 1.5, -38 + i % 2, -10 + i * 1.5, -34.5 + i % 2);
     if (!away) {
         c.save();
         c.translate(-3.1 * (1 - Math.abs(side)), tilt * 1.6);
         plate(c, 'M-4 -34 Q-6 -44 3 -47 Q11 -46 13 -39 L10 -33 3 -31Z', ink, ink, 1.9);
-        line(c, '#ff9f50', 1.4, -4, -39, -2, -44, 3, -47, 8, -46);
-        dot(c, 2.5, -38, 1.25, 2.35, bone);
-        dot(c, 9.4, -38, 1, 2.1, gold);
-        line(c, '#98422b', 1.4, -1, -33, 3, -34, 9, -34);
+        line(c, trim, 1.4, -4, -39, -2, -44, 3, -47, 8, -46);
+        dot(c, 2.5, -38, 1.25, 2.35, eyes);
+        dot(c, 9.4, -38, 1, 2.1, skin ? eyes : gold);
+        line(c, skin ? scarf : '#98422b', 1.4, -1, -33, 3, -34, 9, -34);
         c.restore();
     } else {
-        line(c, '#741d18', 1.6, -10, -35, -5, -39, -8, -35, -4, -37);
-        line(c, '#f47434', 1, -8, -33, 2, -31, 8, -33);
+        line(c, '#110a1766', 1.6, -10, -35, -5, -39, -8, -35, -4, -37);
+        line(c, top, 1, -8, -33, 2, -31, 8, -33);
     }
+    headdress(c, skin, time, stride);
     c.restore();
 }
 function beast(c, dir, walk, time, attacking) {
@@ -2487,8 +3329,270 @@ function desk(c, time) {
     shape(c, '#fffce0', amber, 1, -24, -39, -22 + 1.4 * sin(time * 6), -46, -19, -40, -21, -37);
     c.restore();
 }
+function frog(c, dir, walk, time, attacking) {
+    begin(c);
+    const rise = attacking ? 0 : Math.max(0, sin(walk)) ** .78;
+    c.scale(cos(dir) < 0 ? -1 : 1, 1);
+    dot(c, 0, -2, 31 - rise * 9, 6, '#020b1482');
+    c.translate(0, -rise * 17);
+    for (const side of [
+        -1,
+        1
+    ]){
+        c.save();
+        c.scale(side, 1);
+        c.translate(16, -13);
+        c.rotate(-rise * .58);
+        plate(c, 'M-7 4 Q-6 -12 7 -13 Q22 -11 13 1 L7 7 13 8 17 12 10 11 6 13 -2 9Z', '#497346', ink, 2.6);
+        line(c, '#b9cf64', 1.7, 2, -7, 7, -10, 12, -9, 13, -5);
+        line(c, '#163b35', 1.8, 3, 7, 9, 1);
+        dot(c, 13, 10, 2.3, 2, '#f5bb4a', ink, 1.2);
+        c.restore();
+    }
+    const breath = (sin(time * 4) + 1) * .5;
+    dot(c, 0, -18, 23, 16, '#8cb446', ink, 3);
+    dot(c, 2, -14, 17, 10, '#e3d477', '#3e5e3f', 1);
+    c.save();
+    c.translate(0, -breath);
+    plate(c, 'M-25 -22 Q-26 -34 -15 -36 Q-6 -41 12 -39 Q26 -38 29 -24 Q27 -16 16 -15 Q-1 -13 -15 -17Z', '#6fa944', ink, 2.8);
+    plate(c, 'M-23 -25 Q-19 -36 -9 -36 L15 -38 25 -29 15 -32 5 -30 -10 -31Z', '#b8d959', ink, 0);
+    for (const [x, y, r] of [
+        [
+            -20,
+            -22,
+            2.3
+        ],
+        [
+            -13,
+            -27,
+            3
+        ],
+        [
+            -7,
+            -24,
+            1.8
+        ],
+        [
+            8,
+            -38,
+            2.5
+        ],
+        [
+            25,
+            -26,
+            1.8
+        ],
+        [
+            -9,
+            -15,
+            2.9
+        ]
+    ])dot(c, x, y, r, r * .8, '#315b40');
+    for (const [x, y, r] of [
+        [
+            -6,
+            -38,
+            12
+        ],
+        [
+            17,
+            -38,
+            10.6
+        ]
+    ]){
+        dot(c, x, y, r + 1.5, r + 1.6, '#91b647', ink, 2.6);
+        dot(c, x, y + 1, r - 1, r - 1, attacking ? '#ffad33' : '#ffeeaf', ink, 1.6);
+        dot(c, x + 2, y + 1 + sin(dir) * 2, r * .55, r * .64, ink);
+        dot(c, x + 4, y - 2, 2, 2, '#fffef4');
+        line(c, '#f4f77d', 1.3, x - 5, y - r + 1, x, y - r - 1, x + 4, y - r);
+    }
+    dot(c, 6, -25, 1.4, 1.2, ink);
+    dot(c, 11, -25, 1.4, 1.2, ink);
+    c.restore();
+    const sack = attacking ? 1.1 : .18 + .45 * breath;
+    glow(c, 9, -14, 11 + sack * 11, attacking ? '#ffa9409d' : '#d9ec6477');
+    dot(c, 10, -15, 7 + 6 * sack, 5 + 7 * sack, attacking ? '#f1872f' : '#e4dc6f', ink, 1.7);
+    dot(c, 6, -13, 2.8, 1.5, lightFrog);
+    line(c, '#947639', 1, 11, -10, 13, -7);
+    if (attacking) {
+        dot(c, 11, -22, 10, 5, '#571b36', ink, 2.2);
+        dot(c, 12, -20, 5.5, 1.7, '#f37d77');
+    } else {
+        plate(c, 'M-5 -23 Q4 -17 10 -21 Q17 -18 23 -23', '', ink, 2);
+    }
+    for (const x of [
+        -12,
+        19
+    ]){
+        const k = x < 0 ? -1 : 1;
+        line(c, ink, 7, x, -15, x - 2 * k, -10, x + k * 2, -4);
+        line(c, '#76a340', 3.3, x, -15, x - 2 * k, -10, x + k * 2, -4);
+        for(let i = -1; i <= 1; i++){
+            const u = x + 2 * k + i * 3.5;
+            line(c, ink, 3, x + k * 2, -5, u, -2);
+            dot(c, u, -2, 1.8, 1.65, '#f1ad4b', ink, 1);
+        }
+    }
+    c.restore();
+}
+const lightFrog = '#fff4b0';
+function pheasant(c, dir, walk, time) {
+    begin(c);
+    const stride = sin(walk), f = sin(time * 3);
+    c.scale(cos(dir) < 0 ? -1 : 1, 1);
+    dot(c, 0, -1, 21, 4, '#010a1388');
+    for (const leg of [
+        -1,
+        1
+    ]){
+        const x = leg * (5 + stride * 3.5), y = -2 - Math.max(0, leg * stride) * 4;
+        line(c, ink, 4, leg * 5, -12, x, y, x + 5, y);
+        line(c, '#edb96a', 1.6, leg * 5, -12, x, y, x + 5, y);
+    }
+    c.translate(0, -Math.abs(stride) * 2);
+    c.save();
+    c.rotate(f * .06 + stride * .12);
+    plate(c, 'M-12 -18 Q-38 -34 -55 -37 L-25 -19 -46 -24 -14 -13Z', '#b9652f', ink, 2.2);
+    line(c, '#ecc477', 1.6, -18, -19, -49, -34);
+    for(let j = 0; j < 5; j++){
+        const x = -20 - j * 5.6, y = -19 - j * 2.8;
+        line(c, ink, 1.9, x, y, x + 1, y - 4);
+    }
+    c.restore();
+    plate(c, 'M-24 -23 Q-6 -24 7 -26 L11 -33 20 -30 Q22 -9 8 -8 Q-11 -6 -24 -23Z', '#ca5f2e', ink, 2.7);
+    plate(c, 'M-22 -21 Q-2 -31 8 -20 Q2 -12 -11 -14Z', '#bf933c', ink, 1.8);
+    for(let j = 0; j < 4; j++){
+        const x = -15 + j * 5;
+        line(c, '#71351e', 1.6, x, -22, x + 3, -18, x + 6, -21);
+        line(c, '#ffe7ae', 1.1, x, -21, x + 2, -19);
+    }
+    line(c, bone, 3.5, 7, -25, 12, -22, 18, -23);
+    c.translate(stride * .8, f * .6);
+    plate(c, 'M8 -27 L5 -36 0 -40 9 -38 6 -45 17 -41 Q24 -40 24 -32 L18 -25 13 -24Z', '#167571', ink, 2.1);
+    plate(c, 'M11 -32 Q11 -38 21 -37 L25 -32 18 -28 14 -29Z', '#ed4c22', ink, 1.2);
+    plate(c, 'M22 -35 L30 -32 22 -30Z', gold, ink, 1.6);
+    dot(c, 17, -34, 2.4, 2.4, gold, ink, 1);
+    dot(c, 18, -34, 1, 1, ink);
+    line(c, '#95ddd0', 1.1, 11, -39, 16, -39);
+    c.restore();
+}
+function well(c, time, role) {
+    begin(c);
+    dot(c, 0, -1, 44, 9, '#010a1396');
+    dot(c, 0, -8, 39, 10, '#283440', ink, 2);
+    for(let row = 0; row < 3; row++){
+        for(let j = 0; j < 7; j++){
+            const x = (j - 3) * 11, y = -6 - row * 8 - x * x * .006;
+            shape(c, [
+                '#576970',
+                '#364e59',
+                '#536066'
+            ][(row + j) % 3], ink, 1.8, x - 6, y - 6, x + 5, y - 7, x + 6, y + 2, x - 6, y + 3);
+            line(c, '#839499', .85, x - 4, y - 4, x + 3, y - 5);
+        }
+    }
+    dot(c, 0, -30, 39, 15, ink, ink, 2.8);
+    for(let j = 0; j < 14; j++){
+        const a = TAU * j / 14, b = a + TAU / 14;
+        shape(c, j % 2 ? '#718187' : '#526671', ink, 2, 27 * cos(a), -30 + 9 * sin(a), 41 * cos(a), -30 + 16 * sin(a), 41 * cos(b), -30 + 16 * sin(b), 27 * cos(b), -30 + 9 * sin(b));
+        line(c, '#b4c8c5', 1.2, 31 * cos(a), -30 + 11 * sin(a), 39 * cos(a), -30 + 14 * sin(a));
+    }
+    plate(c, 'M-41 -31 L-30 -30 -18 -20 -25 -13 -29 -20 -35 -15 -33 -24 -41 -26Z', '#618457', ink, 1.5);
+    line(c, '#b8ca75', 1.4, -37, -29, -26, -24);
+    if (role === 2) {
+        for (const side of [
+            -1,
+            1
+        ]){
+            c.save();
+            c.scale(side, 1);
+            plate(c, 'M-35 -40 L-30 -47 37 -24 32 -17Z', '#645243', ink, 2.5);
+            line(c, '#96806a', 1.3, -30, -44, 33, -22);
+            dot(c, 27, -23, 1.9, 1.7, ink);
+            c.restore();
+        }
+    } else {
+        const color = role === 0 ? '#ffd469' : '#80e2ef';
+        const aura = role === 0 ? '#ffad35' : '#4ed8f5';
+        glow(c, 0, -31, 48, aura + 'a7');
+        dot(c, 0, -30, 27, 9, aura + '52', color, 1.8);
+        for(let i = 0; i < 3; i++){
+            const phase = (i / 3 + time * .58) % 1;
+            dot(c, 0, -30, 2 + phase * 24, .8 + phase * 8, '', color, 1.4 - phase);
+        }
+        for(let i = 0; i < 9; i++){
+            const phase = (i * .63 + time * .44) % 1;
+            dot(c, 25 * cos(i * 3.7), -30 - 26 * phase, 1.7 - phase, 2.2 - phase, color);
+        }
+        c.translate(0, -56 + 3 * sin(time * 4));
+        c.scale(1, role === 0 ? 1 : -1);
+        glow(c, 0, 0, 30, aura + '91');
+        plate(c, 'M-7 -17 L7 -17 7 -3 16 -3 0 15 -16 -3 -7 -3Z', color, ink, 3.3);
+        line(c, '#fffbe6', 2, -4, -13, -4, 0, -8, 0, -1, 8);
+    }
+    c.restore();
+}
+function gear(c, kind, time) {
+    begin(c);
+    const color = [
+        '#9cdeff',
+        '#ff9346',
+        '#b797fe',
+        '#8dffaa',
+        '#ffdf79'
+    ][kind] ?? bone;
+    c.translate(0, -15 + 1.3 * sin(time * 3.5 + kind));
+    c.rotate(.055 * sin(time * 2 + kind) - .09);
+    glow(c, 0, 0, 26, color + '7b');
+    if (kind === 0) {
+        plate(c, 'M-11 -12 L4 -12 3 1 14 4 16 11 10 14 -9 12 -7 2Z', '#954527', ink, 2.4);
+        plate(c, 'M-10 -15 L6 -14 5 -9 -11 -9Z', '#f4c163', ink, 1.5);
+        line(c, '#ffcd76', 1.7, -2, -5, 3, -5);
+        line(c, '#ffcd76', 1.7, -1, -2, 3, -2);
+        line(c, '#ffc977', 1.8, -5, 9, 13, 11);
+        plate(c, 'M-3 5 Q-15 4 -17 -9 L-6 -5 -10 -2 -2 0Z', '#d6f8ff', ink, 1.5);
+        line(c, '#668fb2', 1.2, -13, -5, -6, 1);
+    } else if (kind === 1) {
+        c.rotate(.4);
+        plate(c, 'M-4 -1 L-2 16 2 16 4 -1Z', '#d78842', ink, 2);
+        line(c, '#ffc361', 1, -1, 6, 0, 13);
+        plate(c, 'M-8 0 L-12 -8 -8 -15 -7 -10 1 -20 3 -13 7 -16 11 -5 7 0Z', '#f5511e', ink, 1.9);
+        plate(c, 'M-6 0 L-7 -8 -4 -4 -1 -15 3 -7 6 -9 5 0Z', gold, ink, 0);
+        plate(c, 'M-3 0 L0 -9 2 -1Z', '#fff7d1', ink, 0);
+        plate(c, 'M-10 -3 L9 -3 6 3 -6 4Z', '#774223', ink, 2);
+        line(c, '#ffce70', 1.8, -6, 0, 6, 0);
+    } else if (kind === 2) {
+        plate(c, 'M0 -17 L13 -5 9 9 0 16 -11 6 -12 -5Z', '#63429a', ink, 2.6);
+        plate(c, 'M0 -15 L-5 -4 0 13 -11 5 -11 -5Z', '#add0ff', ink, .9);
+        plate(c, 'M0 -15 L11 -5 1 4 -5 -4Z', '#dbc5ff', ink, 1);
+        plate(c, 'M-1 -5 Q8 -4 4 3 Q0 8 -4 3 L0 0', '', '#ffe4ff', 1.8);
+        plate(c, 'M-13 -3 Q-21 9 -3 6 Q18 3 15 -6', '', ink, 3);
+        plate(c, 'M-13 -3 Q-21 9 -3 6 Q18 3 15 -6', '', '#e9bcff', 1.5);
+        dot(c, 11, 1, 2.4, 2.4, gold, ink, 1);
+    } else if (kind === 3) {
+        plate(c, 'M-11 10 Q-18 -10 14 -15 Q14 14 -11 10Z', '#5fbe60', ink, 2.4);
+        plate(c, 'M-9 6 Q-13 -7 12 -13Z', '#bced7c', ink, 0);
+        line(c, ink, 3, -14, 14, 5, -5);
+        line(c, '#f9f2ae', 1.5, -14, 14, 10, -10);
+        line(c, '#ecffe3', 1.1, -7, 6, -6, -3);
+        line(c, '#ecffe3', 1.1, -2, 1, 6, 1);
+        plate(c, 'M-9 -7 Q-17 -11 -13 -15 Q-10 -17 -8 -14 Q-5 -18 -3 -14 Q-2 -11 -9 -7Z', '#ed423e', ink, 1.6);
+    } else {
+        plate(c, 'M-13 11 L-9 -3 -2 -16 7 -4 10 6 5 11Z', '#ee8019', ink, 2.3);
+        plate(c, 'M-10 2 L-2 -14 0 -4 -4 5Z', gold, ink, .8);
+        line(c, bone, 2, -7, 0, -3, -9);
+        plate(c, 'M0 12 L3 2 8 -7 15 4 13 12 7 15Z', '#ffb629', ink, 2);
+        line(c, '#fff2a9', 2, 4, 8, 8, 0);
+        plate(c, 'M-14 -8 L-14 -14 -10 -11 -7 -16 -6 -9Z', '#ffdc55', ink, 1);
+    }
+    c.translate(12, -12);
+    const p = .7 + .28 * sin(time * 4);
+    c.scale(p, p);
+    plate(c, 'M0 -6 L1 -1 5 0 1 1 0 6 -1 1 -5 0 -1 -1Z', '#fff9dc', ink, 0);
+    c.restore();
+}
 
-return {plate,shape,line,dot,glow,relic,lantern,cabin,hero,beast,pit,desk,ranger,shelter};})();
+return {plate,shape,line,dot,glow,relic,lantern,cabin,hero,beast,pit,desk,ranger,shelter,well,pheasant,frog,gear};})();
 modules.interior=(()=>{
 const { plate, shape, line, dot, glow, relic, lantern }=modules.sprites;
 const { sin, cos, PI } = Math;
@@ -3009,8 +4113,91 @@ function carvedRoom(c) {
     c.fillRect(0, 0, 960, 500);
     c.restore();
 }
+function decorate(c, time, ornaments) {
+    if (ornaments.includes(1)) {
+        for (const left of [
+            203,
+            480
+        ]){
+            for(let k = 0; k < 13; k++){
+                const t = k / 12;
+                const x = left + 277 * t, y = 6 + 24 * sin(PI * t);
+                if (k < 12) line(c, black, 3, x, y, x + 277 / 12, 6 + 24 * sin(PI * (t + 1 / 12)));
+                if (k % 2 === 0) continue;
+                layer(c);
+                c.translate(x, y);
+                c.rotate(.10 * sin(k + time * 1.9));
+                line(c, black, 3, 0, 0, 0, 10);
+                c.translate(0, 12);
+                glow(c, 0, 0, 29 + 4 * sin(time * 3 + k), '#ffb323cc');
+                plate(c, 'M0 -10 L3 -4 10 -3 5 2 6 9 0 6 -6 9 -5 2 -10 -3 -3 -4Z', gold, black, 1.8);
+                dot(c, -1, -1, 3, 3, light);
+                c.restore();
+            }
+        }
+    }
+    if (ornaments.includes(2)) {
+        layer(c);
+        c.translate(114, 130);
+        dot(c, 0, 0, 33, 33, '', black, 13);
+        dot(c, 0, 0, 32, 32, '', '#234335', 10);
+        for(let j = 0; j < 30; j++){
+            layer(c);
+            c.rotate(j * PI / 15);
+            c.translate(32, 0);
+            plate(c, 'M0 5 L-9 -1 -11 -9 -4 -6 -4 -12 2 -7 10 -10 9 -1 0 6Z', j % 2 ? '#588345' : '#3b6535', black, 1.4);
+            line(c, '#adc96a', 1.5, 0, 4, -4, -5);
+            if (j % 3 === 1) {
+                dot(c, 4, 0, 3.3, 3.3, '#e13a23', black, 1);
+                dot(c, 6, -4, 2.8, 2.8, '#ff7b34', black, 1);
+            }
+            c.restore();
+        }
+        plate(c, 'M0 -32 L-20 -25 -15 -42 0 -37 15 -43 20 -26 5 -32 14 -15 2 -18 0 -28 -6 -15 -14 -17 -4 -33Z', '#ce3624', black, 2);
+        dot(c, 0, -35, 5, 5, gold, black, 1.6);
+        c.restore();
+    }
+    if (ornaments.includes(3)) {
+        layer(c);
+        c.translate(808, 246);
+        for(let j = 0; j < 5; j++){
+            const x = (j - 2) * 14 + sin(time * 2 + j) * 1.4, y = -44 - 11 * (j % 3);
+            line(c, '#0c2022', 4, 0, -15, x * .42, y + 3, x, y - 6);
+            line(c, '#9cbb68', 2, 0, -15, x * .42, y + 3, x, y - 6);
+            shape(c, '#4b8358', black, 1.5, 0, -15, x * .48 - 5, -33, x * 1.27, -37, x * .5 + 5, -25);
+            layer(c);
+            c.translate(x, y);
+            c.rotate(.22 * sin(time * 2 + j));
+            glow(c, 0, 0, 20, '#85e1ff81');
+            plate(c, 'M-10 6 Q-5 2 -6 -4 Q1 -14 7 -4 Q6 3 11 7 L4 5 0 9 -4 5Z', '#568cdf', black, 1.7);
+            line(c, '#beeaff', 1.9, -5, 2, -3, -4, 0, -5);
+            dot(c, 0, 8, 2.3, 2.3, gold, black, 1);
+            c.restore();
+        }
+        plate(c, 'M-21 -21 L20 -21 14 1 -15 1Z', '#ae4f2b', black, 2);
+        plate(c, 'M-25 -24 L23 -24 21 -16 -23 -16Z', '#e1803f', black, 2);
+        line(c, light, 1.8, -15, -10, -9, -5, -2, -11, 5, -5, 13, -10);
+        c.restore();
+    }
+    if (ornaments.includes(4)) {
+        plate(c, 'M290 395 L645 395 780 515 163 515Z', '#244657', black, 3);
+        plate(c, 'M302 401 L634 401 749 515 185 515Z', '#2e7b89', '#9dcbbd', 2);
+        plate(c, 'M311 411 L625 411 713 510 227 510Z', '#1b415d', black, 2);
+        for(let j = -7; j <= 7; j++){
+            const x = 469 + j * 21;
+            shape(c, '#ffd374', black, 1.3, x - 9, 406, x, 402, x + 9, 406, x, 410);
+        }
+        dot(c, 485, 442, 37, 21, '#f8d67c', '#bca96e', 1.6);
+        plate(c, 'M264 495 L365 430 409 459 458 416 522 461 553 432 671 495Z', '#568595', black, 2.3);
+        plate(c, 'M280 486 L365 431 391 450 363 444 352 457 348 449Z M385 478 L458 418 507 451 464 436 471 454 450 440 433 458 431 448Z M538 447 L553 434 637 480 561 449 558 459Z', '#e9f1d6', black, 0);
+        for(let j = 0; j < 10; j++){
+            const x = 281 + j * 42;
+            shape(c, '#163146', black, 1.4, x - 17, 500, x, 465 + 10 * sin(j * 3.7), x + 17, 500);
+        }
+    }
+}
 let room;
-function interior(c, time, slots, selected) {
+function interior(c, time, slots, selected, ornaments = []) {
     layer(c);
     c.beginPath();
     c.rect(0, 0, 960, 500);
@@ -3026,6 +4213,7 @@ function interior(c, time, slots, selected) {
     }
     if (room) c.drawImage(room, 0, 0, 960, 500);
     else carvedRoom(c);
+    decorate(c, time, ornaments);
     blaze(c, time);
     candle(c, 52, 177, 21, time);
     candle(c, 72, 177, 33, time + .8);
@@ -3088,7 +4276,7 @@ class Controls {
         y: 0
     };
     active;
-    constructor(active, command, unlock, atCabin){
+    constructor(active, command, unlock, atCabin, hitGear){
         this.active = active;
         const cv = document.querySelector('#scene');
         const stick = document.querySelector('#joystick');
@@ -3113,6 +4301,7 @@ class Controls {
                 return;
             }
             if (!active()) return;
+            if (/^Digit[123]$/.test(e.code) && !e.repeat) command('gear' + (Number(e.code.slice(-1)) - 1));
             this.keys.add(e.code);
             if (e.code === 'KeyE' && !e.repeat) this.interact = true;
             if ([
@@ -3139,6 +4328,13 @@ class Controls {
             if (t === use) {
                 this.interact = true;
                 return;
+            }
+            if (t === cv) {
+                const slot = hitGear(e.clientX, e.clientY);
+                if (slot >= 0) {
+                    command('gear' + slot);
+                    return;
+                }
             }
             if (t === cv && atCabin(e.clientX, e.clientY)) {
                 command('room');
@@ -3414,7 +4610,7 @@ class Soundscape {
         this.note(bus, t, 0.04, rand(580, 1700), 270, gain * 0.16, 0.001);
     }
     update(fireProximity, inGame) {
-        if (!this.ctx) return;
+        if (!this.ctx || this.paused) return;
         const now = this.ctx.currentTime;
         const heat = inGame ? bound(fireProximity) : 0;
         if (this.inGame !== inGame) {
@@ -3533,6 +4729,46 @@ class Soundscape {
                 this.note(v, t, 0.58, 131, 58, 0.128, 0.083, 'triangle');
                 this.rustle(v, t + 0.07, 0.36, 1640, 310, 0.27, 0.046);
                 break;
+            case 'croak':
+                {
+                    const pitch = rand(0.94, 1.06);
+                    for(let i = 0; i < 2; i++){
+                        const at = t + i * 0.248;
+                        this.rustle(v, at, 0.237, 540, 930, 0.29, 0.021, 2.6);
+                        for(let j = 0; j < 4 + i; j++){
+                            const when = at + 0.032 * j;
+                            const f = (235 + 31 * i + 18 * Math.sin(j * 1.23)) * pitch;
+                            this.note(v, when, 0.088, f, f * 0.73, 0.11, 0.009, 'triangle');
+                            this.note(v, when, 0.076, 3.03 * f, 2.48 * f, 0.062, 0.008);
+                        }
+                    }
+                    break;
+                }
+            case 'sticky':
+                this.rustle(v, t, 0.125, 3400, 390, 0.63, 0.002);
+                this.note(v, t, 0.118, 562, 81, 0.23, 0.002);
+                this.rustle(v, t + 0.025, 0.27, 280, 1820, 0.52, 0.052, 2.1);
+                this.note(v, t + 0.041, 0.23, 152, 483, 0.107, 0.044, 'triangle');
+                this.note(v, t + 0.122, 0.093, 645, 1220, 0.052);
+                this.note(v, t + 0.196, 0.075, 391, 877, 0.056);
+                break;
+            case 'flutter':
+                for(let i = 0; i < 4; i++){
+                    const at = t + i * (0.098 + i * 0.006);
+                    const gain = 1 - 0.19 * i;
+                    this.rustle(v, at, 0.137, rand(800, 1290), 186, 0.6 * gain, 0.021);
+                    this.note(v, at, 0.115, 160, 61, 0.078 * gain, 0.022);
+                    this.rustle(v, at + 0.046, 0.094, 1650, 4360, 0.235 * gain, 0.023);
+                }
+                break;
+            case 'warp':
+                this.rustle(v, t, 0.42, 1790, 135, 0.39, 0.076, 1.4);
+                this.note(v, t, 0.395, 311, 63, 0.19, 0.048);
+                this.rustle(v, t + 0.132, 0.58, 228, 3110, 0.42, 0.154, 1.4);
+                this.note(v, t + 0.146, 0.405, 111, 497, 0.088, 0.119);
+                chime(t + 0.249, 392, 0.082, 0.61);
+                chime(t + 0.327, 587, 0.048, 0.49);
+                break;
             case 'hurt':
                 this.rustle(v, t, 0.29, 1350, 320, 0.78);
                 this.note(v, t, 0.49, 204, 42, 0.34, 0.002, 'triangle');
@@ -3568,6 +4804,7 @@ class Soundscape {
 
 return {Soundscape};})();
 modules.storage=(()=>{
+const { dailySeeds }=modules.map;
 const memory = new Map();
 let writable = true;
 try {
@@ -3611,36 +4848,6 @@ const now = ()=>Date.now();
 const dateAt = (ms)=>new Date(ms + 28800000).toISOString().slice(0, 10);
 const version = 'forest-1';
 const limit = 420000, grace = 4000;
-async function newRounds(date) {
-    const seeds = [];
-    for(let i = 1; seeds.length < 3; i++){
-        const value = [
-            version,
-            date,
-            i
-        ].join('/');
-        let h = 0;
-        if (globalThis.crypto?.subtle) {
-            const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
-            h = new DataView(hash).getUint32(0, true);
-        } else {
-            for (const ch of value)h = Math.imul(h, 131) + ch.charCodeAt(0) >>> 0;
-        }
-        const seed = 100000 + h % 900000;
-        if (!seeds.includes(seed)) seeds.push(seed);
-    }
-    return seeds.map((seed, i)=>({
-            slot: i + 1,
-            seed,
-            status: 'ready',
-            startedAt: null,
-            pausedAt: null,
-            pausedTotal: 0,
-            score: 0,
-            counted: false,
-            save: null
-        }));
-}
 function alignClock(r, stamp) {
     r.pausedAt ??= null;
     r.pausedTotal ??= 0;
@@ -3670,7 +4877,21 @@ async function api(action = 'state', body = {}) {
     const key = 'solo.' + date;
     let rounds = local(key, []);
     if (date !== today && !rounds.some((r)=>r.status !== 'ready')) throw new Error('昨日没有你的场次');
-    if (!rounds.length) rounds = await newRounds(date);
+    rounds = dailySeeds(date).map((seed, i)=>{
+        const existing = rounds[i];
+        if (existing && existing.status !== 'ready') return existing;
+        return {
+            slot: i + 1,
+            seed,
+            status: 'ready',
+            startedAt: null,
+            pausedAt: null,
+            pausedTotal: 0,
+            score: 0,
+            counted: false,
+            save: null
+        };
+    });
     for (const round of rounds){
         alignClock(round, stamp);
         const end = round.startedAt + round.pausedTotal + limit;
@@ -3761,12 +4982,12 @@ async function api(action = 'state', body = {}) {
     };
 }
 
-return {local,put,api,current,persist,now};})();
+return {local,put,now,api,current,persist};})();
 modules.render=(()=>{
 const { Forest, line, oval, poly, reeds }=modules.terrain;
 const { dist, home, hub, depth, nearest, random, clamp, FIRE, METER, lands, PICK, HUB, rangerSpot, wayHome }=modules.map;
-const { cabin, hero, beast, pit, relic, desk, ranger, shelter }=modules.sprites;
-const { nearby, protectedAt }=modules.rules;
+const { cabin, hero, beast, pit, relic, desk, ranger, shelter, well, pheasant, frog, gear }=modules.sprites;
+const { nearby, protectedAt, BLAZE, WINDUP, carriedBirds }=modules.rules;
 const cream = '#f8edcd', gold = '#ffcf60', sky = '#c2d6ce', ink = '#030a10', pi = Math.PI;
 const font = '"Microsoft YaHei","PingFang SC",sans-serif';
 function clock(left) {
@@ -3786,39 +5007,19 @@ function plate(c, x, y, width, height, edge = '#b69a6b') {
     c.lineJoin = 'round';
     c.lineCap = 'round';
     const points = [
-        x + 3,
-        y + 2,
-        x + width * .66,
+        x,
+        y + 3,
+        r - 6,
         y,
-        r - 9,
-        y + 1,
         r,
-        y + 4,
-        r - 1,
-        y + height * .42,
-        r - 4,
-        y + height * .51,
-        r,
-        b - 6,
-        r - 7,
-        b - 1,
-        x + width * .53,
-        b - 1,
-        x + width * .44,
         b - 2,
-        x + 7,
-        b,
-        x,
-        b - 5,
-        x + 2,
-        y + height * .53,
-        x,
-        y + 5
+        x + 5,
+        b
     ];
-    c.translate(1, 2);
-    poly(c, ink, ink, 5, ...points);
-    c.translate(-1, -2);
-    poly(c, '#101d25', edge, 2.2, ...points);
+    c.translate(0, 1);
+    poly(c, '#020508', '#010406', 8, ...points);
+    c.translate(0, -1);
+    poly(c, '#101d25', edge, 1.6, ...points);
     line(c, '#35434a', 1.5, x + 6, y + 6, x + width * .5, y + 4, r - 9, y + 5);
     line(c, '#020b10', 2, x + 5, b - 6, r - 10, b - 5);
     for(let i = 0; i < 4; i++){
@@ -3898,16 +5099,20 @@ class Renderer {
             y: y / this.scale + this.camera.y
         };
     }
+    buttons = [];
+    gearSlot(x, y) {
+        return this.buttons.find((q)=>Math.hypot(x - q.x, y - q.y) < q.r)?.index ?? -1;
+    }
     render(s, w, time, dt, aim, touch, style, mode) {
         const c = this.c, W = this.width, H = this.height, p = s.p;
         const near = nearest(p, w.roads), ground = near.road.ground, zone = depth(p);
-        const radius = ground === 'mud' ? 123 : 193;
+        const giant = s.blaze > s.time, radius = giant ? BLAZE + 35 : ground === 'mud' ? 123 : 193;
         const shift = clamp((500 - dist(p, home)) / 450, 0, 1);
         const target = {
             x: p.x - W * .5 + shift * W * .185 + (1 - shift) * Math.cos(s.dir) * 70,
             y: p.y - H * .54 + (1 - shift) * Math.sin(s.dir) * 44
         };
-        const lerp = dt ? Math.min(1, dt * 6) : 1;
+        const lerp = dt && s.time - s.warp > .15 ? Math.min(1, dt * 6) : 1;
         this.camera.x += (target.x - this.camera.x) * lerp;
         this.camera.y += (target.y - this.camera.y) * lerp;
         const x = this.camera.x, y = this.camera.y, scale = this.scale * this.ratio;
@@ -3921,6 +5126,7 @@ class Renderer {
         c.lineJoin = 'round';
         this.forest.draw(c, w, x, y, W, H);
         for(let i = Math.max(1, s.trace.length - 13); i < s.trace.length; i++){
+            if (s.jumps.includes(i)) continue;
             const [tx, ty] = s.trace[i], [px, py] = s.trace[i - 1];
             at(c, {
                 x: tx,
@@ -3946,6 +5152,8 @@ class Renderer {
                 x: 516,
                 y: 129
             }, '南  芦花');
+            poly(c, '#ffc962', ink, 2, 498, -143, 512, -158, 526, -143, 512, -148);
+            poly(c, '#ffc962', ink, 2, 503, 136, 517, 151, 531, 136, 517, 141);
         }
         for (const [a, b] of w.branches)if (visible(a, 190)) {
             const t = Math.atan2(b.y - a.y, b.x - a.x);
@@ -4000,6 +5208,15 @@ class Renderer {
         for (const f of lights)glow(c, f.x, f.y, FIRE * 1.48, '#ff7415', 161 + Math.round(12 * Math.sin(time * 7)));
         glow(c, p.x + Math.cos(s.dir) * 20, p.y - 15, radius + Math.sin(time * 3) * 4, '#ffc26a', 92);
         c.globalCompositeOperation = 'source-over';
+        if (giant) {
+            glow(c, p.x, p.y, BLAZE * 1.3, '#f98718', 99);
+            ring(c, p, BLAZE, '#ff9234aa', 7);
+            ring(c, p, BLAZE, '#ffdd81', 2);
+            for(let i = 0; i < 16; i++){
+                const a = i * pi / 8 + time * .3;
+                ring(c, p, BLAZE - 4 + 3 * Math.sin(a * 7 + time * 2), '#ffb944', 2, a, a + .19);
+            }
+        }
         c.setLineDash([
             5,
             7
@@ -4016,6 +5233,13 @@ class Renderer {
                 }
             }
         }
+        for (const [i, q] of w.wells.entries())if (visible(q, 126)) {
+            at(c, q, ()=>well(c, time, s.wellUsed ? 2 : i));
+            if (dist(p, q) < 265) tag(c, q.x, q.y - 98, s.wellUsed ? '井道已封闭' : i ? '出口 · 无法进入' : '传送井 · 入口', 14, '#baf9df');
+        }
+        for (const b of s.birds)if (!b.until && visible(b) && dist(b, p) < radius + 105) {
+            at(c, b, ()=>pheasant(c, b.dir, b.walk, time));
+        }
         for (const [i, q] of w.items.entries())if (visible(q) && !s.collected.includes(i)) {
             if (!lit(q)) {
                 if (dist(p, q) < radius * 1.68) glow(c, q.x, q.y - 12, 7, '#fff7a8', 180 + Math.round(70 * Math.sin(time * 6)));
@@ -4026,22 +5250,51 @@ class Renderer {
             const k = 3 + Math.sin(time * 4) * 2;
             poly(c, cream, '', 0, q.x - k, q.y - 45, q.x, q.y - 45 - k * 1.35, q.x + k, q.y - 45, q.x, q.y - 45 + k * 1.35);
         }
+        const tongues = [];
         for (const b of s.enemies)if (visible(b)) {
             const seen = lit(b);
             c.globalAlpha = seen || b.attack ? 1 : clamp((345 - dist(b, p)) / 365, 0, .32);
+            if (b.frog) {
+                at(c, b, ()=>frog(c, b.dir, Math.asin(b.hop), time, !!b.attack || b.tongue > s.time));
+                c.globalAlpha = 1;
+                if (b.attack) {
+                    ring(c, b, 54, '#89e08588', 3);
+                    ring(c, b, 54, '#b3ff94', 5, -pi / 2, -pi / 2 + 2 * pi * (1 - (b.attack - s.time) / .88));
+                    c.setLineDash([
+                        6,
+                        8
+                    ]);
+                    line(c, '#e17a939e', 3, b.x, b.y - 22, p.x, p.y - 18);
+                    c.setLineDash([]);
+                    text(c, '停！', b.x, b.y - 70, 21, '#cfff7b');
+                }
+                if (b.tongue > s.time) {
+                    const k = clamp(Math.min((.28 - b.tongue + s.time) * 18, (b.tongue - s.time) * 10), 0, 1);
+                    const ox = b.x + (Math.cos(b.dir) < 0 ? -11 : 11), oy = b.y - 22;
+                    const tx = ox + k * (p.x - ox), ty = oy + k * (p.y - 18 - oy);
+                    line(c, ink, 13, ox, oy, tx, ty);
+                    line(c, '#df5676', 8, ox, oy, tx, ty);
+                    line(c, '#ff9c91', 2, ox, oy - 1, tx, ty - 2);
+                    tongues.push({
+                        x: tx,
+                        y: ty
+                    });
+                }
+                continue;
+            }
             oval(c, b.x, b.y, 44, 9, '#020713cc');
             at(c, b, ()=>beast(c, b.dir, b.walk, time, !!b.attack));
             c.globalAlpha = 1;
             if (b.attack) {
                 ring(c, b, 99, '#e76447aa', 1.8);
-                ring(c, b, 99, '#ff623c', 5, -pi / 2, -pi / 2 + pi * 2 * (1 - (b.attack - s.time) / .89));
+                ring(c, b, 99, '#ff623c', 5, -pi / 2, -pi / 2 + pi * 2 * (1 - (b.attack - s.time) / WINDUP));
                 text(c, '!', b.x, b.y - 99, 26, '#ff9366');
             }
         }
         for (const e of s.waves){
             const age = s.time - e.at;
             c.globalAlpha = clamp(1 - age, 0, 1);
-            const color = e.type === 'hurt' ? '#ff5837' : e.type === 'gold' ? gold : e.type === 'beast' ? '#ffa06c' : sky;
+            const color = e.type === 'hurt' ? '#ff5837' : e.type === 'gold' ? gold : e.type === 'beast' ? '#ffa06c' : e.type === 'frog' ? '#9cec79' : sky;
             ring(c, e, 9 + age * 51, color, 1.5);
             if (e.type === 'echo' || e.type === 'beast') {
                 ring(c, e, 3 + age * 31, color, 1.3);
@@ -4052,8 +5305,36 @@ class Renderer {
         }
         oval(c, p.x, p.y + 1, 24, 7, '#091116b3');
         if (s.safeUntil > s.time) c.globalAlpha = .65 + Math.sin(time * 25) * .3;
-        at(c, p, ()=>hero(c, s.dir, s.walk, time));
+        const arriving = clamp((s.time - s.warp) / .57, 0, 1);
+        const lift = 4 * arriving * (1 - arriving) * 42;
+        at(c, {
+            x: p.x,
+            y: p.y - lift
+        }, ()=>hero(c, s.dir, s.walk, time, s.skin));
         c.globalAlpha = 1;
+        if (giant) at(c, {
+            x: p.x + 24,
+            y: p.y - 14 - lift
+        }, ()=>gear(c, 1, time));
+        for (const { x: tx, y: ty } of tongues){
+            oval(c, tx, ty, 16, 16, ink);
+            oval(c, tx, ty, 13, 13, '#ee6279');
+            oval(c, tx - 3, ty - 5, 6, 3, '#ffc4b0');
+        }
+        if (s.time - s.warp < 1) {
+            const age = s.time - s.warp;
+            c.globalAlpha = 1 - age;
+            for(let i = 0; i < 3; i++)ring(c, p, 20 + age * 99 + i * 12, '#a0ffdc', 4);
+            for(let i = 0; i < 12; i++){
+                const a = age * 4 + i * pi / 6, r = 23 + age * 41, u = p.x + Math.cos(a) * r, v = p.y + Math.sin(a) * r * .46 - age * 97;
+                poly(c, '#c7ffe4', '', 0, u - 3, v, u, v - 8, u + 3, v, u, v + 6);
+            }
+            c.globalAlpha = 1;
+        }
+        if (s.slow > s.time) {
+            ring(c, p, 25, '#beed6b', 3, -pi / 2, -pi / 2 + (s.slow - s.time) / 5 * 2 * pi);
+            tag(c, p.x, p.y - 89, '减速 50% · ' + Math.ceil(s.slow - s.time) + ' 秒', 15, '#d4ff8c');
+        }
         for (const q of s.torches){
             const k = clamp(1 - (q.land - s.time) / .42, 0, 1);
             const point = {
@@ -4158,6 +5439,47 @@ class Renderer {
             moss: '苔藓 · 静'
         }[g];
         tag(c, 110, 89, s.home ? '木屋   /   安全' : lands[depth(s.p)] + '   /   ' + env + (protectedAt(s, s.p) ? '   ·   安全' : ''), 14, sky);
+        this.buttons = [];
+        const size = this.scale * ui;
+        let col = 0;
+        for (const [i, item] of s.pack.entries()){
+            const used = s.spent.includes(item), left = (item === 0 ? s.boots : item === 1 ? s.blaze : 0) - s.time;
+            if (used && left <= 0) continue;
+            const x = 46 + 66 * i;
+            col = i + 1;
+            at(c, {
+                x,
+                y: 158
+            }, ()=>{
+                c.scale(1.23, 1.23);
+                gear(c, item, s.time);
+            });
+            c.save();
+            c.shadowBlur = 4;
+            c.shadowColor = '#000';
+            text(c, used ? Math.ceil(left) + 's' : item === 3 ? '复活' : touch ? '使用' : String(i + 1), x, 169, 16, used ? gold : cream);
+            c.restore();
+            this.buttons.push({
+                x: x * size,
+                y: 145 * size,
+                index: i,
+                r: 33 * size
+            });
+        }
+        for (const b of carriedBirds(s)){
+            const q = {
+                x: 46 + 66 * col++,
+                y: 141
+            };
+            at(c, q, ()=>{
+                c.scale(.62, .62);
+                c.translate(7, 16);
+                pheasant(c, 0, 0, s.time);
+            });
+            ring(c, q, 24, ink, 7);
+            ring(c, q, 24, b.until - s.time < 10 ? '#ff6c34' : gold, 4, -pi / 2, -pi / 2 + 2 * pi * (b.until - s.time) / 40);
+            text(c, Math.ceil(b.until - s.time) + 's', q.x, q.y + 35, 14, cream);
+        }
         if (!s.home) {
             const q = wayHome(s.p, w);
             c.save();
@@ -4172,7 +5494,7 @@ class Renderer {
             tag(c, W / 2, 137, '木屋  ' + meters + ' m', 14);
         } else text(c, s.started ? '计时继续' : '离屋开始计时', W / 2, 85, 14, cream);
         if (s.note && s.note.until > s.time) tag(c, W / 2, H - 88, s.note.text, touch ? 15 : 17, s.note.urgent ? '#ff8456' : gold);
-        else if (arm >= 0 && dist(s.p, hub) > 9890) tag(c, W / 2, H - 88, '山径尽头 · 该折返了', 16);
+        else if (arm >= 0 && w.paths.some((path)=>dist(s.p, path[path.length - 1]) < 350)) tag(c, W / 2, H - 88, '山径尽头 · 该折返了', 16);
         else if (!s.score && dist(s.p, home) < 380) tag(c, W / 2, H - 88, '捡东西，活着带回木屋', 17);
         if (!touch) {
             const help = 'WASD  移动     E  交互     左键瞄准 · 右键取消     M  地图     P  暂停';
@@ -4182,25 +5504,69 @@ class Renderer {
         c.restore();
     }
 }
-function drawMap(cv, s, w) {
-    cv.width = 600;
-    cv.height = 482;
-    const c = cv.getContext('2d');
-    function pos(q) {
-        const offset = q.x - HUB;
-        const vertical = clamp((Math.abs(q.y) - Math.abs(offset)) / 540, 0, 1);
-        const east = clamp((offset - Math.abs(q.y)) / 540, 0, 1);
+
+return {Renderer,clock};})();
+modules.atlas=(()=>{
+const { dist, home, hub, random, arms, clamp }=modules.map;
+const { line, oval, poly }=modules.terrain;
+const brown = '#3d281b', ink = '#170f0c', paper = '#f5dca4';
+const font = '"Microsoft YaHei","PingFang SC",sans-serif';
+function chart(w) {
+    function magnify(p) {
+        const k = 1 + 1.85 * Math.exp(-dist(p, hub) / 2300);
         return {
-            x: 169 + offset * ((offset < 0 ? .118 : .038) + vertical * (offset < 0 ? -.045 : .035)),
-            y: 241 + q.y * (.0205 + .051 * east)
+            x: (p.x - hub.x) * k,
+            y: p.y * k
         };
     }
-    const paper = c.createRadialGradient(288, 226, 54, 300, 235, 420);
-    paper.addColorStop(0, '#f3deaa');
-    paper.addColorStop(1, '#b58650');
-    c.fillStyle = paper;
+    const raw = [
+        [
+            home,
+            hub
+        ],
+        ...w.paths,
+        ...w.branches
+    ];
+    const trails = raw.map((path)=>{
+        const out = [
+            path[0]
+        ];
+        for(let i = 1; i < path.length; i++){
+            const a = path[i - 1], b = path[i], n = Math.ceil(dist(a, b) / 115);
+            for(let j = 1; j <= n; j++)out.push({
+                x: a.x + (b.x - a.x) * j / n,
+                y: a.y + (b.y - a.y) * j / n
+            });
+        }
+        return out;
+    });
+    const all = trails.flat().map(magnify);
+    const xs = all.map((q)=>q.x), ys = all.map((q)=>q.y);
+    const x0 = Math.min(...xs), y0 = Math.min(...ys);
+    const sx = 470 / (Math.max(...xs) - x0), sy = 355 / (Math.max(...ys) - y0);
+    const pos = (q)=>{
+        const p = magnify(q);
+        return {
+            x: 65 + (p.x - x0) * sx,
+            y: 63 + (p.y - y0) * sy
+        };
+    };
+    return {
+        pos,
+        lines: trails.map((path)=>path.map(pos))
+    };
+}
+function drawMap(cv, s, w) {
+    cv.width = 1200;
+    cv.height = 964;
+    const c = cv.getContext('2d');
+    c.setTransform(2, 0, 0, 2, 0, 0);
+    const { pos, lines } = chart(w), dots = lines.flat(), rnd = random(w.seed);
+    const bg = c.createRadialGradient(288, 226, 54, 300, 235, 420);
+    bg.addColorStop(0, '#f3deaa');
+    bg.addColorStop(1, '#b58650');
+    c.fillStyle = bg;
     c.fillRect(0, 0, 600, 482);
-    const rnd = random(w.seed);
     for(let i = 0; i < 3600; i++){
         c.fillStyle = i % 2 ? '#6d4b2a29' : '#fff3c338';
         c.fillRect(rnd() * 600, rnd() * 482, 1 + rnd() * 3, rnd() * 2);
@@ -4211,13 +5577,15 @@ function drawMap(cv, s, w) {
         line(c, '#593f241c', 1, j, 0, j, 482);
         line(c, '#593f241c', 1, 0, j, 600, j);
     }
-    const brown = '#39291d';
-    for(let i = 0; i < 90; i++){
-        const x = 22 + rnd() * 547, y = 20 + rnd() * 445, r = 5 + rnd() * 9;
-        if (Math.abs(x - 170) < 63 || Math.abs(y - 240) < 105) continue;
-        if (x > 398) {
-            line(c, '#51351959', 2, x - r, y, x, y - r * 1.3, x + r, y);
-            for(let k = 0; k < 4; k++)line(c, '#51351952', 1.5, x + k * 3, y - r * 1.3 + k * 3.8, x + k * 3 - 5, y - r * 1.3 + k * 3.8 + 6);
+    for(let i = 0; i < 105; i++){
+        const x = 35 + rnd() * 530, y = 40 + rnd() * 405, r = 6 + rnd() * 10;
+        if (dots.some((p)=>Math.abs(p.x - x) < 22 && Math.abs(p.y - y) < 22)) continue;
+        if (dist({
+            x,
+            y
+        }, pos(hub)) > 155) {
+            line(c, '#51351956', 2, x - r, y, x, y - r * 1.3, x + r, y);
+            for(let k = 0; k < 4; k++)line(c, '#5135194f', 1.5, x + k * 3, y - r * 1.3 + k * 3.8, x + k * 3 - 5, y - r * 1.3 + k * 3.8 + 6);
         } else {
             line(c, '#5a452f5c', 2, x, y, x, y - r * 1.5, x - r * .5, y - r * .55, x, y - r * 1.5, x + r * .5, y - r * .55);
             line(c, '#5a452f5c', 2, x - r * .5, y - 1, x, y - r, x + r * .5, y - 1);
@@ -4249,49 +5617,27 @@ function drawMap(cv, s, w) {
             456
         ]
     ])poly(c, brown, '', 0, x - 7, y, x, y - 7, x + 7, y, x, y + 7);
-    for (const branch of w.branches){
+    function strokePath(path, width, color) {
         c.beginPath();
-        for (const q of branch){
-            const b = pos(q);
-            c.lineTo(b.x, b.y);
-        }
-        c.strokeStyle = '#406447';
-        c.lineWidth = 5;
+        c.lineWidth = width;
+        c.strokeStyle = color;
+        for (const p of path)c.lineTo(p.x, p.y);
         c.stroke();
     }
-    for (const path of [
-        [
-            home,
-            hub
-        ],
-        ...w.paths
-    ]){
-        c.beginPath();
-        for (const q of path){
-            const b = pos(q);
-            c.lineTo(b.x, b.y);
-        }
-        c.strokeStyle = brown;
-        c.lineWidth = 9;
-        c.stroke();
-        c.strokeStyle = '#edc07b';
-        c.lineWidth = 4;
-        c.stroke();
-    }
+    for (const trail of lines.slice(4))strokePath(trail, 4.5, '#466743');
+    for (const path of lines.slice(0, 4))strokePath(path, 9, brown);
+    for (const path of lines.slice(0, 4))strokePath(path, 4.5, '#f4ca83');
+    const jumps = new Set(s.jumps ?? []);
     c.beginPath();
-    c.lineWidth = 5;
-    c.strokeStyle = '#bd361d';
-    for (const [x, y] of s.trace.concat([
-        [
-            s.p.x,
-            s.p.y
-        ]
-    ])){
-        const q = pos({
-            x,
-            y
+    c.lineWidth = 4.6;
+    c.strokeStyle = '#bc351c';
+    for(let i = 0; i <= s.trace.length; i++){
+        const p = i === s.trace.length ? pos(s.p) : pos({
+            x: s.trace[i][0],
+            y: s.trace[i][1]
         });
-        c.lineTo(q.x, q.y);
+        if (!i || jumps.has(i)) c.moveTo(p.x, p.y);
+        else c.lineTo(p.x, p.y);
     }
     c.stroke();
     for (const id of s.ever){
@@ -4301,22 +5647,124 @@ function drawMap(cv, s, w) {
     }
     for (const ledge of s.shelters){
         const q = pos(ledge);
-        poly(c, sky, ink, 2, q.x - 9, q.y + 7, q.x, q.y - 10, q.x + 9, q.y + 7);
+        poly(c, '#aacec6', ink, 2, q.x - 9, q.y + 7, q.x, q.y - 10, q.x + 9, q.y + 7);
     }
-    const p = pos(s.p);
-    text(c, '北 · 鹿角径', 228, 46, 22, brown, 'left');
-    text(c, '南 · 芦花荡', 228, 438, 22, brown, 'left');
-    text(c, '东 · 碎石溪', 481, 157, 22, brown);
-    text(c, '木屋', 55, 241, 22, brown);
-    text(c, '松林', 285, 319, 21, brown);
-    text(c, '河谷', 379, 319, 21, brown);
-    text(c, '雾岭', 506, 319, 21, brown);
-    ring(c, p, 13, ink, 7);
-    ring(c, p, 13, '#fff5dd', 3.6);
-    oval(c, p.x, p.y, 6, 6, '#aa311a');
+    const house = pos(home), you = pos(s.p), wells = w.wells.map(pos);
+    const { x, y } = house;
+    poly(c, '#74452a', brown, 2, x - 8, y + 7, x - 8, y - 5, x, y - 12, x + 8, y - 5, x + 8, y + 7);
+    line(c, brown, 4, x - 12, y - 4, x, y - 14, x + 12, y - 4);
+    line(c, paper, 4, x, y + 6, x, y - 1);
+    for (const p of wells){
+        oval(c, p.x, p.y, 12, 10, paper);
+        oval(c, p.x, p.y, 10, 8, ink);
+        oval(c, p.x, p.y, 7, 5, s.wellUsed ? '#988267' : '#60ccbd');
+        oval(c, p.x, p.y, 4, 3, '#0d3a40');
+    }
+    const occupied = [
+        you,
+        house,
+        ...wells
+    ].map((p)=>({
+            ...p,
+            w: 34,
+            h: 34
+        }));
+    function label(p, name, color, size) {
+        c.font = 'bold ' + size + 'px ' + font;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        const width = c.measureText(name).width + 10, height = size + 8;
+        let best = Infinity, chosen = {
+            x: p.x,
+            y: p.y,
+            w: width,
+            h: height
+        };
+        for (const radius of [
+            0,
+            17,
+            35,
+            53
+        ])for (const [dx, dy] of [
+            [
+                0,
+                -1
+            ],
+            [
+                0,
+                1
+            ],
+            [
+                -1,
+                0
+            ],
+            [
+                1,
+                0
+            ],
+            [
+                .7,
+                -1
+            ],
+            [
+                -.7,
+                -1
+            ],
+            [
+                .7,
+                1
+            ],
+            [
+                -.7,
+                1
+            ],
+            [
+                1,
+                -.6
+            ],
+            [
+                -1,
+                .6
+            ]
+        ]){
+            const x = clamp(p.x + dx * (width / 2 + 16 + radius), 28 + width / 2, 572 - width / 2);
+            const y = clamp(p.y + dy * (height / 2 + 16 + radius), 21 + height / 2, 461 - height / 2);
+            let cost = dist({
+                x,
+                y
+            }, p);
+            for (const q of occupied){
+                if (Math.abs(q.x - x) < (width + q.w) / 2 && Math.abs(q.y - y) < (height + q.h) / 2) cost += 1200;
+            }
+            for (const q of dots)if (Math.abs(q.x - x) < width / 2 + 4 && Math.abs(q.y - y) < height / 2 + 3) cost += 30;
+            if (cost < best) {
+                best = cost;
+                chosen = {
+                    x,
+                    y,
+                    w: width,
+                    h: height
+                };
+            }
+        }
+        occupied.push(chosen);
+        const a = chosen.x, b = chosen.y;
+        if (dist(p, chosen) > 42) line(c, color, 1.8, p.x, p.y, a, b);
+        c.lineWidth = 5;
+        c.strokeStyle = paper;
+        c.strokeText(name, a, b);
+        c.fillStyle = color;
+        c.fillText(name, a, b);
+    }
+    label(house, '木屋', brown, 22);
+    wells.forEach((p, i)=>label(p, i ? '出井' : '入井', s.wellUsed ? '#715c45' : '#124745', 22));
+    for (const [i, path] of w.paths.entries())label(pos(path[path.length - 1]), arms[i], brown, 23);
+    oval(c, you.x, you.y, 14, 14, ink);
+    oval(c, you.x, you.y, 11, 11, '#fff5dd');
+    oval(c, you.x, you.y, 7, 7, '#aa311a');
 }
 
-return {Renderer,clock,drawMap};})();
+return {drawMap};})();
 modules.gallery=(()=>{
 const { names }=modules.map;
 const { clues }=modules.rules;
@@ -4335,6 +5783,7 @@ function remember(kinds) {
     put('album', data);
 }
 class Gallery {
+    ornaments = [];
     data = blank();
     root;
     active = 0;
@@ -4413,17 +5862,348 @@ class Gallery {
         const c = this.root.querySelector('#inside').getContext('2d');
         c.setTransform(1.6, 0, 0, 1.6, 0, 0);
         c.save();
-        interior(c, ms / 1000, this.data.slots, this.active);
+        interior(c, ms / 1000, this.data.slots, this.active, this.ornaments);
         c.restore();
     }
 }
 
 return {Gallery,remember};})();
+modules.progress=(()=>{
+const gearNames = [
+    '疾跑靴',
+    '巨型火把',
+    '传送石',
+    '复活叶',
+    '签到松脂'
+];
+const gearPrices = [
+    750,
+    1000,
+    2000
+];
+const decorDays = [
+    5,
+    10,
+    15,
+    30
+];
+const dayMs = 86_400_000;
+const offset = 8 * 3_600_000;
+const today = (ms)=>new Date(ms + offset).toISOString().slice(0, 10);
+function monday(ms) {
+    const daysSinceMonday = (new Date(ms + offset).getUTCDay() + 6) % 7;
+    return today(ms - daysSinceMonday * dayMs);
+}
+const slots = (p)=>1 + Number(p.days >= 31) + Number(p.days >= 60);
+const skinPrice = (p)=>p.skins.length < 6 ? 500 * 2 ** p.skins.length : 0;
+const isGear = (id)=>Number.isInteger(id) && id >= 0 && id < gearNames.length;
+const isSkin = (id)=>Number.isInteger(id) && id >= 1 && id <= 6;
+const isUnlocked = (days, id)=>Number.isInteger(id) && id > 0 && id <= decorDays.length && days >= decorDays[id - 1];
+function count(n) {
+    return typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 ? n : 0;
+}
+function unique(value, allow) {
+    return Array.isArray(value) ? Array.from(new Set(value.filter(allow))) : [];
+}
+const paid = 1 << gearNames.length;
+const receiptKey = (runId)=>'run:' + runId;
+function progress(raw, ms) {
+    const p = raw && typeof raw === 'object' ? raw : {};
+    const week = monday(ms);
+    const total = count(p.total), days = count(p.days);
+    const stock = gearNames.map((_, id)=>count(p.stock?.[id]));
+    const equipped = unique(p.equipped, (id)=>isGear(id) && stock[id] > 0).slice(0, slots({
+        days
+    }));
+    const skins = unique(p.skins, isSkin);
+    const decor = unique(p.decor ?? [
+        1,
+        2,
+        3,
+        4
+    ], (id)=>isUnlocked(days, id));
+    const ledger = {};
+    if (p.ledger && typeof p.ledger === 'object') {
+        for (const [key, mask] of Object.entries(p.ledger)){
+            if (key.startsWith('run:') && count(mask) && mask < paid * 2) ledger[key] = mask;
+        }
+    }
+    return {
+        week,
+        weekly: p.week === week ? count(p.weekly) : 0,
+        total,
+        balance: Math.min(total, count(p.balance ?? total)),
+        days,
+        lastSign: typeof p.lastSign === 'string' && /^\d{4}-\d\d-\d\d$/.test(p.lastSign) ? p.lastSign : '',
+        stock,
+        equipped,
+        skins,
+        skin: skins.includes(p.skin ?? 0) ? p.skin : 0,
+        decor,
+        ledger
+    };
+}
+function credit(p, ms, id, score, result, peaceful = false) {
+    const key = receiptKey(id);
+    if (!id || peaceful || result !== 'escaped' || p.ledger[key] & paid || !Number.isInteger(score) || score < 0 || score > 1000) return p;
+    const week = monday(ms);
+    return {
+        ...p,
+        week,
+        weekly: (p.week === week ? p.weekly : 0) + score,
+        total: p.total + score,
+        balance: p.balance + score,
+        ledger: {
+            ...p.ledger,
+            [key]: p.ledger[key] | paid
+        }
+    };
+}
+function signIn(p, ms, item) {
+    const date = today(ms);
+    if (date <= p.lastSign || item !== 3 && item !== 4) return p;
+    const week = monday(ms), days = p.days + 1;
+    const stock = p.stock.slice();
+    stock[item]++;
+    const id = decorDays.indexOf(days) + 1;
+    return {
+        ...p,
+        week,
+        weekly: week === p.week ? p.weekly : 0,
+        days,
+        lastSign: date,
+        stock,
+        decor: id ? [
+            ...p.decor,
+            id
+        ] : p.decor
+    };
+}
+function toggleDecor(p, id) {
+    if (!isUnlocked(p.days, id)) return p;
+    const decor = p.decor.includes(id) ? p.decor.filter((n)=>n !== id) : [
+        ...p.decor,
+        id
+    ];
+    return {
+        ...p,
+        decor
+    };
+}
+function buy(p, ms, item) {
+    const price = gearPrices[item];
+    if (!isGear(item) || !price || p.week !== monday(ms) || p.weekly < price) return p;
+    const stock = p.stock.slice();
+    stock[item]++;
+    return {
+        ...p,
+        stock,
+        weekly: p.weekly - price
+    };
+}
+function buySkin(p, id) {
+    const price = skinPrice(p);
+    if (!isSkin(id) || p.skins.includes(id) || !price || p.balance < price) return p;
+    return {
+        ...p,
+        balance: p.balance - price,
+        skins: [
+            ...p.skins,
+            id
+        ],
+        skin: id
+    };
+}
+function wear(p, id) {
+    if (id === p.skin || id !== 0 && !p.skins.includes(id)) return p;
+    return {
+        ...p,
+        skin: id
+    };
+}
+function equip(p, item) {
+    if (!isGear(item) || !p.stock[item]) return p;
+    if (p.equipped.includes(item)) return {
+        ...p,
+        equipped: p.equipped.filter((n)=>n !== item)
+    };
+    if (p.equipped.length >= slots(p)) return p;
+    return {
+        ...p,
+        equipped: [
+            ...p.equipped,
+            item
+        ]
+    };
+}
+function loadout(p, daily, peaceful) {
+    return daily || peaceful ? [] : p.equipped.slice();
+}
+function consume(p, item, runId) {
+    if (!runId || runId.startsWith('d:') || !isGear(item) || !p.stock[item] || !p.equipped.includes(item)) return p;
+    const key = receiptKey(runId), bit = 1 << item;
+    if (p.ledger[key] & (bit | paid)) return p;
+    const stock = p.stock.slice();
+    stock[item]--;
+    return {
+        ...p,
+        stock,
+        equipped: stock[item] ? p.equipped : p.equipped.filter((n)=>n !== item),
+        ledger: {
+            ...p.ledger,
+            [key]: p.ledger[key] | bit
+        }
+    };
+}
+
+return {progress,today,signIn,buy,buySkin,wear,equip,toggleDecor,gearPrices,gearNames,decorDays,slots,skinPrice,credit,loadout,consume};})();
+modules.market=(()=>{
+const { local, put, now }=modules.storage;
+const { hero, gear }=modules.sprites;
+const { progress, today, signIn, buy, buySkin, wear, equip, toggleDecor, gearPrices, gearNames, decorDays, slots, skinPrice }=modules.progress;
+const outfits = [
+    '赤松兜帽',
+    '鹿角守林人',
+    '霜雪兔',
+    '苔叶精灵',
+    '流星术士',
+    '稻穗斗笠',
+    '月夜黑猫'
+];
+const trim = [
+    '暖星灯串',
+    '松枝花环',
+    '蓝铃盆栽',
+    '雪山织毯'
+];
+const hints = [
+    '18 秒内移速 × 1.5',
+    '30 秒随身火光，驱退所有怪物',
+    '从野外立即回到木屋前',
+    '倒下后原地复活，恢复 1 血',
+    '额外获得 1 份松脂'
+];
+function profile() {
+    return progress(local('progress', null), now());
+}
+const saveProfile = (p)=>put('progress', p);
+const art = (item, skin = false)=>`<canvas width="176" height="164" data-${skin ? 'skin' : 'gear'}="${item}"></canvas>`;
+const btn = (action, label, hot = false, disabled = false)=>`<button class="btn ${hot ? 'hot' : ''}" data-go="${action}" ${disabled ? 'disabled' : ''}>${label}</button>`;
+const tabs = [
+    'shop',
+    'skins',
+    'pack',
+    'signin'
+];
+const titles = [
+    '积分商城',
+    '更衣室',
+    '行囊',
+    '每日签到'
+];
+function market(key, panel, dialog, flash) {
+    const p = profile(), ms = now(), id = Number(key.slice(-1));
+    let page = key, next = p, tip = '';
+    if (/^(buy|wear|skin|equip|claim|trim)\d$/.test(key)) {
+        page = panel;
+        switch(key.slice(0, -1)){
+            case 'buy':
+                next = buy(p, ms, id);
+                tip = gearNames[id] + ' 已收入行囊';
+                break;
+            case 'skin':
+                next = buySkin(p, id);
+                tip = '已换上' + outfits[id];
+                break;
+            case 'wear':
+                next = wear(p, id);
+                break;
+            case 'equip':
+                next = equip(p, id);
+                if (next === p) tip = '格子已满，先取下一件再选';
+                break;
+            case 'claim':
+                next = signIn(p, ms, id);
+                tip = gearNames[id] + ' +1 · 已收入行囊';
+                break;
+            case 'trim':
+                next = toggleDecor(p, id);
+                break;
+        }
+        if (!saveProfile(next)) {
+            flash('本机存储不可用，未保存改动');
+            return true;
+        }
+        if (tip) flash(tip);
+    }
+    if (!tabs.includes(page) && page !== 'ready') return false;
+    const a = next;
+    const ready = page === 'ready';
+    const nav = ready ? '' : '<div class="tabline">' + tabs.map((tab, i)=>btn(tab, titles[i], page === tab)).join('') + '</div>';
+    let body = '';
+    if (page === 'shop') {
+        body = `<p class="balance">本周可用 <strong>${a.weekly}</strong> <small>周一 00:00 清零 · 道具永久保留至使用</small></p>
+      <div class="wares">${gearPrices.map((price, i)=>`<div>
+      ${art(i)}<b>${gearNames[i]}</b><small>${hints[i]}</small>
+      ${btn('buy' + i, price + ' 分兑换', true, a.weekly < price)}
+      <small>库存 × ${a.stock[i]}</small></div>`).join('')}</div>
+      <p class="small">撤离得分同时计入周积分和总积分，无怪验算除外。道具仅供练习使用。</p>`;
+    } else if (page === 'skins') {
+        body = `<p class="balance">总积分可用 <strong>${a.balance}</strong> <small>累计 ${a.total} 分 · 每次兑换后价格翻倍</small></p>
+      <div class="wardrobe">${outfits.map((title, i)=>{
+            const owned = !i || a.skins.includes(i), active = a.skin === i;
+            return `<div class="${active ? 'chosen' : ''}">${art(i, true)}<b>${title}</b>${btn((owned ? 'wear' : 'skin') + i, active ? '穿戴中' : owned ? '换上' : skinPrice(a) + ' 分', !owned, active || !owned && a.balance < skinPrice(a))}</div>`;
+        }).join('')}</div><p class="small">选中未解锁的服装即可兑换并穿戴。六款新装只改变外观，两种模式都可穿。</p>`;
+    } else if (page === 'signin') {
+        const done = a.lastSign >= today(ms);
+        body = `<p class="balance">累计 <strong>${a.days}</strong> 天 <small>北京时间 00:00 换日 · ${done ? '今天已领取' : '今日任选一件'}</small></p>
+      <div class="gifts">${[
+            4,
+            3
+        ].map((i)=>`<button class="gift" data-go="claim${i}" ${done ? 'disabled' : ''}>${art(i)}<span>${i === 4 ? '松脂 +1' : '复活叶 +1'}<small>${i === 4 ? '可以点火或投掷' : '获得一次复活机会'}</small></span></button>`).join('')}</div>
+      <div class="milestones">${[
+            ...decorDays,
+            31,
+            60
+        ].map((n, i)=>{
+            const ok = a.days >= n, live = a.decor.includes(i + 1);
+            return `<button data-go="trim${i + 1}" ${ok && i < 4 ? '' : 'disabled'} class="${ok ? 'earned' : ''}"><b>${n} 天</b>${trim[i] || '道具格 +1'}<small>${ok ? i > 3 ? '已解锁' : live ? '已布置 · 收起' : '点此布置' : '未解锁'}</small></button>`;
+        }).join('')}</div>
+      <div class="actions">${btn('room', '进木屋看看')}<small>签到达标自动布置，点饰品可收起，不占陈列架。</small></div>`;
+    } else {
+        const limit = slots(a);
+        body = `<p class="balance">已携带 <strong>${a.equipped.length} / ${limit}</strong> <small>${limit === 3 ? '道具格已全部解锁' : '累计签到 ' + (limit === 1 ? '31' : '60') + ' 天再开一格'} · 未使用不扣库存</small></p>
+      <div class="kit">${gearNames.map((name, i)=>{
+            const n = a.equipped.indexOf(i);
+            return `<div class="${n >= 0 ? 'chosen' : ''}">${art(i)}<b>${name} × ${a.stock[i]}</b><small>${hints[i]}</small>${btn('equip' + i, n >= 0 ? '取下 ' + (n + 1) : '携带', n >= 0, !a.stock[i])}</div>`;
+        }).join('')}</div>
+      <div class="actions">${ready ? btn('depart', '出发', true) : ''}<small>限练习模式 · 点左上角图标或按 1 / 2 / 3 使用，复活叶倒下时选用。</small></div>`;
+    }
+    dialog(page, ready ? '整装出发' : titles[tabs.indexOf(page)], nav + body);
+    for (const cv of document.querySelectorAll('#sheet canvas')){
+        const c = cv.getContext('2d');
+        c.translate(88, 143);
+        if (cv.dataset.skin != null) {
+            c.scale(1.85, 1.85);
+            hero(c, 1.17, 0, .3, Number(cv.dataset.skin));
+        } else {
+            c.translate(0, -7);
+            c.scale(3.25, 3.25);
+            gear(c, Number(cv.dataset.gear), .35);
+        }
+    }
+    return true;
+}
+
+return {profile,saveProfile,market};})();
 modules.main=(()=>{
-const { generate, generateLegacy, lands, dist, FIRE }=modules.map;
-const { tick, initial, finish, setPause }=modules.rules;
+const { generate, generateV2, generateLegacy, seeds, lands, dist, FIRE }=modules.map;
+const { tick, initial, finish, setPause, fieldState, useGear }=modules.rules;
+const { credit, loadout, consume, today }=modules.progress;
+const { profile, saveProfile, market }=modules.market;
 const { Gallery, remember }=modules.gallery;
-const { Renderer, clock, drawMap }=modules.render;
+const { Renderer, clock }=modules.render;
+const { drawMap }=modules.atlas;
 const { Controls }=modules.input;
 const { Soundscape }=modules.audio;
 const { api, put, local, current, persist, now }=modules.storage;
@@ -4434,7 +6214,7 @@ const gallery = new Gallery();
 const controls = new Controls(()=>!!game && !panel && !game.save.result && !game.save.pausedAt, go, ()=>audio.unlock(), (x, y)=>{
     const q = scene.world(x, y);
     return !!game?.save.home && q.x >= -110 && q.x <= 110 && q.y >= -209 && q.y <= 4;
-});
+}, (x, y)=>scene.gearSlot(x, y));
 let game = null, w, panel = '', muted = local('mute', false), decor = local('decor', 0);
 let last = 0, stored = 0, synced = 0, remote = false, posting = false, day = null, toast = 0, pending = false;
 let syncingPause = false, returnTo = '', roomFrom = '';
@@ -4457,6 +6237,8 @@ function sound() {
 }
 function ui() {
     title.hidden = !!game || panel === 'room';
+    title.inert = !!panel;
+    if (!game && !panel) $('#extras [data-go=signin]').classList.toggle('bonus', profile().lastSign < today(now()));
     touch.hidden = !game || !!panel || !controls.touch;
     for (const key of [
         'map',
@@ -4468,6 +6250,7 @@ function ui() {
 }
 function dialog(name, heading, html, close = true) {
     controls.reset();
+    if (panel !== name) floating.hidden = true;
     panel = name;
     sheet.dataset.panel = name;
     sheet.innerHTML = '<h2>' + heading + '</h2>' + (close ? '<button class="close" data-go="close" aria-label="关闭">' + icon('close') + '</button>' : '') + html;
@@ -4476,6 +6259,7 @@ function dialog(name, heading, html, close = true) {
 }
 function closePanel() {
     panel = '';
+    floating.hidden = true;
     sheet.dataset.panel = '';
     sheet.innerHTML = '';
     controls.reset();
@@ -4491,6 +6275,7 @@ function openRoom() {
     if (game && !game.save.home) return;
     roomFrom = panel;
     dialog('room', '', '', false);
+    gallery.ornaments = profile().decor;
     gallery.open(sheet, !!game);
     sheet.querySelector('[data-go=decor]').innerText = trimLabel();
 }
@@ -4511,10 +6296,20 @@ function openGame(match, started = false) {
     s.pausedTotal ??= 0;
     game = match;
     remote = started;
-    w = s.layout === 2 ? generate(s.seed) : generateLegacy(s.seed);
+    w = s.layout === 3 ? generate(s.seed) : s.layout === 2 ? generateV2(s.seed) : generateLegacy(s.seed);
     last = 0;
     stored = 0;
     synced = performance.now();
+    Object.assign(s, {
+        ...fieldState(w),
+        ...s
+    });
+    const d = match.daily;
+    if (d) {
+        s.runId = 'd:' + d.date + ':' + d.slot;
+        s.pack = [];
+    } else if (!s.runId) s.runId = 'p:' + now() + ':' + Math.random().toString(36).slice(2);
+    s.skin = profile().skin;
     remember(s.collected.map((id)=>w.items[id].kind));
     returnTo = '';
     closePanel();
@@ -4526,14 +6321,42 @@ function openGame(match, started = false) {
         pauseMenu();
     }
 }
-function practice(seed, peaceful = false) {
-    const first = !local('played', false);
-    seed = seed ?? (first ? 314159 : 100000 + Math.floor(Math.random() * 900000));
-    put('played', true);
+let nextSeed = 0;
+function practice(seed, peaceful = false, ready = false) {
+    if (game?.save.result) leave();
+    const previous = local('lastSeed', 0), pool = seeds.filter((n)=>n !== previous);
+    nextSeed = seed && seeds.includes(seed) ? seed : pool[Math.floor(Math.random() * pool.length)];
+    const p = profile();
+    if (!peaceful && !ready && p.stock.some((n)=>n > 0)) {
+        market('ready', panel, dialog, flash);
+        return;
+    }
+    put('lastSeed', nextSeed);
+    const save = initial(generate(nextSeed), peaceful);
+    save.pack = loadout(p, false, peaceful);
     openGame({
         daily: null,
-        save: initial(generate(seed), peaceful)
+        save
     });
+}
+function activate(item) {
+    if (!game || game.daily) return;
+    const s = game.save;
+    if (!s.pack.includes(item) || s.spent.includes(item)) return;
+    const p = profile(), after = consume(p, item, s.runId);
+    if (after === p) {
+        flash('行囊中没有这件道具');
+        return;
+    }
+    if (s.started && now() - s.started - s.pausedTotal >= 420000) return;
+    if (!useGear(s, item)) return;
+    if (!saveProfile(after) || !persist(game)) flash('本机存档失败，请检查可用空间');
+    audio.play(item === 2 ? 'warp' : item === 1 ? 'ignite' : 'pickup');
+    if (item === 3) closePanel();
+}
+function bank(m, score, status) {
+    const s = m.save, p = profile(), next = credit(p, now(), s.runId, score, status, s.peaceful);
+    if (next !== p && !saveProfile(next)) flash('本机积分保存失败');
 }
 function leave() {
     game = null;
@@ -4549,7 +6372,7 @@ function map() {
     <div class="mapwrap"><canvas id="atlas"></canvas>
     <div><div class="small">种子 ${w.seed}　·　${game.daily ? '每日第 ' + game.daily.slot + ' 场' : s.peaceful ? '无怪验算' : '练习模式'}</div>
     <p>携带 <strong>${s.score}</strong>　 松脂 <b>${s.resin}</b>　生命 <b>${s.hp}</b></p>
-    <div class="small">白圈是你，朱线是足迹，绿线是苔径。<br>沿原路返回西侧的木屋才能结算。</div>
+    <div class="small">白圈是你，朱线是足迹，绿线是苔径。<br>${w.layout === 3 ? s.wellUsed ? '井道已封闭。' : '井道单向，只能跳一次。' : ''}跟随箭头回木屋结算。</div>
     <p>${s.clue || '阿远进山后没回来。路上留有他的东西。'}</p>
     ${home ? button('room', '木屋陈列') + ' ' + button('listen', '关灯听声') : ''}
     </div></div>
@@ -4590,6 +6413,7 @@ function result(label = '') {
     audio.setPaused(false);
     const s = game.save, ok = s.result === 'escaped', daily = game.daily;
     const best = local('best', 0);
+    if (!daily) bank(game, s.score, s.result);
     if (!daily && !s.peaceful && ok && s.score > best) put('best', s.score);
     dialog('result', ok ? '平安撤离' : s.result === 'dead' ? '倒在林中' : '未能撤离', `
     <div class="mapwrap"><canvas id="atlas"></canvas>
@@ -4597,7 +6421,7 @@ function result(label = '') {
     <p>${ok ? '带回' : '失去'} <strong>${s.score}</strong> 分　${ok ? '' : '本局不计分'}</p>
     <div class="small">最深到达　${lands[s.zone]}　／　用时 ${clock(s.time)}<br>点亮营火　${s.ever.length} 处<br>最大连通火光面积　${s.area} m²</div>
     <p>${ok ? s.clue || '木屋的火还没有熄灭。' : s.result === 'dead' ? '最后一串脚步声，来自另一个方向。' : '七分钟到了。只有回到木屋才安全。'}</p>
-    <small id="receipt">${daily ? label || '正在保存…' : s.peaceful ? '无怪模式不计入成绩' : '练习最佳 ' + Math.max(best, ok ? s.score : 0) + ' 分 · 不计入每日成绩'}</small>
+    <small id="receipt">${daily ? label || '正在保存…' : s.peaceful ? '无怪模式不计入成绩' : '练习最佳 ' + Math.max(best, ok ? s.score : 0) + ' 分 · 不计入每日成绩' + (ok ? ' · 积分 +' + s.score : '')}</small>
     </div></div><div class="actions" id="after">${daily ? '' : button('retry', '重试本图', true) + button('new', '换一张图') + button('leave', '返回首页')}</div>`, false);
     drawMap($('#atlas'), s, w);
     audio.play(ok ? 'win' : 'lose');
@@ -4636,6 +6460,7 @@ async function submit() {
         }
         if (game !== m) return;
         const round = day.rounds[d.slot - 1];
+        bank(m, round.score, round.status);
         $('#receipt').innerText = '本机已记录 ' + round.score + ' 分 · 今日还可挑战 ' + day.remaining + ' 场';
         $('#after').innerHTML = button('daily', '每日挑战', true) + button('board', '本机记录') + button('leave', '返回首页');
         put('match', null);
@@ -4654,11 +6479,14 @@ function guide() {
     <div class="small">离屋后有 7 分钟。选一条山路，跟随箭头折返，在地图桌结算。按 P 或点右上角暂停键可以暂停。看地图、回木屋都照常计时。拾取过的物品可在木屋陈列，点木屋就能进入。</div>
     <p><b>${controls.touch ? '左摇杆移动，右手交互' : 'WASD 移动，E 交互，M 地图，V 静音'}</b><br>用 1 份松脂点燃火坑。火圈内安全，红旗标着容易熄灭的风口。小灯只能照明。</p>
     <div class="small">${controls.touch ? '拖动火把瞄准，松手投出，拖回原处或移到取消区可取消。' : '按住鼠标左键瞄准，松开投出，右键或 Esc 取消。'}火把消耗 1 松脂，能暂时引开回声兽。碎石响，苔径静，留心芦苇里摇晃的黑影。三次受伤就会失去全部携带分。</div>
+    <p><b>黏蛙盯上你时，立刻停下。</b>被圆舌黏住会减速一半，持续 5 秒。每张图有 3 只野鸡，抓到后 40 秒内到营火边烤熟，恢复 1 血。留意左上角的进度圈。</p>
+    <div class="small">看地图找两口井，入口只能跳一次，出口不能返回。练习前在行囊中选道具，点击左上角图标或按数字键使用。积分、签到和收藏保存在此浏览器。</div>
     <hr><b>演示山路</b>　<small>随时重试，不计入每日成绩</small>
     <div class="actions">${button('seedA', '连火径 · 314159', true)}${button('seedB', '回声径 · 271828')}${button('custom', '输入种子')}</div>`);
 }
 function custom() {
-    dialog('custom', '指定练习地图', `<p>输入六位种子，重走一条山路。无怪验算保留全部拾取和计时规则。</p><input id="seed" type="text" inputmode="numeric" maxlength="6" value="314159">
+    dialog('custom', '指定练习地图', `<p>20 张地图任选。无怪验算不携带道具，不获得积分。</p><input id="seed" list="routes" type="text" inputmode="numeric" maxlength="6" value="314159"><datalist id="routes">${seeds.map((n)=>'<option value="' + n + '"></option>').join('')}</datalist>
+  <div class="seedgrid">${seeds.map((n)=>button('select' + n, String(n))).join('')}</div>
   <div class="actions">${button('customPlay', '开始练习', true)}${button('peace', '无怪验算')}${button('guide', '返回')}</div>`);
 }
 async function board(tab) {
@@ -4791,6 +6619,27 @@ async function go(key) {
         'pause'
     ].includes(key)) return;
     if (panel === 'busy' || syncingPause) return;
+    if (game?.save.fallen) {
+        if (key === 'revive') activate(3);
+        else if (key === 'yield') {
+            finish(game.save, 'dead');
+            result();
+        }
+        return;
+    }
+    if (!game && key === 'depart' && panel === 'ready') {
+        practice(nextSeed, false, true);
+        return;
+    }
+    if (!game && key.startsWith('select') && panel === 'custom') {
+        $('#seed').value = key.slice(6);
+        return;
+    }
+    if (!game && market(key, panel, dialog, flash)) return;
+    if (game && !panel && /^gear[012]$/.test(key)) {
+        activate(game.save.pack[Number(key.slice(-1))]);
+        return;
+    }
     if (panel === 'confirm' && [
         'menu',
         'close',
@@ -4908,8 +6757,8 @@ async function go(key) {
     }
     if (key === 'customPlay' || key === 'peace') {
         const str = $('#seed').value;
-        if (!/^[1-9]\d{5}$/.test(str)) {
-            flash('请输入 100000 至 999999 的种子');
+        if (!seeds.includes(Number(str))) {
+            flash('请选择下方的 20 个种子之一');
             return;
         }
         practice(Number(str), key === 'peace');
@@ -5040,7 +6889,7 @@ function frame(ms) {
     const dt = last ? Math.min(.1, (ms - last) / 1000) : 0;
     last = ms;
     const input = controls.read(s.p, (x, y)=>scene.world(x, y));
-    const before = s.home, count = s.collected.length, hp = s.hp;
+    const before = s.home, count = s.collected.length, hp = s.hp, well = s.wellUsed;
     if (input.use && s.home) map();
     for (const a of tick(s, w, input, now(), dt)){
         audio.play(a.name, a.pan, a.volume);
@@ -5052,8 +6901,11 @@ function frame(ms) {
         result();
         return;
     }
+    if (s.fallen && panel !== 'fallen') {
+        dialog('fallen', '你倒下了', `<p>消耗一片复活叶，原地恢复 1 血，获得 4 秒保护。</p><div class="actions">${button('revive', '使用复活叶', true)}${button('yield', '放弃复活')}<small data-clock></small></div>`, false);
+    }
     if (panel === 'listen') updateKnocks(ms);
-    const change = before !== s.home || s.collected.length !== count || hp !== s.hp;
+    const change = before !== s.home || s.collected.length !== count || hp !== s.hp || well !== s.wellUsed || !!input.use;
     if (change || ms - stored > 700) {
         stored = ms;
         if (!persist(game)) flash('浏览器拒绝写入本机存档');
@@ -5065,7 +6917,7 @@ function frame(ms) {
     const clockNode = document.querySelector('[data-clock]');
     if (clockNode) clockNode.innerText = s.started ? clock(s.left) + ' · 计时继续' : '离屋开始计时';
     const heat = Math.max(0, ...s.lights.map((l)=>1 - dist(s.p, l) / (FIRE * 2.3)));
-    audio.update(panel === 'room' ? .78 : heat, true);
+    audio.update(panel === 'room' ? .78 : s.blaze > s.time ? 1 : heat, true);
     if (panel === 'room') return;
     scene.render(s, w, ms * .001, dt, controls.target, controls.touch, decor, game.daily ? '每日 ' + game.daily.slot : s.peaceful ? '无怪验算' : '练习');
 }
