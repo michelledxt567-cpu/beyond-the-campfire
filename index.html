@@ -335,9 +335,6 @@ nav{width:77%;gap:calc(var(--size)*1.02);margin-top:calc(var(--size)*4.15)}
   #sheet[data-panel=board] .row{padding:.24em .1em}
 }
 
-#music{position:absolute;right:calc(max(2.25vw,env(safe-area-inset-right)) + 7.7em);top:max(3.35vh,env(safe-area-inset-top));font-size:clamp(14px,1.3vw,22px);height:2.65em;color:#ffda86;text-shadow:2px 2px 2px #000;font-family:var(--font);font-weight:700}
-#music svg{width:1.18em;height:1.18em}
-@media(max-width:760px){#music{font-size:12px;right:calc(3vw + 90px)}}
 #fileMode{position:absolute;bottom:2vh;left:3vw;font-size:clamp(11px,1vw,17px);color:#e8d3a9;background:#06131ecc;padding:.25em .65em}#fileHelp{position:fixed;inset:0;color:#ffe6ba;background:#081827f5;display:grid;place-content:center;padding:8vw;line-height:1.8;z-index:50}</style>
 </head>
 <body>
@@ -373,7 +370,6 @@ nav{width:77%;gap:calc(var(--size)*1.02);margin-top:calc(var(--size)*4.15)}
 <canvas id="scene" aria-label="林火之外 · 夜间山路"></canvas>
 <main id="title">
   <canvas id="cover" aria-hidden="true"></canvas>
-  <button data-go="music" id="music" hidden><svg viewBox="0 0 30 30"><path d="M10 22V7l15-4v15M10 12l15-4M10 22a4 3 0 1 1-8 0 4 3 0 1 1 8 0M25 18a4 3 0 1 1-8 0 4 3 0 1 1 8 0"/></svg>轻触播放音乐</button>
   <small id="fileMode">离线试玩 · 成绩仅保存在本机</small><div id="extras"><button data-go="shop"><svg><use href="#i-shop"/></svg>积分商城</button><button data-go="signin"><svg><use href="#i-sign"/></svg>每日签到</button></div>
   <div class="front">
     <h1 aria-label="林火之外">
@@ -1109,7 +1105,9 @@ function makeWorld(seed, legacy) {
         birds: [],
         turns: [],
         links: [],
-        junctions: []
+        junctions: [],
+        ponds: [],
+        herbs: []
     };
 }
 const profiles = [
@@ -1514,7 +1512,112 @@ function generate(id) {
             windy: false
         });
     }
+    wetlands(w);
     return w;
+}
+function groundValue(w, item) {
+    if (!item.value || item.arm < 0 || !w.ponds.length) return item.value;
+    const first = w.items.find((q)=>q.arm === item.arm && q.value);
+    const reserve = w.ponds.find((q)=>q.arm === item.arm)?.value ?? 0;
+    return first && first.x === item.x && first.y === item.y ? item.value - reserve : item.value;
+}
+function wetlands(w) {
+    const rng = random(w.seed ^ 0x73d65c1);
+    const first = rng() < .5 ? 0 : 2;
+    const prizes = [
+        1,
+        2,
+        9
+    ];
+    const obstacles = [
+        ...w.items,
+        ...w.wells,
+        ...w.ledges,
+        ...w.pits,
+        ...w.birds,
+        rangerSpot
+    ];
+    for (const [n, arm] of [
+        first,
+        1,
+        2 - first
+    ].entries()){
+        const [lo, hi] = [
+            [
+                320,
+                850
+            ],
+            [
+                1750,
+                5100
+            ],
+            [
+                3750,
+                8800
+            ]
+        ][n];
+        const sites = [];
+        for(let z = lo; z <= hi; z += 25){
+            const room = levels.findIndex((x)=>x >= z) - 1;
+            const a = w.turns[arm][room], b = w.turns[arm][room + 1];
+            const t = Math.atan2(b.y - a.y, b.x - a.x);
+            const p = interpolate(a, b, (z - levels[room]) / (levels[room + 1] - levels[room]));
+            for (const sign of [
+                -1,
+                1
+            ]){
+                const x = -Math.sin(t) * sign, y = Math.cos(t) * sign;
+                const bank = {
+                    x: p.x + x * 69,
+                    y: p.y + y * 69
+                };
+                const q = {
+                    x: p.x + x * 184,
+                    y: p.y + y * 184
+                };
+                if (nearest(q, w.roads).gap < 55 || obstacles.some((o)=>dist(o, bank) < 101 || dist(o, q) < 155)) continue;
+                if (w.spawns.some((o)=>dist(o, bank) < 345) || w.ponds.some((o)=>dist(o, q) < 500)) continue;
+                sites.push({
+                    ...q,
+                    bank,
+                    angle: Math.atan2(x, -y),
+                    arm,
+                    kind: 0,
+                    value: 10
+                });
+            }
+        }
+        if (!sites.length) throw Error('池塘岸边不可达 ' + w.seed + ' / ' + arm);
+        const selected = sites[Math.floor(rng() * sites.length)];
+        selected.kind = prizes.splice(Math.floor(rng() * prizes.length), 1)[0];
+        w.ponds.push(selected);
+    }
+    const main = w.roads.filter((r)=>r.ground !== 'moss');
+    for (const branch of w.branches){
+        const length = branch.slice(1).reduce((d, b, i)=>d + dist(branch[i], b), 0);
+        if (length < 660) continue;
+        const candidates = [];
+        for(let i = 1; i < branch.length; i++){
+            const a = branch[i - 1], b = branch[i], d = dist(a, b);
+            for(let j = 20; j < d; j += 40){
+                const p = interpolate(a, b, j / d), off = rng() * 80 - 40;
+                const q = {
+                    x: p.x + (a.y - b.y) * off / d,
+                    y: p.y + (b.x - a.x) * off / d
+                };
+                if (nearest(q, main).gap < 30 || nearest(q, w.roads).road.ground !== 'moss') continue;
+                if (w.pits.some((o)=>dist(q, o) < 175) || w.junctions.some((o)=>dist(q, o) < 170)) continue;
+                if (obstacles.some((o)=>dist(q, o) < 122) || w.ponds.some((o)=>dist(q, o.bank) < 175)) continue;
+                if (w.herbs.some((o)=>dist(q, o) < 270)) continue;
+                candidates.push(q);
+            }
+        }
+        for(let i = 0; i < (length > 2500 ? 2 : 1) && candidates.length; i++){
+            const q = candidates[Math.floor(rng() * candidates.length)];
+            w.herbs.push(q);
+            for(let j = candidates.length - 1; j >= 0; j--)if (dist(q, candidates[j]) < 430) candidates.splice(j, 1);
+        }
+    }
 }
 function moveOnTrail(p, delta, w) {
     const length = Math.hypot(delta.x, delta.y);
@@ -1607,11 +1710,12 @@ function wayHome(p, w) {
     return follow(main, axis(from, arm) + .001) ?? hub;
 }
 
-return {HOME,SPEED,PICK,REACH,LIMIT,FIRE,METER,home,dist,nearest,clamp,depth,names,lands,HUB,rangerSpot,moveOnTrail,random,dailySeeds,hub,wayHome,arms,project,generate,generateV2,generateLegacy,seeds};})();
+return {HOME,SPEED,PICK,REACH,LIMIT,FIRE,METER,home,dist,nearest,clamp,depth,names,lands,HUB,rangerSpot,moveOnTrail,random,groundValue,dailySeeds,hub,wayHome,arms,project,generate,generateV2,generateLegacy,seeds};})();
 modules.rules=(()=>{
-const { HOME, SPEED, PICK, REACH, LIMIT, FIRE, METER, home, dist, nearest, clamp, depth, names, lands, HUB, rangerSpot, moveOnTrail, random }=modules.map;
+const { HOME, SPEED, PICK, REACH, LIMIT, FIRE, METER, home, dist, nearest, clamp, depth, names, lands, HUB, rangerSpot, moveOnTrail, random, groundValue }=modules.map;
 const TAU = Math.PI * 2;
 const WINDUP = .89 * .8, BLAZE = 211;
+const BITE_MIN = 7, BITE_MAX = 12, REEL_WINDOW = 3.2, HERB_REACH = 24;
 function fieldState(w) {
     return {
         pack: [],
@@ -1619,6 +1723,13 @@ function fieldState(w) {
         skin: 0,
         runId: '',
         survey: {},
+        fishing: null,
+        fish: 0,
+        casts: w.ponds.map(()=>0),
+        landed: w.ponds.map(()=>0),
+        rewards: [],
+        seenPonds: [],
+        contact: -1,
         boots: 0,
         blaze: 0,
         slow: 0,
@@ -1714,7 +1825,43 @@ function message(s, text, duration = 2.4, urgent = false) {
 const protectedAt = (s, p)=>dist(p, home) <= HOME || s.lights.some((f)=>dist(p, f) <= FIRE) || s.shelters.some((q)=>dist(q, p) <= 98) || s.blaze > s.time && dist(p, s.p) <= BLAZE;
 const speed = (s)=>SPEED * (s.boots > s.time ? 1.5 : 1) * (s.slow > s.time ? .5 : 1);
 const carriedBirds = (s)=>s.birds.filter((q)=>q.until > s.time).sort((a, b)=>a.until - b.until);
+const onFirebank = (s)=>s.lights.some((f)=>dist(f, s.p) <= 90 && (!f.expires || f.expires > s.time));
+const extraMeal = (s)=>!s.home && !s.fishing && !s.pickup && s.fish > 0 && onFirebank(s) && carriedBirds(s).length > 0;
+function reel(cast, t) {
+    const age = t - cast.bite;
+    const x = 1 - Math.abs(1 - clamp(age / REEL_WINDOW, 0, 1) * 2);
+    return {
+        x,
+        hit: age >= 0 && age < REEL_WINDOW && Math.abs(x - cast.center) <= cast.width / 2
+    };
+}
+function startCast(s, w, id) {
+    const q = w.ponds[id];
+    const rng = random(w.seed ^ 0x61ed ^ Math.imul(id + 1, 78643) ^ Math.imul(++s.casts[id], 138763));
+    const wait = BITE_MIN + Math.floor(rng() * ((BITE_MAX - BITE_MIN) * 1000 + 1)) / 1000;
+    s.dir = Math.atan2(q.y - s.p.y, q.x - s.p.x);
+    s.fishing = {
+        id,
+        started: s.time,
+        bite: s.time + wait,
+        center: .32 + rng() * .40,
+        width: .245,
+        notified: false
+    };
+}
+function prizeCatch(seed, id) {
+    return 1 + Math.floor(random(seed ^ Math.imul(id + 1, 723469) ^ 0x134c52)() * 3);
+}
+function wound(s, amount) {
+    s.fishing = null;
+    s.hp = Math.max(0, s.hp - amount);
+    s.safeUntil = s.time + 3.3;
+    if (s.hp > 0) return;
+    if (s.pack.includes(3) && !s.spent.includes(3)) s.fallen = true;
+    else finish(s, 'dead');
+}
 function jump(s, to) {
+    s.fishing = null;
     s.trace.push([
         s.p.x,
         s.p.y
@@ -1783,6 +1930,7 @@ function useGear(s, item) {
     return true;
 }
 function nearby(s, w) {
+    if (s.fishing) return null;
     if (s.home) return {
         type: 'table',
         id: -1,
@@ -1795,10 +1943,15 @@ function nearby(s, w) {
         text: '拾取' + names[w.items[item].kind]
     };
     const meal = carriedBirds(s)[0];
-    if (meal && s.lights.some((f)=>dist(f, s.p) <= 90 && (!f.expires || f.expires > s.time))) return {
+    if (meal && onFirebank(s)) return {
         type: 'roast',
         id: s.birds.indexOf(meal),
         text: s.hp === 3 ? '烤野鸡 · 生命已满' : '烤野鸡 · 恢复 1 血'
+    };
+    if (s.fish > 0 && onFirebank(s)) return {
+        type: 'cook',
+        id: -1,
+        text: s.hp === 3 ? '烤鱼 · 生命已满' : '烤鱼 · 恢复半格生命'
     };
     const bird = s.birds.findIndex((b)=>b.until === 0 && dist(s.p, b) < 78);
     if (bird >= 0) return {
@@ -1827,6 +1980,12 @@ function nearby(s, w) {
         type: 'build',
         id: ledge,
         text: '搭庇护所 · 1 松脂'
+    };
+    const pond = w.ponds.findIndex((q)=>dist(s.p, q.bank) <= 94);
+    if (pond >= 0) return {
+        type: 'cast',
+        id: pond,
+        text: '钓鱼 · 等待 7–12 秒'
     };
     return null;
 }
@@ -1866,6 +2025,8 @@ function componentArea(all) {
 function finish(s, result) {
     if (s.result || result === 'escaped' && (!s.home || !s.started || !s.hp || s.pausedAt)) return;
     s.fallen = false;
+    s.fishing = null;
+    s.fish = 0;
     s.result = result;
     s.trace.push([
         Math.round(s.p.x),
@@ -1962,15 +2123,54 @@ function tick(s, w, input, now, dt) {
         b.walk += d * k * .135;
     }
     if (s.fallen) return cues;
+    const cast = s.fishing;
+    if (cast) {
+        const q = w.ponds[cast.id];
+        if (!q || dist(p, q.bank) > 94 || Math.hypot(input.x, input.y) > .08 || input.launch) {
+            s.fishing = null;
+            message(s, '已收竿', 1);
+        } else if (t >= cast.bite + REEL_WINDOW) {
+            s.fishing = null;
+            say('miss');
+            message(s, '错过时机 · 鱼脱钩了', 1.8);
+        } else if (t >= cast.bite) {
+            if (!cast.notified) {
+                cast.notified = true;
+                say('bite');
+                wave(q, 'gold');
+            }
+            if (input.use) {
+                s.fishing = null;
+                if (reel(cast, t).hit) {
+                    say('fish');
+                    wave(p, 'gold');
+                    const count = ++s.landed[cast.id];
+                    if (!s.rewards.includes(cast.id) && count >= prizeCatch(s.seed, cast.id)) {
+                        s.rewards.push(cast.id);
+                        s.score += q.value;
+                        s.clue = clues[q.kind];
+                        message(s, '钓到' + names[q.kind] + ' +' + q.value + ' ／ 回木屋才计分', 2.6);
+                    } else {
+                        s.fish++;
+                        message(s, '鲜鱼 +1 · 到营火边烤熟可恢复半格生命', 2.9);
+                    }
+                } else {
+                    say('miss');
+                    message(s, '钩空了 · 指针进金色区再收竿', 2);
+                }
+            }
+        }
+    }
     if (s.pickup && s.pickup.done <= t) {
         const id = s.pickup.id, item = w.items[id];
         s.collected.push(id);
         s.pickup = null;
         s.found = id;
         if (item.value) {
-            s.score += item.value;
+            const value = groundValue(w, item);
+            s.score += value;
             s.clue = clues[item.kind];
-            message(s, names[item.kind] + ' +' + item.value + ' ／ 回木屋才计分', 1.8);
+            message(s, names[item.kind] + ' +' + value + ' ／ 回木屋才计分', 1.8);
         } else {
             s.resin++;
             message(s, '松脂 +1', 1.35);
@@ -1978,8 +2178,26 @@ function tick(s, w, input, now, dt) {
         say('pickup');
         wave(item, 'gold');
     }
-    if (input.use && !s.pickup && !s.home) {
-        const a = nearby(s, w);
+    if (!cast && (input.use || input.cook) && !s.pickup && !s.home) {
+        const a = input.cook ? s.fish > 0 && onFirebank(s) ? {
+            type: 'cook',
+            id: -1
+        } : null : nearby(s, w);
+        if (a?.type === 'cast') {
+            startCast(s, w, a.id);
+            say('cast');
+            wave(w.ponds[a.id], 'pond');
+        }
+        if (a?.type === 'cook') {
+            if (s.hp >= 3) message(s, '生命已满 · 鲜鱼留在身上', 1.5);
+            else {
+                s.fish--;
+                s.hp = Math.min(3, s.hp + .5);
+                say('cook');
+                wave(p, 'gold');
+                message(s, '烤鱼 · 生命恢复半格', 1.7);
+            }
+        }
         if (a?.type === 'well') {
             jump(s, w.wells[1]);
             s.wellUsed = true;
@@ -2040,7 +2258,7 @@ function tick(s, w, input, now, dt) {
             }
         }
     }
-    if (input.launch && !s.pickup && s.started) {
+    if (input.launch && !s.pickup && !s.fishing && s.started) {
         if (!s.resin) message(s, '松脂不足');
         else if (dist(p, input.launch) > 24) {
             s.resin--;
@@ -2084,7 +2302,7 @@ function tick(s, w, input, now, dt) {
     });
     const wasHome = s.home, mag = Math.hypot(input.x, input.y);
     let stride = 0;
-    if (mag > .08 && !s.pickup && dt) {
+    if (mag > .08 && !s.pickup && !s.fishing && dt) {
         const travel = speed(s) * dt / Math.max(1, mag);
         const q = moveOnTrail(p, {
             x: input.x * travel,
@@ -2114,6 +2332,17 @@ function tick(s, w, input, now, dt) {
     s.walk = stride > .01 ? s.walk + stride * .094 : 0;
     s.steps += stride;
     const ground = nearest(p, w.roads).road.ground;
+    const contact = w.herbs.findIndex((q, i)=>dist(q, p) <= HERB_REACH + (i === s.contact ? 6 : 0));
+    if (contact !== s.contact) {
+        s.contact = contact;
+        if (contact >= 0 && s.started && t >= s.safeUntil) {
+            wound(s, .5);
+            say('poison');
+            wave(w.herbs[contact], 'poison');
+            message(s, '踩到毒草 · 失去半格生命', 1.75, true);
+            if (!s.hp) return cues;
+        }
+    }
     if (s.steps >= 33) {
         s.steps -= 33;
         say(ground, 0, .74);
@@ -2149,7 +2378,7 @@ function tick(s, w, input, now, dt) {
     }
     s.echo = s.echo.filter((e)=>e.at > t);
     if (!s.started) return cues;
-    if ((!s.note || s.note.until < t) && s.score > 0) {
+    if (!s.fishing && (!s.note || s.note.until < t) && s.score > 0) {
         if (!(s.hints & 1)) {
             message(s, '跟随木屋箭头，原路返回');
             s.hints |= 1;
@@ -2236,16 +2465,11 @@ function tick(s, w, input, now, dt) {
                 b.rest = t + 2.7;
                 b.chase = 0;
                 if (!safe && t >= s.safeUntil && d < 100) {
-                    s.hp--;
-                    s.safeUntil = t + 3.3;
+                    wound(s, 1);
                     wave(p, 'hurt');
                     say('hurt');
                     message(s, '受伤 · 趁它后退快走', 1.7, true);
-                    if (!s.hp) {
-                        if (s.pack.includes(3) && !s.spent.includes(3)) s.fallen = true;
-                        else finish(s, 'dead');
-                        return cues;
-                    }
+                    if (!s.hp) return cues;
                 }
             }
             continue;
@@ -2300,7 +2524,7 @@ function tick(s, w, input, now, dt) {
     return cues;
 }
 
-return {aim,nearby,protectedAt,BLAZE,WINDUP,carriedBirds,clues,tick,initial,finish,setPause,fieldState,useGear};})();
+return {aim,nearby,protectedAt,BLAZE,WINDUP,carriedBirds,extraMeal,reel,REEL_WINDOW,clues,tick,initial,finish,setPause,fieldState,useGear};})();
 modules.survey=(()=>{
 const unit = 10000;
 function observe(known, w, view) {
@@ -2554,6 +2778,7 @@ function paint(w, X, Y) {
             y: b
         }, roads) : null, gap = n?.gap ?? 999;
         if (gap < -3 || a > -140 && a < 136 && b > -216 && b < 62) continue;
+        if (w.ponds.some((q)=>Math.hypot(a - q.x, b - q.y) < 118)) continue;
         const z = depth({
             x: a,
             y: b
@@ -3767,6 +3992,400 @@ function gear(c, kind, time) {
 }
 
 return {plate,shape,line,dot,glow,cabin,relic,lantern,hero,beast,pit,desk,ranger,shelter,well,pheasant,frog,gear};})();
+modules.waterArt=(()=>{
+const { plate, shape, line, dot, glow }=modules.sprites;
+const ink = '#040e17', silver = '#adf4ef', gold = '#ffd570';
+const { sin, cos, PI } = Math;
+function begin(c) {
+    c.save();
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+}
+const shore = 'M-103 -10 Q-99 -34 -73 -45 L-57 -49 -50 -57 Q-36 -71 -12 -67 L8 -60 35 -65 Q62 -67 72 -48 L80 -36 Q107 -19 103 6 L99 23 86 38 68 40 53 55 Q39 66 21 62 L8 60 Q-10 72 -36 63 L-54 51 -79 47 Q-100 42 -103 23 L-99 11Z';
+let waterline;
+function stone(c, x, y, scale, angle) {
+    begin(c);
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(scale, scale);
+    dot(c, 2, 4, 15, 6, '#030b13ad');
+    plate(c, 'M-14 2 L-12 -6 -5 -10 5 -9 12 -3 14 4 4 8 -9 7Z', '#263b48', ink, 2.1);
+    shape(c, '#566f75', ink, 1, -12, -5, -5, -9, 5, -8, 10, -4, 4, -1, -6, -2);
+    shape(c, '#384d56', ink, .9, -13, 2, -12, -5, -6, -2, -9, 6);
+    line(c, '#99b1a5', 1.3, -10, -6, -5, -8, 1, -7);
+    for(let i = 0; i < 3; i++)line(c, '#111f2a', 1, 6 + i * 2, 0 - i * .5, 4 + i * 2, 4 - i * .5);
+    c.restore();
+}
+function rushes(c, x, y, side, t, angle) {
+    begin(c);
+    c.translate(x, y);
+    c.rotate(angle);
+    c.scale(side, 1);
+    dot(c, 0, 0, 17, 5, '#06162399');
+    for(let i = -3; i <= 3; i++){
+        const start = i * 3, tip = start + i * 3 + 2 * sin(1.45 * t + i), h = 17 + 9 * cos(i * 2);
+        shape(c, i % 2 ? '#68824f' : '#417067', ink, 1.4, start - 3, 1, (tip + start) / 2, -h * .73, tip, -h, start + 2.5, 0);
+        line(c, '#a8b764', .85, start, -3, tip * .8, -h * .69);
+    }
+    for (const [a, b, h] of [
+        [
+            -4,
+            -9,
+            31
+        ],
+        [
+            3,
+            3,
+            24
+        ],
+        [
+            8,
+            14,
+            34
+        ]
+    ]){
+        const top = b + 1.3 * sin(t * 1.8 + a);
+        line(c, ink, 3, a, 1, top, -h);
+        line(c, '#cbb271', 1, a, 0, top, -h);
+        line(c, ink, 5.4, top, -h, top - .6, -h + 7.5);
+        line(c, '#bd6b31', 3.1, top, -h, top - .6, -h + 7.5);
+        line(c, '#ffbc55', 1.1, top - .8, -h, top - 1, -h + 3);
+    }
+    c.restore();
+}
+function lily(c, x, y, k, t, bloom, angle) {
+    begin(c);
+    c.translate(x, y);
+    c.rotate(angle);
+    c.translate(0, sin(t * 1.8 + x) * .76);
+    c.scale(k, k);
+    dot(c, 1, 3, 13, 6, '#061a2bb5');
+    plate(c, 'M0 0 L-10 -4 Q-2 -10 8 -6 C19 -1 11 8 -1 7 Q-16 6 -12 -2Z', '#537944', ink, 1.65);
+    line(c, '#98b967', 1.3, -5, -5, 3, -6, 7, -5);
+    line(c, '#244433', 1, 0, 1, 5, 4, 2, 1, 9, .5);
+    if (bloom) {
+        glow(c, 1, -6, 14, '#fcce7077');
+        plate(c, 'M-3 1 Q-8 0 -10 -7 L-4 -5 -5 -10 -2 -8 0 -13 3 -8 6 -11 5 -5 11 -8 Q8 2 -3 1Z', '#fce7bb', ink, 1.5);
+        shape(c, '#ef984a', '', 0, -7, -5, 0, -2, 7, -5, 4, 0, -4, 0);
+        dot(c, 0, -4, 3.2, 2.2, gold, ink, 1);
+    }
+    c.restore();
+}
+function ripple(c, x, y, k, bright) {
+    begin(c);
+    c.translate(x, y);
+    c.scale(1, .42);
+    c.globalAlpha *= 1 - k;
+    const r = 3 + 23 * k;
+    c.strokeStyle = bright ? '#ddfff6' : '#86e3ec';
+    c.lineWidth = bright ? 2.8 : 1.9;
+    for (const start of [
+        .22,
+        2.05,
+        4.31
+    ]){
+        c.beginPath();
+        c.arc(0, 0, r, start, start + 1.27);
+        c.stroke();
+    }
+    c.restore();
+}
+function swimmer(c, t, i) {
+    const phase = t * (i ? .54 : .39) + i * PI;
+    const a = i ? 39 : 53, b = i ? 20 : 29;
+    const x = cos(phase) * a + (i ? 14 : -7), y = sin(phase * 2) * b + (i ? 10 : -9);
+    const heading = Math.atan2(2 * b * cos(phase * 2), -a * sin(phase));
+    const k = .84 + .1 * sin(phase);
+    begin(c);
+    c.translate(x, y);
+    c.rotate(heading);
+    c.scale(k, k);
+    const tail = sin(t * 5 + i * 2) * 3.2;
+    shape(c, '#061828', ink, .8, -5, 0, -15, tail - 5, -13, tail, -15, tail + 5);
+    plate(c, 'M-9 0 Q-2 -8 10 -1 L11 1 Q1 7 -9 0Z', '#071b2a', ink, 1);
+    shape(c, '#102c3a', ink, .6, 4, -2, -2, -7, 0, -2);
+    line(c, '#539597', 1, -2, -2, 3, -2, 7, -1);
+    dot(c, 6, .3, .9, .9, '#b3d7bd');
+    c.restore();
+}
+function pond(c, time) {
+    begin(c);
+    const matrix = c.getTransform(), up = -Math.atan2(matrix.b, matrix.a);
+    dot(c, 0, 3, 115, 73, '#020d17ad');
+    plate(c, shore, '#193442', ink, 16);
+    plate(c, shore, '#34767a', '#395449', 9);
+    plate(c, shore, '#34767a', '#0c222a', 3);
+    c.save();
+    c.clip(waterline ??= new Path2D(shore));
+    plate(c, 'M-104 -5 L-80 -42 -56 -40 -46 -55 -13 -64 8 -53 41 -58 71 -44 70 -29 96 -11 99 13 82 32 64 36 41 56 8 52 -19 64 -31 53 -43 51 -55 42 -79 40 -94 28 -89 8Z', '#20566b', ink, 0);
+    plate(c, 'M-95 -8 Q-79 -39 -52 -36 L-39 -44 -5 -43 17 -49 48 -45 70 -33 88 -7 84 15 64 26 49 27 33 41 8 40 -4 48 -32 40 -50 28 -77 26 -83 9 -96 5Z', '#123c56', ink, 0);
+    plate(c, 'M-74 -9 Q-61 -32 -31 -33 L9 -26 29 -38 Q66 -34 71 3 L51 16 12 25 -9 19 -25 26 -57 11Z', '#0d2b46', ink, 0);
+    for(let i = 0; i < 27; i++){
+        const x = i * 173 % 211 - 103, y = i * 83 % 129 - 63;
+        line(c, i % 2 ? '#0c233ba1' : '#5db6b356', 1.15, x - 2, y + 1, x + 7, y - 1, x + 17, y - 1);
+    }
+    swimmer(c, time, 0);
+    swimmer(c, time, 1);
+    c.rotate(up);
+    for(let i = 0; i < 37; i++){
+        const phase = time * 1.4 + i * 23, dx = sin(phase) * 5;
+        const y = -101 + i * 5.6 + sin(phase * .7) * 1.6;
+        const x = 24 + dx + cos(i * 14) * 12, span = 6 + 12 * (1 + sin(phase)) * .5;
+        line(c, i % 4 ? '#74d0d491' : '#c2fff380', i % 3 ? 1.35 : 2, x - span * .5, y + 1, x + span * .23, y, x + span * .88, y);
+        if (i % 3 === 1) line(c, silver, 1.1, x - 9, y + 1, x - 6, y + 1);
+    }
+    for (const [x, y, index] of [
+        [
+            -25,
+            20,
+            0
+        ],
+        [
+            53,
+            -17,
+            1
+        ],
+        [
+            -56,
+            -22,
+            2
+        ]
+    ]){
+        const k = (time * .35 + index * .39) % 1;
+        ripple(c, x, y, k, false);
+        if (k < .5) dot(c, x + 3, y - 2 - k * 6, 1.6, 1.3, '#539cab', silver, .75);
+    }
+    c.restore();
+    line(c, '#7abcd2', 1.5, -85, 36, -74, 40, -54, 42, -47, 48);
+    line(c, '#5ba3be', 1.7, 56, 45, 66, 36, 83, 33, 90, 26);
+    line(c, '#a1d3bf', 1.6, -21, 60, -7, 60, 3, 56);
+    lily(c, -69, -21, .86, time, false, up);
+    lily(c, -57, -34, 1.08, time, true, up);
+    lily(c, -41, -28, .81, time, false, up);
+    lily(c, 65, 18, .72, time, false, up);
+    lily(c, 56, 29, .97, time, true, up);
+    lily(c, 42, 32, .71, time, false, up);
+    for (const [x, y, k, a] of [
+        [
+            -95,
+            -23,
+            .8,
+            -.4
+        ],
+        [
+            -104,
+            5,
+            .91,
+            -1.2
+        ],
+        [
+            -87,
+            44,
+            .85,
+            .28
+        ],
+        [
+            -43,
+            59,
+            .53,
+            .8
+        ],
+        [
+            -28,
+            67,
+            .9,
+            .21
+        ],
+        [
+            27,
+            68,
+            .61,
+            -.22
+        ],
+        [
+            71,
+            43,
+            1,
+            -.33
+        ],
+        [
+            100,
+            10,
+            .72,
+            -1.2
+        ],
+        [
+            82,
+            -33,
+            .73,
+            .32
+        ],
+        [
+            37,
+            -65,
+            1.1,
+            .1
+        ],
+        [
+            -11,
+            -68,
+            .68,
+            .3
+        ],
+        [
+            -46,
+            -58,
+            1.22,
+            -.46
+        ]
+    ]){
+        stone(c, x, y, k, a);
+    }
+    rushes(c, -87, -38, -1, time, up);
+    rushes(c, 76, -39, 1, time + .3, up);
+    rushes(c, -70, 51, 1, time + .6, up);
+    rushes(c, 89, 33, -1, time + 1, up);
+    c.restore();
+}
+function herb(c, time, trampled) {
+    begin(c);
+    dot(c, 0, 1, 25, 8, '#090617b0');
+    if (trampled) c.scale(1.04, .32);
+    else {
+        glow(c, 0, -15, 32, '#e3279464');
+        c.rotate(.04 * sin(time * 3));
+    }
+    for(let i = -2; i <= 2; i++){
+        begin(c);
+        c.rotate(i * .66);
+        c.scale(i < 0 ? -1 : 1, 1 - .12 * Math.abs(i));
+        plate(c, 'M0 0 L-8 -10 -5 -11 -10 -19 -5 -17 -6 -27 -2 -24 1 -38 6 -20 10 -23 7 -13 10 -14 6 -5Z', trampled ? '#694658' : i % 2 ? '#893285' : '#ad336c', ink, 2.1);
+        shape(c, trampled ? '#8c5760' : '#e85a97', ink, 0, 1, -33, 4, -18, 0, -19, -1, -8);
+        line(c, '#44193d', 1.7, -1, 0, -2, -12, 1, -27);
+        if (!trampled) line(c, '#ffc5b4', 1.2, -1, -28, 1, -35, 3, -28);
+        c.restore();
+    }
+    for (const [x, y, r] of [
+        [
+            -9,
+            -12,
+            4.4
+        ],
+        [
+            9,
+            -12,
+            4.7
+        ],
+        [
+            0,
+            -19,
+            5.6
+        ],
+        [
+            1,
+            -8,
+            4.5
+        ]
+    ]){
+        dot(c, x, y, r, r, trampled ? '#622c4d' : '#e52958', ink, 2.1);
+        if (!trampled) dot(c, x - 1, y - 1.6, 1.6, 1.25, '#ffe9c8');
+    }
+    if (!trampled) {
+        for(let i = 0; i < 5; i++){
+            const k = (time * .46 + i * .23) % 1;
+            const x = cos(i * 3.6 + time * .72) * 21, y = -17 - 33 * k;
+            const r = 1.7 * sin(k * PI);
+            glow(c, x, y, 6, '#f857b488');
+            dot(c, x, y, r, r, '#ffb4df', ink, .8);
+        }
+    }
+    c.restore();
+}
+function fish(c, time) {
+    begin(c);
+    c.rotate(-.18 + .035 * sin(time * 3));
+    plate(c, 'M-9 0 L-17 -7 -16 0 -17 6Z', '#e8772d', ink, 2.4);
+    plate(c, 'M-5 -4 L-3 -10 3 -8 6 -4 M-1 4 L-5 9 6 6Z', '#fba33d', ink, 2);
+    plate(c, 'M-12 0 Q-1 -12 12 -6 L17 -1 16 3 Q8 9 -4 5Z', '#43b3b6', ink, 2.5);
+    plate(c, 'M-8 1 Q7 3 15 -1 L15 2 Q5 9 -8 1Z', '#e2f9d4', ink, 0);
+    line(c, '#c7fff2', 1.4, -5, -3, 2, -5, 6, -5);
+    plate(c, 'M6 -5 Q2 0 7 6', '', ink, 1.4);
+    dot(c, 11, -2, 2.1, 2.1, ink);
+    dot(c, 11.6, -2.5, .7, .7, '#fff8d9');
+    shape(c, '#f49529', ink, 1.2, 3, 1, -1, 5, -3, 0);
+    dot(c, 0, -2, .8, .8, ink);
+    dot(c, -4, -1, .8, .8, ink);
+    c.restore();
+}
+function angling(c, dx, dy, time, bite) {
+    begin(c);
+    const side = dx < 0 ? -1 : 1;
+    const wrist = side * 13, wy = -22 + sin(time * 3) * .5;
+    const tug = bite ? sin(time * 18) : sin(time * 2);
+    const reach = Math.min(55, Math.abs(dx) * .25 + 29);
+    const tip = wrist + side * (reach + (bite ? 3 : 1) * tug);
+    const ty = wy - 29 + Math.min(24, dy * .16) + (bite ? 9 : 2) * tug;
+    const mx = wrist + (tip - wrist) * .55, my = ty - (bite ? 16 : 6);
+    for (const [w, color] of [
+        [
+            5,
+            ink
+        ],
+        [
+            2.4,
+            '#de9c58'
+        ]
+    ]){
+        c.strokeStyle = color;
+        c.lineWidth = w;
+        c.beginPath();
+        c.moveTo(wrist, wy);
+        c.quadraticCurveTo(mx, my, tip, ty);
+        c.stroke();
+    }
+    line(c, ink, 2.2, tip - 1, ty - 2, tip + 1, ty + 2);
+    line(c, ink, 6.5, wrist - side * 4, wy + 4, wrist + side * 4, wy - 6);
+    line(c, '#935b31', 3.3, wrist - side * 4, wy + 4, wrist + side * 4, wy - 6);
+    dot(c, wrist, wy, 3.3, 2.9, '#de9752', ink, 1.4);
+    dot(c, tip, ty, 1.6, 1.6, gold, ink, .9);
+    const x = dx + sin(time * 2) * 1.8, y = dy + (bite ? 4.5 : 1.6) * tug;
+    for (const [width, color] of [
+        [
+            2.4,
+            '#051424b3'
+        ],
+        [
+            1,
+            '#ffe9bb'
+        ]
+    ]){
+        c.strokeStyle = color;
+        c.lineWidth = width;
+        c.beginPath();
+        c.moveTo(tip, ty);
+        c.quadraticCurveTo((tip + x) / 2 + side * 8, (ty + y - 9) / 2 + (bite ? 0 : 11), x, y - 9);
+        c.stroke();
+    }
+    ripple(c, x, dy, time * (bite ? 2 : .75) % 1, bite);
+    if (bite) {
+        ripple(c, x, dy, (time * 2 + .5) % 1, true);
+        glow(c, x, dy, 18, '#ffbb4b9c');
+        for(let i = 0; i < 8; i++){
+            const k = (time * 2.4 + i * .157) % 1;
+            const u = x + (i % 2 ? 1 : -1) * (7 + (i + 2) * 1.7 * k), v = dy - 5 - k * (1 - k) * (36 + i * 5);
+            line(c, silver, 1.75, u, v, u + (i % 2 ? 1 : -1) * 1.5, v - 2);
+        }
+    }
+    dot(c, x, dy + 1, 7, 2.5, '#051b28b3');
+    line(c, ink, 2.4, x, y - 1, x, y - 11);
+    dot(c, x, y - 4, 4.1, 5.4, '#ffefbe', ink, 1.65);
+    dot(c, x, y - 6.2, 3.45, 3.3, '#ff521e');
+    line(c, ink, 1, x - 3.7, y - 4, x + 3.7, y - 4);
+    line(c, silver, 1.5, x - 6, dy, x + 6, dy);
+    c.restore();
+}
+
+return {pond,angling,herb,fish};})();
 modules.cover=(()=>{
 const { plate, shape, line, dot, glow, cabin }=modules.sprites;
 const W = 1672, H = 941;
@@ -5661,6 +6280,7 @@ class Controls {
     target = null;
     queued = null;
     interact = false;
+    cook = false;
     pad = -1;
     pointer = -1;
     cancel = false;
@@ -5671,7 +6291,7 @@ class Controls {
         y: 0
     };
     active;
-    constructor(active, command, unlock, atCabin, hitGear){
+    constructor(active, command, unlock, atCabin, hitGear, fishing){
         this.active = active;
         const cv = document.querySelector('#scene');
         const stick = document.querySelector('#joystick');
@@ -5698,7 +6318,8 @@ class Controls {
             if (!active()) return;
             if (/^Digit[123]$/.test(e.code) && !e.repeat) command('gear' + (Number(e.code.slice(-1)) - 1));
             this.keys.add(e.code);
-            if (e.code === 'KeyE' && !e.repeat) this.interact = true;
+            if ((e.code === 'KeyE' || e.code === 'Space' && fishing()) && !e.repeat) this.interact = true;
+            if (e.code === 'KeyF' && !e.repeat) this.cook = true;
             if ([
                 'Space',
                 'ArrowUp',
@@ -5726,6 +6347,14 @@ class Controls {
             }
             if (t === cv) {
                 const slot = hitGear(e.clientX, e.clientY);
+                if (slot === -2) {
+                    this.interact = true;
+                    return;
+                }
+                if (slot === -3) {
+                    this.cook = true;
+                    return;
+                }
                 if (slot >= 0) {
                     command('gear' + slot);
                     return;
@@ -5821,6 +6450,7 @@ class Controls {
         this.knob.style.transform = '';
         this.queued = null;
         this.interact = false;
+        this.cook = false;
     }
     read(p, world) {
         const pressed = (...codes)=>Number(codes.some((k)=>this.keys.has(k)));
@@ -5840,9 +6470,11 @@ class Controls {
             x,
             y,
             use: this.interact,
+            cook: this.cook,
             launch: this.queued ?? undefined
         };
         this.interact = false;
+        this.cook = false;
         this.queued = null;
         return input;
     }
@@ -6247,6 +6879,7 @@ class Soundscape {
     nextOwl = 0;
     place = '';
     heat = -1;
+    awaitingRelease = false;
     loaded = new Set();
     get running() {
         return this.ctx?.state === 'running';
@@ -6309,7 +6942,21 @@ class Soundscape {
                 void this.recording(c, id).catch((error)=>console.warn('环境录音无法播放', id, error));
             }
         }
-        if (this.ctx.state !== 'running') this.ctx.resume().catch(()=>{});
+        if (this.ctx.state !== 'running') {
+            void this.ctx.resume().catch(()=>{});
+            if (!this.awaitingRelease && typeof window !== 'undefined') {
+                this.awaitingRelease = true;
+                window.addEventListener('pointerup', ()=>{
+                    this.awaitingRelease = false;
+                    if (!this.paused && this.ctx && this.ctx.state !== 'running') {
+                        void this.ctx.resume().catch(()=>{});
+                    }
+                }, {
+                    once: true,
+                    capture: true
+                });
+            }
+        }
     }
     paused = false;
     setPaused(value) {
@@ -6496,12 +7143,60 @@ class Soundscape {
             this.step(v, t, terrain, echo);
             return;
         }
-        const v = this.voice(pan, bound(volume), name !== 'click' && name !== 'hurt');
+        const v = this.voice(pan, bound(volume), ![
+            'click',
+            'hurt',
+            'bite',
+            'poison'
+        ].includes(name));
         const chime = (at, f, strength, len)=>{
             this.note(v, at, len, f, f * 0.997, strength);
             this.note(v, at, len * 0.55, f * 2.71, f * 2.69, strength * 0.27);
         };
         switch(name){
+            case 'cast':
+                this.rustle(v, t, .14, 710, 2240, .23, .035, 1.3);
+                this.note(v, t, .12, 360, 132, .057, .012, 'triangle');
+                this.rustle(v, t + .135, .22, 1150, 420, .27, .008);
+                this.note(v, t + .14, .14, 204, 610, .155, .006);
+                this.note(v, t + .182, .085, 528, 1120, .062);
+                this.note(v, t + .234, .083, 797, 1490, .043);
+                break;
+            case 'bite':
+                this.note(v, t, .105, 178, 690, .17, .005);
+                this.note(v, t + .048, .07, 426, 970, .092);
+                chime(t + .012, 880, .132, .164);
+                chime(t + .137, 1318.51, .126, .256);
+                break;
+            case 'fish':
+                this.rustle(v, t, .238, 390, 2600, .36, .018, 1.25);
+                for(let i = 0; i < 4; i++){
+                    const at = t + .042 + i * .033;
+                    const pitch = rand(365, 830);
+                    this.note(v, at, .07, pitch, pitch * 1.7, .068 - i * .009);
+                }
+                chime(t + .093, 440, .094, .21);
+                chime(t + .16, 659.25, .087, .24);
+                chime(t + .225, 880, .079, .33);
+                break;
+            case 'miss':
+                this.note(v, t, .14, 495, 325, .099, .005, 'triangle');
+                this.note(v, t + .082, .226, 317, 119, .11, .006, 'triangle');
+                this.rustle(v, t + .11, .18, 1310, 395, .13, .018);
+                break;
+            case 'poison':
+                this.rustle(v, t, .128, 3300, 1100, .39, .002);
+                this.rustle(v, t + .038, .16, 1480, 390, .29, .009);
+                this.note(v, t, .27, 304, 83, .145, .004, 'triangle');
+                this.note(v, t + .024, .313, 239, 57, .122, .008);
+                this.note(v, t + .088, .153, 730, 175, .029, .018);
+                break;
+            case 'cook':
+                this.rustle(v, t, .45, 1850, 4950, .18, .025);
+                for(let i = 0; i < 5; i++)this.spark(v, t + .005 + i * .054, rand(.055, .107));
+                this.note(v, t + .121, .216, 392, 390, .092, .01, 'triangle');
+                this.note(v, t + .236, .318, 587, 584, .081, .01, 'triangle');
+                break;
             case 'knock':
                 this.note(v, t, .17, 186, 80, .19, .002, 'triangle');
                 this.rustle(v, t, .105, 730, 260, .68, .002);
@@ -6625,7 +7320,7 @@ try {
 }
 function local(key, fallback) {
     try {
-        const data = memory.get(key) ?? (writable ? localStorage.getItem('beyond.campfire.v1.' + key) : null);
+        const data = memory.get(key) ?? (writable ? localStorage.getItem('forest.v1.' + key) : null);
         return data ? JSON.parse(data) ?? fallback : fallback;
     } catch  {
         return fallback;
@@ -6635,7 +7330,7 @@ function put(key, value) {
     const data = JSON.stringify(value);
     memory.set(key, data);
     try {
-        if (writable) localStorage.setItem('beyond.campfire.v1.' + key, data);
+        if (writable) localStorage.setItem('forest.v1.' + key, data);
     } catch  {
         writable = false;
     }
@@ -6797,10 +7492,23 @@ modules.render=(()=>{
 const { Forest, line, oval, poly, reeds }=modules.terrain;
 const { dist, home, hub, depth, nearest, random, clamp, FIRE, METER, lands, PICK, HUB, rangerSpot, wayHome }=modules.map;
 const { cabin, hero, beast, pit, relic, desk, ranger, shelter, well, pheasant, frog, gear }=modules.sprites;
-const { nearby, protectedAt, BLAZE, WINDUP, carriedBirds }=modules.rules;
+const { nearby, protectedAt, BLAZE, WINDUP, carriedBirds, extraMeal, reel, REEL_WINDOW }=modules.rules;
+const { pond, angling, herb, fish }=modules.waterArt;
 const { observe }=modules.survey;
 const cream = '#f8edcd', gold = '#ffcf60', sky = '#c2d6ce', ink = '#030a10', pi = Math.PI;
 const font = '"Microsoft YaHei","PingFang SC",sans-serif';
+function topLayout(width, touch, count) {
+    const step = touch ? 57 : 52;
+    const status = clamp(width / 2 - 109 - step * (count + 2), 205, 294);
+    const timer = Math.max(width / 2, status + 109 + step * (count + 2));
+    const slot = (index)=>timer - 81 - step * (count - .5 - index);
+    return {
+        step,
+        status,
+        timer,
+        slot
+    };
+}
 function clock(left) {
     const sec = Math.ceil(left);
     return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
@@ -6940,8 +7648,11 @@ class Renderer {
         };
     }
     buttons = [];
+    actionBox = null;
     gearSlot(x, y) {
-        return this.buttons.find((q)=>Math.hypot(x - q.x, y - q.y) < q.r)?.index ?? -1;
+        const b = this.actionBox;
+        if (b && Math.abs(x - b.x) <= b.w / 2 && Math.abs(y - b.y) <= b.h / 2) return b.action;
+        return this.buttons.find((q)=>Math.abs(x - q.x) < q.r && Math.abs(y - q.y) < q.r + 5)?.index ?? -1;
     }
     render(s, w, time, dt, aim, touch, style, mode, record = true) {
         const c = this.c, W = this.width, H = this.height, p = s.p;
@@ -6971,6 +7682,26 @@ class Renderer {
         c.lineCap = 'round';
         c.lineJoin = 'round';
         this.forest.draw(c, w, x, y, W, H);
+        this.actionBox = null;
+        for (const [i, q] of w.ponds.entries())if (visible(q, 155)) {
+            if (record && visible(q, 0) && !s.seenPonds.includes(i)) s.seenPonds.push(i);
+            at(c, q, ()=>{
+                c.rotate(q.angle);
+                pond(c, time);
+            });
+            if (!s.fishing && dist(p, q.bank) < 240) {
+                const b = q.bank;
+                glow(c, b.x, b.y, 33, '#85f1ec', 61);
+                ring(c, b, 14 + Math.sin(time * 3) * 2, '#aadccb', 1.6);
+                at(c, b, ()=>{
+                    c.scale(.68, .68);
+                    fish(c, time);
+                });
+            }
+        }
+        for (const [i, q] of w.herbs.entries())if (visible(q, 62)) {
+            at(c, q, ()=>herb(c, time, i === s.contact));
+        }
         for(let i = Math.max(1, s.trace.length - 13); i < s.trace.length; i++){
             if (s.jumps.includes(i)) continue;
             const [tx, ty] = s.trace[i], [px, py] = s.trace[i - 1];
@@ -7164,7 +7895,7 @@ class Renderer {
         for (const e of s.waves){
             const age = s.time - e.at;
             c.globalAlpha = clamp(1 - age, 0, 1);
-            const color = e.type === 'hurt' ? '#ff5837' : e.type === 'gold' ? gold : e.type === 'beast' ? '#ffa06c' : e.type === 'frog' ? '#9cec79' : sky;
+            const color = e.type === 'poison' ? '#ff71af' : e.type === 'hurt' ? '#ff5837' : e.type === 'gold' ? gold : e.type === 'beast' ? '#ffa06c' : e.type === 'frog' ? '#9cec79' : sky;
             ring(c, e, 9 + age * 51, color, 1.5);
             if (e.type === 'echo' || e.type === 'beast') {
                 ring(c, e, 3 + age * 31, color, 1.3);
@@ -7182,6 +7913,14 @@ class Renderer {
             y: p.y - lift
         }, ()=>hero(c, s.dir, s.walk, time, s.skin));
         c.globalAlpha = 1;
+        if (s.fishing) {
+            const cast = s.fishing, q = w.ponds[cast.id];
+            at(c, p, ()=>angling(c, q.x - p.x, q.y - p.y, time, s.time >= cast.bite));
+            if (s.time >= cast.bite) tag(c, q.x, q.y - 63, '上钩了！', 16, gold);
+        } else if (!s.pickup && !aim) {
+            const threat = w.herbs.find((q, i)=>i !== s.contact && dist(q, p) < 116);
+            if (threat) tag(c, threat.x, threat.y - 61, '毒草', 14, '#ff96c3');
+        }
         if (giant) at(c, {
             x: p.x + 24,
             y: p.y - 14 - lift
@@ -7239,6 +7978,7 @@ class Renderer {
             if (r() > .57) continue;
             const n = nearest(q, roads);
             if (n.gap > 0 || n.road.ground !== 'mud') continue;
+            if (w.ponds.some((o)=>dist(q, o) < 129)) continue;
             const motion = dist(p, q) < 48 || s.enemies.some((b)=>dist(q, b) < 60);
             c.globalAlpha = lit(q) ? .64 : .37;
             at(c, q, ()=>reeds(c, r, Math.sin(time * (motion ? 18 : 2) + j) * (motion ? 14 : 3)));
@@ -7254,6 +7994,16 @@ class Renderer {
             tag(c, 0, -187, '点击进入木屋', 14, cream);
         }
         if (!s.pickup && action && !aim) tag(c, p.x, p.y + 43, (touch ? '' : 'E   ') + action.text, 16, gold);
+        if (!aim && extraMeal(s)) {
+            tag(c, p.x, p.y + 85, touch ? '点此烤鱼' : 'F   烤鱼', 16, '#a0edda');
+            this.actionBox = {
+                x: (p.x - x) * this.scale,
+                y: (p.y + 85 - y) * this.scale,
+                w: 120 * this.scale,
+                h: 38 * this.scale,
+                action: -3
+            };
+        }
         c.restore();
         const blood = s.safeUntil - s.time;
         if (blood > 2.6) {
@@ -7273,34 +8023,66 @@ class Renderer {
         c.scale(ui, ui);
         W /= ui;
         H /= ui;
-        plate(c, 18, 17, 294, 48);
+        const birds = carriedBirds(s);
+        const row = topLayout(W, touch, s.pack.length);
+        const status = s.pack.length || s.fish || birds.length ? row.status : 294;
+        const timer = s.pack.length || s.fish || birds.length ? row.timer : W / 2;
+        const packed = status < 270;
+        plate(c, 18, 17, status, 48);
         for(let i = 0; i < 3; i++){
-            const x = 35 + i * 25;
-            poly(c, s.hp > i ? '#ed552c' : '#273845', ink, 3.4, x - 1, 36, x + 4, 31, x + 10, 35, x + 16, 31, x + 21, 36, x + 20, 43, x + 10, 52, x, 43);
+            const x = (packed ? 29 : 35) + i * (packed ? 23 : 25);
+            const outline = [
+                x - 1,
+                36,
+                x + 4,
+                31,
+                x + 10,
+                35,
+                x + 16,
+                31,
+                x + 21,
+                36,
+                x + 20,
+                43,
+                x + 10,
+                52,
+                x,
+                43
+            ];
+            poly(c, '#273845', ink, 3.4, ...outline);
             if (s.hp > i) {
+                c.save();
+                if (s.hp < i + 1) {
+                    c.beginPath();
+                    c.rect(x - 4, 26, 14, 31);
+                    c.clip();
+                }
+                poly(c, '#ed552c', ink, 3.4, ...outline);
                 line(c, '#ffbf71', 2.3, x + 2, 39, x + 3, 36, x + 5, 35);
                 poly(c, '#b0321c', '', 0, x + 18, 38, x + 18, 42, x + 10, 50, x + 5, 45, x + 10, 46);
+                c.restore();
             }
         }
-        line(c, '#b3976b88', 1, 116, 28, 116, 54, 116, 28);
+        const sep = packed ? 102 : 116, x2 = packed ? 163 : 193;
+        line(c, '#b3976b88', 1, sep, 28, sep, 54);
         at(c, {
-            x: 139,
+            x: sep + (packed ? 16 : 23),
             y: 53
         }, ()=>{
             c.scale(.8, .8);
             relic(c, 5, 0);
         });
-        text(c, String(s.resin), 158, 41, 19, cream, 'left');
-        line(c, '#b3976b88', 1, 193, 28, 193, 54);
-        text(c, '携带', 220, 41, 14, sky);
-        text(c, String(s.score), 273, 41, 22, gold);
+        text(c, String(s.resin), packed ? 135 : 158, 41, packed ? 17 : 19, cream, 'left');
+        line(c, '#b3976b88', 1, x2, 28, x2, 54);
+        if (!packed) text(c, '携带', 217, 41, 14, sky);
+        text(c, String(s.score), packed ? (x2 + 18 + status) / 2 : status - 17, 41, packed ? 19 : 21, gold);
         const urgent = s.left <= 60;
-        plate(c, W / 2 - 71, 14, 142, 53, urgent ? '#ff6a3b' : '#e6be72');
-        text(c, clock(s.left), W / 2, 39, 31, urgent ? '#ff8355' : gold);
+        plate(c, timer - 71, 14, 142, 53, urgent ? '#ff6a3b' : '#e6be72');
+        text(c, clock(s.left), timer, 39, 31, urgent ? '#ff8355' : gold);
         for (const v of [
             -56,
             56
-        ])poly(c, '#b18e55', '', 0, W / 2 + v, 34, W / 2 + v + 4, 40, W / 2 + v, 46, W / 2 + v - 4, 40);
+        ])poly(c, '#b18e55', '', 0, timer + v, 34, timer + v + 4, 40, timer + v, 46, timer + v - 4, 40);
         const { ground: g, arm } = nearest(s.p, w.roads).road;
         const env = {
             pine: '松针',
@@ -7311,45 +8093,51 @@ class Renderer {
         tag(c, 110, 89, s.home ? '木屋   /   安全' : lands[depth(s.p)] + '   /   ' + env + (protectedAt(s, s.p) ? '   ·   安全' : ''), 14, sky);
         this.buttons = [];
         const size = this.scale * ui;
-        let col = 0;
+        c.save();
+        c.shadowBlur = 3;
+        c.shadowColor = '#000';
         for (const [i, item] of s.pack.entries()){
             const used = s.spent.includes(item), left = (item === 0 ? s.boots : item === 1 ? s.blaze : 0) - s.time;
             if (used && left <= 0) continue;
-            const x = 46 + 66 * i;
-            col = i + 1;
+            const x = row.slot(i);
             at(c, {
                 x,
-                y: 158
+                y: 49
             }, ()=>{
-                c.scale(1.23, 1.23);
+                c.scale(1.16, 1.16);
                 gear(c, item, s.time);
             });
-            c.save();
-            c.shadowBlur = 4;
-            c.shadowColor = '#000';
-            text(c, used ? Math.ceil(left) + 's' : item === 3 ? '复活' : touch ? '使用' : String(i + 1), x, 169, 16, used ? gold : cream);
-            c.restore();
+            text(c, used ? Math.ceil(left) + 's' : item === 3 ? '复活' : touch ? '使用' : String(i + 1), x, 60, 15, used ? gold : cream);
             this.buttons.push({
                 x: x * size,
-                y: 145 * size,
+                y: 40 * size,
                 index: i,
-                r: 33 * size
+                r: row.step * .5 * size
             });
         }
-        for (const b of carriedBirds(s)){
+        if (birds.length) {
             const q = {
-                x: 46 + 66 * col++,
-                y: 141
-            };
+                x: row.slot(-1),
+                y: 31
+            }, left = birds[0].until - s.time;
             at(c, q, ()=>{
-                c.scale(.62, .62);
+                c.scale(.56, .56);
                 c.translate(7, 16);
                 pheasant(c, 0, 0, s.time);
             });
-            ring(c, q, 24, ink, 7);
-            ring(c, q, 24, b.until - s.time < 10 ? '#ff6c34' : gold, 4, -pi / 2, -pi / 2 + 2 * pi * (b.until - s.time) / 40);
-            text(c, Math.ceil(b.until - s.time) + 's', q.x, q.y + 35, 14, cream);
+            ring(c, q, 20, ink, 6);
+            ring(c, q, 20, left < 10 ? '#ff6c34' : gold, 3.5, -pi / 2, -pi / 2 + 2 * pi * left / 40);
+            text(c, Math.ceil(left) + 's' + (birds.length > 1 ? ' ×' + birds.length : ''), q.x, 62, 14, cream);
         }
+        if (s.fish) {
+            const x = row.slot(birds.length ? -2 : -1);
+            at(c, {
+                x,
+                y: 33
+            }, ()=>fish(c, s.time));
+            text(c, '×' + s.fish, x, 59, 16, '#b4f5e5');
+        }
+        c.restore();
         if (!s.home) {
             const q = wayHome(s.p, w);
             c.save();
@@ -7362,12 +8150,40 @@ class Renderer {
             c.restore();
             const meters = Math.max(1, Math.round(dist(s.p, home) / METER));
             tag(c, W / 2, 137, '木屋  ' + meters + ' m', 14);
-        } else text(c, s.started ? '计时继续' : '离屋开始计时', W / 2, 85, 14, cream);
-        if (s.note && s.note.until > s.time) tag(c, W / 2, H - 88, s.note.text, touch ? 15 : 17, s.note.urgent ? '#ff8456' : gold);
+        } else text(c, s.started ? '计时继续' : '离屋开始计时', timer, 85, 14, cream);
+        if (s.fishing) {
+            const cast = s.fishing, q = reel(cast, s.time), bitten = s.time >= cast.bite;
+            const x = W / 2, y = H - (touch ? 78 : 107), bar = Math.min(344, W * .44), left = x - bar / 2;
+            if (s.note?.urgent && s.note.until > s.time) tag(c, x, y - 67, s.note.text, 15, '#ff9d67');
+            plate(c, left - 19, y - 40, bar + 38, 84, bitten ? gold : '#80b4af');
+            if (bitten) {
+                text(c, touch ? '指针进金色区 · 点此收竿' : '指针进金色区 · 按 E 收竿', x, y - 19, 17, cream);
+                line(c, ink, 20, left, y + 12, left + bar, y + 12);
+                line(c, '#46646e', 13, left, y + 12, left + bar, y + 12);
+                const a = left + (cast.center - cast.width / 2) * bar;
+                c.fillStyle = q.hit ? '#ffef95' : '#efb031';
+                c.fillRect(a, y + 3, cast.width * bar, 18);
+                for(let i = 1; i < cast.width * bar - 8; i += 8)line(c, '#a9783888', 2, a + i, y + 19, a + i + 7, y + 5);
+                const v = left + q.x * bar;
+                poly(c, '#fffbe2', ink, 2, v - 8, y - 2, v + 8, y - 2, v + 3, y + 7, v + 3, y + 24, v - 3, y + 24, v - 3, y + 7);
+                line(c, '#ff8345', 2.5, left, y + 31, left + bar * (1 - (s.time - cast.bite) / REEL_WINDOW), y + 31);
+            } else {
+                text(c, '静候咬钩  ·  ' + Math.floor(s.time - cast.started) + ' 秒', x, y - 16, 18, '#b1ebe3');
+                for(let i = -1; i <= 1; i++)oval(c, x - 86 + 10 * i, y - 16 + 3 * Math.sin(s.time * 5 - i), 2.5, 2.5, '#74c3be');
+                text(c, '7–12 秒内上钩  ／  移动取消', x, y + 15, 15, sky);
+            }
+            this.actionBox = {
+                x: x * size,
+                y: y * size,
+                w: (bar + 38) * size,
+                h: 88 * size,
+                action: -2
+            };
+        } else if (s.note && s.note.until > s.time) tag(c, W / 2, H - 88, s.note.text, touch ? 15 : 17, s.note.urgent ? '#ff8456' : gold);
         else if (arm >= 0 && w.paths.some((path)=>dist(s.p, path[path.length - 1]) < 350)) tag(c, W / 2, H - 88, '山径尽头 · 该折返了', 16);
         else if (!s.score && dist(s.p, home) < 380) tag(c, W / 2, H - 88, '捡东西，活着带回木屋', 17);
         if (!touch) {
-            const help = 'WASD  移动     E  交互     左键瞄准 · 右键取消     M  地图     P  暂停';
+            const help = s.fishing ? 'E / 空格 / 点击校准条  收竿      WASD  取消      P  暂停' : 'WASD  移动     E  交互     左键瞄准 · 右键取消     M  地图     P  暂停';
             tag(c, W / 2, H - 31, help, 14, sky);
             text(c, mode + '  ·  ' + w.seed, 22, H - 29, 13, sky, 'left', false);
         }
@@ -7394,6 +8210,7 @@ function drawMap(cv, s, w) {
         })).concat([
         s.p
     ]);
+    const ponds = s.seenPonds.map((id)=>w.ponds[id]);
     const points = [
         home,
         ...track,
@@ -7402,7 +8219,8 @@ function drawMap(cv, s, w) {
                 r.b
             ]),
         ...s.shelters,
-        ...s.ever.map((i)=>w.pits[i])
+        ...s.ever.map((i)=>w.pits[i]),
+        ...ponds
     ];
     const xs = points.map((p)=>p.x), ys = points.map((p)=>p.y);
     const x0 = Math.min(...xs), y0 = Math.min(...ys), x1 = Math.max(...xs), y1 = Math.max(...ys);
@@ -7507,6 +8325,14 @@ function drawMap(cv, s, w) {
         oval(c, p.x, p.y, 3.5, 3.5, '#c8e092');
     }
     const jumps = new Set(s.jumps);
+    for (const q of ponds){
+        const { x, y } = pos(q);
+        oval(c, x, y, 15, 11, '#124150');
+        oval(c, x, y, 13, 9, '#358c98');
+        poly(c, paper, '', 0, x - 10, y - 4, x - 5, y, x - 10, y + 4);
+        oval(c, x + 2, y, 7, 4, paper);
+        oval(c, x + 5, y - 1, 1.5, 1.5, ink);
+    }
     c.beginPath();
     c.lineWidth = 3.7;
     c.strokeStyle = '#bc351c';
@@ -7539,7 +8365,8 @@ function drawMap(cv, s, w) {
         },
         ...[
             you,
-            house
+            house,
+            ...ponds.map(pos)
         ].map((p)=>({
                 ...p,
                 w: 34,
@@ -8151,7 +8978,7 @@ function market(key, panel, dialog, flash) {
 
 return {profile,saveProfile,market};})();
 modules.main=(()=>{
-const { generate, generateV2, generateLegacy, seeds, lands, dist, FIRE }=modules.map;
+const { generate, generateV2, generateLegacy, seeds, lands, dist, FIRE, groundValue }=modules.map;
 const { tick, initial, finish, setPause, fieldState, useGear }=modules.rules;
 const { credit, loadout, consume, today }=modules.progress;
 const { profile, saveProfile, market }=modules.market;
@@ -8170,7 +8997,7 @@ const gallery = new Gallery();
 const controls = new Controls(()=>!!game && !panel && !game.save.result && !game.save.pausedAt, go, ()=>audio.unlock(), (x, y)=>{
     const q = scene.world(x, y);
     return !!game?.save.home && q.x >= -110 && q.x <= 110 && q.y >= -209 && q.y <= 4;
-}, (x, y)=>scene.gearSlot(x, y));
+}, (x, y)=>scene.gearSlot(x, y), ()=>!!game?.save.fishing);
 let game = null, w, panel = '', muted = local('mute', false), decor = local('decor', 0);
 let last = 0, stored = 0, synced = 0, remote = false, posting = false, day = null, toast = 0, pending = false;
 let syncingPause = false, returnTo = '', roomFrom = '';
@@ -8257,10 +9084,15 @@ function openGame(match, started = false) {
     last = 0;
     stored = 0;
     synced = performance.now();
+    const oldBudget = s.casts == null;
     Object.assign(s, {
         ...fieldState(w),
         ...s
     });
+    if (oldBudget) for (const i of s.collected){
+        const item = w.items[i];
+        if (item && groundValue(w, item) < item.value) s.rewards.push(w.ponds.findIndex((q)=>q.arm === item.arm));
+    }
     const d = match.daily;
     if (d) {
         s.runId = 'd:' + d.date + ':' + d.slot;
@@ -8337,8 +9169,8 @@ function map() {
     dialog('map', home ? '木屋地图桌' : '山路图', `
     <div class="mapwrap"><canvas id="atlas"></canvas>
     <div><div class="small">种子 ${w.seed}　·　${game.daily ? '每日第 ' + game.daily.slot + ' 场' : s.peaceful ? '无怪验算' : '练习模式'}</div>
-    <p>携带 <strong>${s.score}</strong>　 松脂 <b>${s.resin}</b>　生命 <b>${s.hp}</b></p>
-    <div class="small">只描下你看过的山路。白圈是你，朱线是足迹，绿线是苔径。<br>点地图放大，再点缩小。</div>
+    <p>携带 <strong>${s.score}</strong>　 松脂 <b>${s.resin}</b>　生命 <b>${s.hp}</b>${s.fish ? '　鲜鱼 <b>' + s.fish + '</b>' : ''}</p>
+    <div class="small">只描下你看过的山路。白圈是你，朱线是足迹，绿线是苔径。${s.seenPonds.length ? '蓝色鱼标是池塘。' : ''}<br>点地图放大，再点缩小。</div>
     <p>${s.clue || '阿远进山后没回来。路上留有他的东西。'}</p>
     ${home ? button('room', '木屋陈列') + ' ' + button('listen', '关灯听声') : ''}
     </div></div>
@@ -8447,6 +9279,8 @@ function guide() {
     <p><b>${controls.touch ? '左摇杆移动，右手交互' : 'WASD 移动，E 交互，M 地图，V 静音'}</b><br>用 1 份松脂点燃火坑。火圈内安全，红旗标着容易熄灭的风口。小灯只能照明。</p>
     <div class="small">${controls.touch ? '拖动火把瞄准，松手投出，拖回原处或移到取消区可取消。' : '按住鼠标左键瞄准，松开投出，右键或 Esc 取消。'}火把消耗 1 松脂，能暂时引开回声兽。碎石响，苔径静，留心芦苇里摇晃的黑影。三次受伤就会失去全部携带分。</div>
     <p><b>黏蛙盯上你时，立刻停下。</b>被圆舌黏住会减速一半，持续 5 秒。每张图有 3 只野鸡，抓到后 40 秒内到营火边烤熟，恢复 1 血。留意左上角的进度圈。</p>
+    <p><b>池边钓鱼</b>　靠近池岸${controls.touch ? '点手掌' : '按 E'}下竿，等 7～12 秒。浮漂下沉后，指针进入金色区时${controls.touch ? '点校准条或手掌' : '按 E、空格或点校准条'}收竿。移动会收线。每池可钓起一件 10 分遗留物，鲜鱼只留本局。在营火旁烤鱼恢复半格生命。</p>
+    <div class="small">留意苔径上的紫红毒草，踩中会失去半格生命。若同时带着野鸡和鱼，营火边还可以${controls.touch ? '点「烤鱼」' : '按 F 烤鱼'}。</div>
     <div class="small">山路图只记录亲眼看过的路，苔径交叉处可以转向。传送井不会标在图上，找到黄色入口后只能跳一次。练习前在行囊中选道具，点左上角图标或按数字键使用。积分、签到和收藏保存在此浏览器。</div>
     <hr><b>演示山路</b>　<small>随时重试，不计入每日成绩</small>
     <div class="actions">${button('seedA', '连火径 · 314159', true)}${button('seedB', '回声径 · 271828')}${button('custom', '输入种子')}</div>`);
@@ -8587,7 +9421,6 @@ async function go(key) {
         if (panel === 'pause') pauseMenu();
         return;
     }
-    if (key === 'music') return;
     if (key === 'full') {
         if (document.fullscreenElement) await document.exitFullscreen();
         else await document.documentElement.requestFullscreen().catch(()=>flash('当前设备不支持全屏'));
@@ -8875,8 +9708,6 @@ function frame(ms) {
     if (panel === 'room') gallery.paint(ms);
     if (!game) {
         audio.update(0, panel === 'room' ? 'room' : 'menu');
-        const hint = $('#music');
-        if (hint.hidden !== !!(audio.running || muted)) hint.hidden = !!(audio.running || muted);
         return;
     }
     const s = game.save;
@@ -8884,13 +9715,14 @@ function frame(ms) {
     const dt = last ? Math.min(.1, (ms - last) / 1000) : 0;
     last = ms;
     const input = controls.read(s.p, (x, y)=>scene.world(x, y));
-    const before = s.home, count = s.collected.length, hp = s.hp, well = s.wellUsed;
+    const before = s.home, count = s.collected.length, hp = s.hp, well = s.wellUsed, cast = s.fishing, fish = s.fish, prizes = s.rewards.length;
     if (input.use && s.home) map();
     for (const a of tick(s, w, input, now(), dt)){
         audio.play(a.name, a.pan, a.volume);
         if (panel && a.name.startsWith('warn')) flash(a.name === 'warn60' ? '只剩 1 分钟 · 尽快返回木屋' : '最后 15 秒 · 回到木屋内');
     }
     if (s.collected.length > count) remember(s.collected.slice(count).map((id)=>w.items[id].kind));
+    if (s.rewards.length > prizes) remember(s.rewards.slice(prizes).map((id)=>w.ponds[id].kind));
     if (s.result) {
         result();
         return;
@@ -8899,7 +9731,7 @@ function frame(ms) {
         dialog('fallen', '你倒下了', `<p>消耗一片复活叶，原地恢复 1 血，获得 4 秒保护。</p><div class="actions">${button('revive', '使用复活叶', true)}${button('yield', '放弃复活')}<small data-clock></small></div>`, false);
     }
     if (panel === 'listen') updateKnocks(ms);
-    const change = before !== s.home || s.collected.length !== count || hp !== s.hp || well !== s.wellUsed || !!input.use;
+    const change = before !== s.home || s.collected.length !== count || hp !== s.hp || well !== s.wellUsed || !!input.use || s.fishing !== cast || fish !== s.fish;
     if (change || ms - stored > 700) {
         stored = ms;
         if (!persist(game)) flash('浏览器拒绝写入本机存档');
