@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05101c">
-<title>林火之外 · v0.9.1</title>
+<title>林火之外 · v0.9.2</title>
 <style>*{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 :root{color-scheme:dark;--cream:#f9edce;--amber:#ffb053;--gold:#cfab70;--dim:#a7bec4;--font:"KaiTi","STKaiti","Kaiti SC","FangSong","SimSun",serif;--size:min(1vw,1.81vh)}
 body{background:#040e19;color:var(--cream);margin:0;overflow:hidden;font-family:"Microsoft YaHei","PingFang SC",sans-serif}
@@ -399,14 +399,14 @@ body:has(#title[hidden]) #flash{top:23%;max-width:60vw}
 
 /* Cabin and field controls */
 #title .links{position:absolute;right:max(2.3vw,env(safe-area-inset-right));top:48%;transform:translateY(-50%);display:flex;flex-direction:column;width:auto;margin:0;gap:1.6vh;font-size:clamp(11px,2.5vh,20px)}
-#title .links button{flex-direction:column;gap:.16em;width:5.55em;height:5.55em;border-radius:50%;border:.31em solid #31190e;box-shadow:0 0 0 .13em #090708,0 .28em .1em #080507be,inset 0 0 0 .16em #eca95c,inset 0 0 0 .32em #603413,inset 0 .4em .7em #ffcf7588,inset 0 -.5em .8em #301209;color:#fff0c9}
-#title .links button,#floorList button[data-owned=true]{
- background:radial-gradient(ellipse 15% 5% at 78% 30%,#622d14 15%,transparent 24%,#52250f66 40%,transparent 65%),repeating-radial-gradient(ellipse 135% 12% at 12% 130%,transparent 0 35%,#ffcf752e 40%,#3313044a 50%,transparent 60% 100%),repeating-linear-gradient(175deg,transparent 0 1.34em,#3b180be0 1.36em 1.44em,#ffba643b 1.46em 1.53em),linear-gradient(115deg,#74401e,#995629 43%,#56270f);
- text-shadow:0 2px 1px #240f03,0 0 3px #240f03;font-weight:bold
+#title .links button{width:4.8em;height:4.8em;background:none;border:0;box-shadow:none}
+#floorList button[data-owned=true]{
+ background:repeating-linear-gradient(174deg,transparent 0 1.48em,#502c18 1.51em 1.59em,#e5b576 1.62em 1.66em),repeating-linear-gradient(0deg,#43271938 0 1px,transparent 1px 4px),linear-gradient(104deg,#805738,#ac855d 50%,#9d7653);
+ text-shadow:0 2px 2px #321e0f,0 0 3px #402010;font-weight:bold
 }
 #floorList button[data-owned=true]{box-shadow:inset 0 2px #edb46999,inset 0 -3px #371806}
 #floorList button[data-owned=true].chosen{color:#fff5bd;box-shadow:inset 0 0 0 3px #ffce71;filter:brightness(1.22)}
-#title .links svg{width:1.85em;height:1.85em;stroke-width:2.2;color:#ffcd72}
+#title .links svg{width:3.12em;height:3.12em;stroke-width:2.4;color:#ffdc91;filter:drop-shadow(0 2px 1px #040b10) drop-shadow(0 0 3px #020913)}
 #title .links button:hover{filter:brightness(1.2)}
 #touch #use{width:3.965em;height:3.965em}
 #touch #use svg{width:2.2em;height:2.2em}
@@ -441,6 +441,18 @@ body:has(#title[hidden]) #flash{top:23%;max-width:60vw}
 
 #frame:has([data-panel=room]){filter:none}
 #sheet[data-panel=room] [data-shelf-clear]{position:fixed;right:max(2.6vw,env(safe-area-inset-right));bottom:max(3vh,env(safe-area-inset-bottom));z-index:5}
+
+#sheet[data-panel=shop] .wares{grid-template-columns:repeat(4,minmax(0,1fr));gap:.45em}
+#sheet[data-panel=shop] *{touch-action:pan-y}
+#sheet .wares .price{font-weight:bold;margin-top:auto;color:#ffda72}
+#sheet .wares .price.short{color:#ff7971}
+#sheet .wares .btn{min-width:6em;margin:0}
+#sheet .wares .btn:disabled{opacity:.73}
+.wares svg{width:min(96%,6.4em);height:auto;aspect-ratio:176/164}
+@media(max-height:520px){.wares svg{width:4em}}
+@media(max-width:690px){#sheet[data-panel=shop] .wares{grid-template-columns:repeat(2,1fr)}}
+
+.wares svg{filter:drop-shadow(0 0 .72em #ffb34169)}
 #fileMode{position:absolute;bottom:2vh;left:3vw;font-size:clamp(11px,1vw,17px);color:#e8d3a9;background:#06131ecc;padding:.25em .65em}#fileHelp{position:fixed;inset:0;color:#ffe6ba;background:#081827f5;display:grid;place-content:center;padding:8vw;line-height:1.8;z-index:50}</style>
 </head>
 <body>
@@ -502,7 +514,7 @@ body:has(#title[hidden]) #flash{top:23%;max-width:60vw}
       
     </nav>
   </div>
-<div class="links"><button data-go="board"><svg><use href="#i-board"/></svg>排行榜</button><button data-go="room"><svg><use href="#i-cabin"/></svg>木屋</button><button data-go="guide"><svg><use href="#i-book"/></svg>野外手册</button></div>
+<div class="links"><button data-go="board" aria-label="排行榜" title="排行榜"><svg aria-hidden="true"><use href="#i-board"/></svg></button><button data-go="room" aria-label="木屋" title="木屋"><svg aria-hidden="true"><use href="#i-cabin"/></svg></button><button data-go="guide" aria-label="野外手册" title="野外手册"><svg aria-hidden="true"><use href="#i-book"/></svg></button></div>
 </main>
 <div id="touch" hidden>
   <div id="joystick"><b></b></div>
@@ -4376,7 +4388,7 @@ function gear(c, kind, time) {
     c.restore();
 }
 
-return {plate,shape,line,dot,glow,cabin,relic,lantern,hero,beast,pit,desk,ranger,shelter,well,pheasant,frog,gear,sleepingHead};})();
+return {plate,shape,line,dot,glow,cabin,cloth,headdress,relic,lantern,hero,beast,pit,desk,ranger,shelter,well,pheasant,frog,gear,sleepingHead};})();
 modules.waterArt=(()=>{
 const { plate, shape, line, dot, glow }=modules.sprites;
 const ink = '#040e17', silver = '#adf4ef', gold = '#ffd570';
@@ -4718,7 +4730,7 @@ function angling(c, dx, dy, time, bite) {
 
 return {pond,angling,fish};})();
 modules.cover=(()=>{
-const { plate, shape, line, dot, glow, cabin }=modules.sprites;
+const { plate, shape, line, dot, glow, cabin, cloth, headdress }=modules.sprites;
 const W = 1672, H = 941;
 const ink = '#050e19', night = '#091829', steel = '#38576d', bone = '#ffebbb';
 const orange = '#ff8c26', honey = '#ffc45b', red = '#db381b';
@@ -5350,7 +5362,8 @@ function boot(c) {
     line(c, '#251923', 5, -40, -7, -14, -5, 23, -9);
     for(let i = 0; i < 3; i++)line(c, '#e8a252', 2, -15 - i * 2, -36 + i * 6, -2 - i * 2, -32 + i * 6);
 }
-function traveller(c, r) {
+function traveller(c, r, skin) {
+    const [base, light, trim, scarf, sleeve, eyes] = cloth[skin] || cloth[0];
     layer(c, 1338, 719);
     c.scale(.85, .9);
     boot(c);
@@ -5365,7 +5378,7 @@ function traveller(c, r) {
     c.rotate(-.14);
     boot(c);
     c.restore();
-    plate(c, 'M1378 533 L1338 595 1276 601 1252 590 1254 567 1302 550 1332 518Z', '#45505a', ink, 7);
+    plate(c, 'M1378 533 L1338 595 1276 601 1252 590 1254 567 1302 550 1332 518Z', skin ? sleeve : '#45505a', ink, 7);
     plate(c, 'M1270 563 L1251 562 1234 571 1231 585 1241 594 1260 584 1269 592 1282 581Z', '#a55e30', ink, 5);
     line(c, honey, 3.2, 1234, 581, 1237, 571, 1252, 565, 1265, 564);
     line(c, '#44212a', 3, 1242, 581, 1253, 573, 1265, 576);
@@ -5374,11 +5387,11 @@ function traveller(c, r) {
     plate(c, 'M1288 560 L1306 581 1311 563 1324 587 1331 544 1339 594 1296 596Z', '#162835', ink, 0);
     line(c, '#ff9d31', 3.2, 1286, 559, 1301, 553, 1329, 531);
     const coat = 'M1377 497 Q1333 511 1298 543 L1348 624 1372 701 1423 747 1437 813 1454 787 1470 808 1496 742 1540 772 1535 748 1589 773 1552 705 1503 679 1481 548 1442 511Z';
-    plate(c, coat, '#98231b', ink, 7);
+    plate(c, coat, skin ? base : '#98231b', ink, 7);
     clip(c, coat);
-    plate(c, 'M1290 525 L1327 516 Q1325 591 1438 703 L1409 696 1435 750 1462 776 1430 769 1397 758 1360 689 1314 588Z', red, ink, 0);
-    plate(c, 'M1319 562 Q1388 632 1447 649 L1426 651 1492 683 1562 701 1587 756 1488 704 1524 749 Q1423 710 1366 625 L1401 689 1350 623Z', '#531a1f', ink, 1.6);
-    plate(c, 'M1322 523 Q1334 565 1401 596 L1370 585 1433 621 1429 678 1366 614 1346 583 1349 600 1318 553Z', '#d83b1c', ink, 0);
+    plate(c, 'M1290 525 L1327 516 Q1325 591 1438 703 L1409 696 1435 750 1462 776 1430 769 1397 758 1360 689 1314 588Z', skin ? light : red, ink, 0);
+    plate(c, 'M1319 562 Q1388 632 1447 649 L1426 651 1492 683 1562 701 1587 756 1488 704 1524 749 Q1423 710 1366 625 L1401 689 1350 623Z', skin ? sleeve : '#531a1f', ink, 1.6);
+    plate(c, 'M1322 523 Q1334 565 1401 596 L1370 585 1433 621 1429 678 1366 614 1346 583 1349 600 1318 553Z', skin ? light : '#d83b1c', ink, 0);
     plate(c, 'M1355 570 Q1420 631 1493 645 Q1454 704 1511 722 Q1396 665 1355 570Z', '#301621', ink, 0);
     for(let i = 0; i < 166; i++){
         const x = 1297 + r() * 289, y = 498 + r() * 310;
@@ -5386,15 +5399,15 @@ function traveller(c, r) {
         streak(c, x, y, a * .82, a * (y > 670 ? 1.2 : .82), 1 + r() * .9, i % 4 ? '#230f1a99' : '#f75d2499');
     }
     c.restore();
-    line(c, '#f8541b', 5.1, 1303, 543, 1319, 563, 1342, 612, 1369, 677, 1395, 710, 1420, 733);
-    line(c, '#ffbb45', 2.6, 1303, 543, 1318, 530, 1340, 518);
+    line(c, skin ? trim : '#f8541b', 5.1, 1303, 543, 1319, 563, 1342, 612, 1369, 677, 1395, 710, 1420, 733);
+    line(c, skin ? trim : '#ffbb45', 2.6, 1303, 543, 1318, 530, 1340, 518);
     line(c, ink, 3, 1393, 706, 1425, 729, 1445, 771);
     const hood = 'M1332 515 L1339 486 Q1328 449 1364 426 Q1395 404 1424 413 L1445 408 1439 427 Q1464 452 1451 488 L1460 502 1421 525 1356 526Z';
-    plate(c, hood, '#d43a1d', ink, 7.4);
+    plate(c, hood, skin ? base : '#d43a1d', ink, 7.4);
     clip(c, hood);
-    plate(c, 'M1343 494 Q1353 433 1402 424 L1440 419 1413 404 1354 410 1324 445Z', '#ff6d20', ink, 0);
-    plate(c, 'M1379 469 Q1386 442 1438 426 Q1456 464 1444 481 L1458 499 1360 525 1384 494 1421 487 1435 468 1404 483 1420 460 1394 472 1411 440Z', '#962219', ink, 0);
-    plate(c, 'M1433 454 L1442 431 1457 442 1451 492 1422 503 1380 503 1424 480Z', '#491822', ink, 0);
+    plate(c, 'M1343 494 Q1353 433 1402 424 L1440 419 1413 404 1354 410 1324 445Z', skin ? light : '#ff6d20', ink, 0);
+    plate(c, 'M1379 469 Q1386 442 1438 426 Q1456 464 1444 481 L1458 499 1360 525 1384 494 1421 487 1435 468 1404 483 1420 460 1394 472 1411 440Z', skin ? base : '#962219', ink, 0);
+    plate(c, 'M1433 454 L1442 431 1457 442 1451 492 1422 503 1380 503 1424 480Z', skin ? sleeve : '#491822', ink, 0);
     for(let i = 0; i < 44; i++){
         const x = 1367 + r() * 87, y = 413 + r() * 96;
         streak(c, x, y, 10 + r() * 17, -14 - r() * 12, .9 + r(), i % 4 ? '#4e101c85' : '#ff642070');
@@ -5402,13 +5415,20 @@ function traveller(c, r) {
     c.restore();
     plate(c, 'M1333 511 L1333 477 Q1334 445 1364 442 Q1382 455 1374 486 L1379 512Z', ink, ink, 4);
     line(c, '#ffa831', 4, 1333, 489, 1336, 462, 1349, 445, 1364, 442, 1373, 455);
-    line(c, '#ffcb70', 3, 1355, 435, 1372, 422, 1394, 418);
-    dot(c, 1345, 477, 4.2, 9.3, bone);
-    dot(c, 1364, 477, 5.6, 10.4, '#fff0b1');
+    line(c, skin ? trim : '#ffcb70', 3, 1355, 435, 1372, 422, 1394, 418);
+    dot(c, 1345, 477, 4.2, 9.3, skin ? eyes : bone);
+    dot(c, 1364, 477, 5.6, 10.4, skin ? eyes : '#fff0b1');
+    if (skin) {
+        c.save();
+        c.translate(1394, 638);
+        c.scale(-4.45, 4.35);
+        headdress(c, skin, 0, 0);
+        c.restore();
+    }
     glow(c, 1359, 476, 18, '#fcca5531');
-    plate(c, 'M1327 509 Q1357 481 1411 488 L1453 483 1482 511 1458 524 1487 539 Q1410 548 1380 527 L1346 528Z', '#9d231b', ink, 6);
-    plate(c, 'M1336 509 L1364 494 1421 492 1454 488 1439 503 1393 506 1417 513 1367 513Z', '#e8411c', ink, 0);
-    line(c, '#ff8129', 3.6, 1334, 508, 1366, 492, 1404, 492);
+    plate(c, 'M1327 509 Q1357 481 1411 488 L1453 483 1482 511 1458 524 1487 539 Q1410 548 1380 527 L1346 528Z', skin ? scarf : '#9d231b', ink, 6);
+    plate(c, 'M1336 509 L1364 494 1421 492 1454 488 1439 503 1393 506 1417 513 1367 513Z', skin ? scarf : '#e8411c', ink, 0);
+    line(c, skin ? trim : '#ff8129', 3.6, 1334, 508, 1366, 492, 1404, 492);
     line(c, ink, 3.3, 1396, 517, 1428, 522, 1464, 512);
     layer(c, 1467, 596);
     c.rotate(-.115);
@@ -5463,7 +5483,7 @@ function foregroundScale(c, scale) {
     c.scale(scale, scale);
     c.translate(-910, -745);
 }
-function background(c, scale = 1) {
+function background(c, scale = 1, skin = 0) {
     let seed = 134113541;
     const r = ()=>(seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296;
     layer(c);
@@ -5479,7 +5499,7 @@ function background(c, scale = 1) {
     ground(c, r);
     c.save();
     foregroundScale(c, scale);
-    traveller(c, r);
+    traveller(c, r, skin);
     c.restore();
     for(let i = 0; i < 30300; i++){
         const x = r() * W, y = r() * H;
@@ -5589,7 +5609,7 @@ function flames(c, time, scale = 1) {
     c.restore();
     glow(c, 815, 483, 46 + sin(time * 3) * 3, '#ffac473a');
 }
-function cover(canvas) {
+function cover(canvas, skin = 0) {
     const c = canvas.getContext('2d', {
         alpha: false
     });
@@ -5612,7 +5632,7 @@ function cover(canvas) {
                 const next = Math.max(.72, Math.min(1, Math.floor((visibleRight - 920) / 7) * .01));
                 if (next !== scale) {
                     scale = next;
-                    background(brush, scale);
+                    background(brush, scale, skin);
                 }
                 const ratio = Math.min(devicePixelRatio, 2, 2300 / canvas.clientWidth);
                 canvas.width = Math.round(canvas.clientWidth * ratio);
@@ -5653,6 +5673,13 @@ function cover(canvas) {
     window.addEventListener('resize', sync);
     document.addEventListener('visibilitychange', sync);
     sync();
+    return (next)=>{
+        if (next !== skin) {
+            skin = next;
+            scale = 0;
+            sync();
+        }
+    };
 }
 
 return {cover};})();
@@ -7220,6 +7247,10 @@ class Soundscape {
         if (!this.ctx) {
             const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
             if (!AC) return;
+            try {
+                const session = navigator.audioSession;
+                if (session) session.type = 'playback';
+            } catch  {}
             let c;
             try {
                 c = new AC();
@@ -7263,6 +7294,10 @@ class Soundscape {
             this.fire = this.voice(0, 0);
             this.clock = this.voice(.28, 0);
             this.theme = new TitleTheme(c, this.mix);
+            c.onstatechange = ()=>{
+                if (c.state !== 'running') this.primed = false;
+                else if (!this.paused) this.theme.update(this.place === 'menu' && !this.muted);
+            };
             for (const id of [
                 'night',
                 'hearth',
@@ -7275,6 +7310,18 @@ class Soundscape {
         if (this.ctx.state !== 'running') {
             void this.ctx.resume().catch(()=>{});
         }
+    }
+    primed = false;
+    wake(gesture) {
+        if (this.paused || this.muted) return;
+        this.unlock();
+        const c = this.ctx;
+        if (!c || !gesture || this.primed && c.state === 'running') return;
+        const pulse = c.createBufferSource();
+        pulse.buffer = c.createBuffer(1, 1, c.sampleRate);
+        pulse.connect(this.output);
+        pulse.start();
+        this.primed = true;
     }
     paused = false;
     setPaused(value) {
@@ -9425,7 +9472,7 @@ const trim = [
 ];
 const hints = [
     '18 秒内移速 × 1.5',
-    '30 秒随身火光，驱退所有怪物',
+    '随身驱怪 30 秒',
     '从野外立即回到木屋前',
     '倒下后原地复活，恢复 1 血',
     '额外获得 1 份松脂'
@@ -9498,20 +9545,29 @@ function market(key, panel, dialog, flash) {
     const nav = ready ? '' : '<div class="tabline">' + tabs.map((tab, i)=>btn(tab, titles[i], page === tab)).join('') + '</div>';
     let body = '';
     if (page === 'shop') {
-        body = `<p class="balance">本周可用 <strong>${a.weekly}</strong> <small>周一 00:00 清零 · 道具永久保留至使用</small></p>
-      <div class="wares">${gearPrices.map((price, i)=>`<div>
-      ${art(i)}<b>${gearNames[i]}</b><small>${hints[i]}</small>
-      ${btn('buy' + i, price + ' 分兑换', true, a.weekly < price)}
-      <small>库存 × ${a.stock[i]}</small></div>`).join('')}</div>
-      <p class="small">撤离得分同时计入周积分和总积分，无怪验算除外。上面三种道具仅供练习使用。</p>
-      <div class="row"><b>双人救援包 × ${a.kits}</b>　倒地超过 30 秒后救起队友　${btn("goods8", "450 周积分", true, a.weekly < 450)}</div>
-      <p>木屋家具　可用总积分 <strong>${a.balance}</strong></p>
-      <div class="actions">${[
+        const designs = [
+            '<path fill="#834427" d="M33 76l12 56 14-1 1-40 58-3 3 40 14-3 6-59Z"/><path fill="#d78a40" d="M21 62l39-29 96 16-19 39-108-9Z"/><path fill="#9c5125" d="M29 79l108 9 19-39-2 18-17 35-104-8Z"/><path fill="#fcdfa2" d="M62 36h34l-4 28-23-2Z"/><path d="M96 42q22-5 1 14M76 26l-2-11" fill="none"/>',
+            '<path fill="#77371f" d="M41 96h90l-4 38H47Z"/><path fill="#a62c2b" d="M41 87L36 40Q83-2 138 36l-7 56Z"/><path fill="#e55635" d="M52 80l65-4 12 32-79 3Z"/><path fill="#c44529" d="M29 67h28l5 48H34Zm86-3h29l-4 49-30 2Z"/><path stroke="#ffbe5b" d="M63 40l5 4m33-5 4 4"/>',
+            '<path fill="#b96c35" d="M32 25l112-6-4 117-105 2Z"/><path fill="#462825" d="M45 39h85v81H45Z"/><path fill="#6fb6a6" d="M48 44h18v35H48Z"/><path fill="#ffba48" d="M68 40h17v39H68Z"/><path fill="#de4730" d="M90 43l17-4 11 36-17 4Z"/><path fill="#c88645" d="M39 79h95v10H39Z"/><path stroke="#e8b36a" d="M58 101h47m-48 10h52"/>',
+            '<path fill="#a34e28" d="M29 98l103-9 10 41-109 8Z"/><ellipse fill="#273345" cx="77" cy="96" rx="42" ry="11"/><path fill="#ffbb3f" d="M107 99Q149 66 110 57L65 70 46 36l67-12q45 22 10 80Z"/><path fill="#ffdf81" d="M42 36Q57 6 111 19L88 68Q46 82 42 36Z"/><path fill="#aa531e" d="M60 39l35-12-16 29Z"/>',
+            '<path fill="none" d="M59 50l4-22h51l3 22"/><path fill="#ca4226" d="M29 45l115-5 8 84-121 7Z"/><path fill="#ff7541" d="M29 45l115-5 4 31-117 5Z"/><path fill="#fff0bd" d="M79 58h20v17h18v21H99v18H78V96H60V76h19Z"/>'
+        ];
+        const illustration = (id)=>'<svg viewBox="0 0 176 164" aria-hidden="true"><g stroke="#071019" stroke-linejoin="round" stroke-linecap="round" stroke-width="7">' + designs[id - 4] + '</g><path fill="#fff5d0" d="M146 8l4 17 14 4-14 4-4 16-4-16-15-4 15-4Z"/></svg>';
+        const card = (pic, title, hint, key, price, stock, owned = false)=>{
+            const short = (stock == null ? a.balance : a.weekly) < price;
+            return '<div>' + pic + '<b>' + title + '</b><small>' + hint + '</small><span class="price' + (short && !owned ? ' short' : '') + '">' + price + ' 分</span>' + btn(key, '兑换', true, short || owned) + '<small>' + (stock != null ? '库存 × ' + stock : owned ? '已拥有' : '未拥有') + '</small></div>';
+        };
+        body = '<p class="balance">周积分 <strong>' + a.weekly + '</strong><small>周一清零 · 前三种道具仅限练习</small></p><div class="wares">' + gearPrices.map((price, i)=>card(art(i), gearNames[i], hints[i], 'buy' + i, price, a.stock[i])).join('') + card(illustration(8), '双人救援包', '倒地超过 30 秒后救起队友', 'goods8', 450, a.kits) + '</div>' + '<p class="balance">总积分 <strong>' + a.balance + '</strong><small>木屋家具 · 永久拥有</small></p><div class="wares">' + [
             4,
             5,
             6,
             7
-        ].map((i)=>btn("goods" + i, furnishings[i] + (a.furniture.includes(i) ? " · 已购" : " · " + costs[i]), false, a.furniture.includes(i) || a.balance < costs[i])).join("")}</div><div class="actions">${btn("room", "布置木屋")}</div>`;
+        ].map((i)=>card(illustration(i), furnishings[i], [
+                '一壶热茶，两只木杯',
+                '柔软的红绒靠背',
+                '收纳山林里的故事',
+                '黄铜喇叭与老唱片'
+            ][i - 4], 'goods' + i, costs[i], undefined, a.furniture.includes(i))).join('') + '</div><div class="actions">' + btn('room', '布置木屋') + '</div>';
     } else if (page === 'skins') {
         body = `<p class="balance">总积分可用 <strong>${a.balance}</strong> <small>累计 ${a.total} 分 · 每次兑换后价格翻倍</small></p>
       <div class="wardrobe">${outfits.map((title, i)=>{
@@ -10030,7 +10086,17 @@ function overview(el, guest, go) {
                     '每日委托'
                 ]
             ]){
-                rect(u - 75, v - 22, 150, 44, ink, 3, honey);
+                c.beginPath();
+                c.moveTo(u - 81, v - 22);
+                c.lineTo(u + 76, v - 26);
+                c.lineTo(u + 82, v + 22);
+                c.lineTo(u - 74, v + 25);
+                c.closePath();
+                c.fillStyle = '#2c1b16';
+                c.fill();
+                c.strokeStyle = honey;
+                c.lineWidth = 3;
+                c.stroke();
                 c.fillStyle = honey;
                 c.font = 'bold 25px Microsoft YaHei,sans-serif';
                 c.textAlign = 'center';
@@ -10424,21 +10490,92 @@ const esc = (s)=>s.replace(/[&<>"']/g, (t)=>'&#' + t.charCodeAt(0) + ';');
 const button = (go, label, hot = false, disabled = false)=>'<button class="btn ' + (hot ? 'hot' : '') + '" data-go="' + go + '" ' + (disabled ? 'disabled' : '') + '>' + label + '</button>';
 const floating = $('#flash');
 let team = null, pollAt = 0, sending = false, claim = '', approved = '', release = '', ending = false;
+const camp = 'https://campfire-duo-567.evenblossom3.chatgpt.site';
+const remotePage = !!document.querySelector('#fileMode');
+const crossSite = remotePage && location.origin !== camp;
+let bridge, checked = false, requestId = 0;
+async function direct(body) {
+    const controller = new AbortController(), timer = setTimeout(()=>controller.abort(), body.op === 'board' ? 6000 : 12000);
+    try {
+        const res = await window.fetch(remotePage ? camp + '/duo' : '/api/duo', {
+            method: 'POST',
+            credentials: 'omit',
+            headers: {
+                'Content-Type': remotePage ? 'text/plain' : 'application/json'
+            },
+            body: JSON.stringify(body),
+            signal: controller.signal
+        });
+        return await res.json();
+    } finally{
+        clearTimeout(timer);
+    }
+}
+function viaFrame(body) {
+    return new Promise((resolve, reject)=>{
+        const id = ++requestId;
+        const finish = (data)=>{
+            clearTimeout(timer);
+            window.removeEventListener('message', receive);
+            if (data) resolve(data);
+            else {
+                bridge?.remove();
+                bridge = undefined;
+                reject(Error('无法连接双人营地'));
+            }
+        };
+        function receive(e) {
+            if (e.origin === camp && e.source === bridge?.contentWindow && e.data?.id === id) finish(e.data.result);
+        }
+        const timer = setTimeout(()=>finish(), body.op === 'board' ? 6500 : 12000);
+        window.addEventListener('message', receive);
+        const send = ()=>bridge?.contentWindow?.postMessage({
+                id,
+                body
+            }, camp);
+        if (bridge) send();
+        else {
+            bridge = document.createElement('iframe');
+            bridge.hidden = true;
+            bridge.onload = send;
+            bridge.src = camp + '/bridge';
+            document.body.append(bridge);
+        }
+    });
+}
 async function sendDuo(body) {
     if (location.protocol === 'file:') throw Error('双人模式请用在线试玩链接打开');
-    const remotePage = !!document.querySelector('#fileMode');
-    const res = await window.fetch(remotePage ? 'https://campfire-duo-567.evenblossom3.chatgpt.site/duo' : '/api/duo', {
-        method: 'POST',
-        credentials: 'omit',
-        headers: {
-            'Content-Type': remotePage ? 'text/plain' : 'application/json'
-        },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(10000)
-    });
-    const data = await res.json();
+    let data;
+    try {
+        if (crossSite && !checked) {
+            try {
+                data = await direct({
+                    op: 'board'
+                });
+            } catch  {
+                data = await viaFrame({
+                    op: 'board'
+                });
+            }
+            checked = true;
+            if (body.op !== 'board') data = null;
+        }
+        if (!data) data = await (bridge ? viaFrame(body) : direct(body));
+    } catch  {
+        checked = false;
+        throw Error('无法连接双人营地');
+    }
     if (data.error) throw Error(data.error);
     return data;
+}
+function networkFailure(e) {
+    const msg = e.message;
+    if (msg !== '无法连接双人营地') {
+        duoLobby();
+        flash(msg);
+        return;
+    }
+    dialog('duoError', '双人营地未连接', '<p>网络超时或浏览器限制了连接。请重试，或在系统浏览器中打开联机专页。</p>' + '<div class="actions">' + button('duo', '返回重试', true) + (crossSite ? '<a class="btn" href="' + camp + '/play" target="_blank" rel="noopener">联机专页</a>' : '') + '</div>' + (crossSite ? '<p class="small">专页和这里可进入同一房间。积分、背包和存档按网址分开保存。</p>' : ''));
 }
 function duoLobby() {
     if (location.protocol === 'file:') {
@@ -10461,8 +10598,7 @@ async function teamMenu(key) {
             if (panel !== 'duoRank') return;
             dialog('duoRank', '今日双人榜', '<p class="small">两人撤离总分 · 同分用时短者在前 · 北京时间零点重置</p>' + (rows.map((r, i)=>'<div class="row"><b>' + (i + 1) + '</b> ' + esc(r.names) + '　' + clock(r.elapsed) + '　<strong>' + r.score + ' 分</strong></div>').join('') || '<p>今天还没有队伍平安归来。</p>') + '<div class="actions">' + button('duo', '双人模式', true) + button('duoRank', '刷新') + '</div>');
         } catch (e) {
-            closePanel();
-            flash(e.message);
+            if (panel === 'duoRank') networkFailure(e);
         }
         return;
     }
@@ -10521,8 +10657,7 @@ async function teamMenu(key) {
     } catch (e) {
         if (team === t) {
             team = null;
-            duoLobby();
-            flash(e.message);
+            networkFailure(e);
         }
     }
 }
@@ -10790,10 +10925,11 @@ function dialog(name, heading, html, close = true) {
     sheet.classList.remove('zoom');
     if (panel !== name) floating.hidden = true;
     delete sheet.dataset.expired;
+    const previousOffset = panel === 'shop' && name === 'shop' ? sheet.scrollTop : 0;
     panel = name;
     sheet.dataset.panel = name;
     sheet.innerHTML = '<h2>' + heading + '</h2>' + (close ? '<button class="close" data-go="close" aria-label="关闭">' + icon('close') + '</button>' : '') + html;
-    sheet.scrollTop = 0;
+    sheet.scrollTop = previousOffset;
     ui();
 }
 function closePanel() {
@@ -11314,7 +11450,10 @@ async function go(key) {
         $('#seed').value = key.slice(6);
         return;
     }
-    if (!game && market(key, panel, dialog, flash)) return;
+    if (!game && market(key, panel, dialog, flash)) {
+        if (/^(wear|skin)\d$/.test(key)) changeCover(profile().skin);
+        return;
+    }
     if (game && !panel && /^gear[012]$/.test(key)) {
         activate(game.save.pack[Number(key.slice(-1))]);
         return;
@@ -11670,12 +11809,12 @@ async function boot() {
         dialog('offline', '本机记录未连接', '<p>本机存档已保留，重连后恢复本场。</p>' + button('reconnect', '重新连接'), false);
     }
 }
-cover($('#cover'));
+const changeCover = cover($('#cover'), profile().skin);
 sound();
 ui();
-function startSound() {
-    if (muted || document.hidden || audio.running) return;
-    audio.unlock();
+function startSound(event) {
+    if (muted || document.hidden) return;
+    audio.wake(!!event && /^(touch|pointer|mouse|key|click|Weixin)/.test(event.type));
     if (!game) audio.update(0, [
         'room',
         'floor',
@@ -11683,8 +11822,11 @@ function startSound() {
     ].includes(panel) ? 'room' : 'menu');
 }
 for (const event of [
-    'pointerup',
+    'touchstart',
     'touchend',
+    'pointerdown',
+    'pointerup',
+    'mousedown',
     'click',
     'keydown',
     'pageshow',
@@ -11696,9 +11838,11 @@ for (const event of [
     });
 }
 document.addEventListener('visibilitychange', startSound);
+document.addEventListener('WeixinJSBridgeReady', startSound);
 if (!current()) startSound();
 void boot();
 requestAnimationFrame(frame);
+if (location.origin === camp && !current()) duoLobby();
 
 return {};})();
 document.getElementById('fileHelp').remove();})();</script>
