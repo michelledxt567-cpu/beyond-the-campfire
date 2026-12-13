@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05101c">
-<title>林火之外 · v0.9.2</title>
+<title>林火之外 · v0.9.3</title>
 <style>*{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 :root{color-scheme:dark;--cream:#f9edce;--amber:#ffb053;--gold:#cfab70;--dim:#a7bec4;--font:"KaiTi","STKaiti","Kaiti SC","FangSong","SimSun",serif;--size:min(1vw,1.81vh)}
 body{background:#040e19;color:var(--cream);margin:0;overflow:hidden;font-family:"Microsoft YaHei","PingFang SC",sans-serif}
@@ -158,7 +158,7 @@ nav{width:77%;gap:calc(var(--size)*1.02);margin-top:calc(var(--size)*4.15)}
 #focus{font-weight:bold;color:var(--amber);white-space:nowrap}
 #story{font-size:.92em;color:#f1dbbc;flex:1}
 #shelfinfo button{font-size:.88em;padding:.22em .8em;white-space:nowrap}
-#keepsakes{display:grid;grid-template-columns:repeat(19,minmax(0,1fr));gap:.42em}
+#keepsakes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.32em;width:min(100%,39vh);margin-inline:auto}
 #keepsakes button{position:relative;background:#3a271f;border:2px solid #956337;box-shadow:inset 0 0 0 2px #0a0d11}
 #keepsakes button.onstand{border-color:#ffe18d;background:#70422b}
 #keepsakes button.onstand:after{content:'';position:absolute;right:5%;top:7%;width:14%;height:14%;transform:rotate(45deg);background:#ffd472}
@@ -432,7 +432,7 @@ body:has(#title[hidden]) #flash{top:23%;max-width:60vw}
  #sheet[data-panel=room]{width:min(97vw,193vh);padding-bottom:.4em;grid-template-columns:73% 25%}
  #cabinet{padding-bottom:3.1em}
  #shelfinfo{padding-top:.4em;font-size:.93em}
- #keepsakes{grid-template-columns:repeat(5,1fr)}
+ #keepsakes{width:min(100%,42vh)}
 }
 @media(max-height:350px){
  #sheet:is([data-panel=floor],[data-panel=visit]){width:184vh;font-size:10px}
@@ -453,6 +453,20 @@ body:has(#title[hidden]) #flash{top:23%;max-width:60vw}
 @media(max-width:690px){#sheet[data-panel=shop] .wares{grid-template-columns:repeat(2,1fr)}}
 
 .wares svg{filter:drop-shadow(0 0 .72em #ffb34169)}
+
+@media(min-aspect-ratio: 7/5){
+ #sheet[data-panel=room]{width:min(97vw,193vh);display:grid;grid-template-columns:73% 25%;gap:1vh 2%;padding:.6em .8em}
+ #sheet[data-panel=room] .barnhead{grid-column:1/-1}
+ #lodge{align-self:center}
+ #cabinet{display:flex;flex-direction:column-reverse;justify-content:flex-end;padding-bottom:3.1em}
+ #shelfinfo{flex-direction:column;align-items:flex-start;gap:.35em;padding-top:.48em;line-height:1.25}
+ #keepsakes{width:min(100%,42vh)}
+}
+
+#saveCode{box-sizing:border-box;width:100%;height:4em;resize:none;padding:.6em;border:2px solid #a17d4a;background:#06131e;color:#ffe6b4;user-select:text;-webkit-user-select:text;touch-action:pan-y}
+#sheet[data-panel=duo] .transferRow{margin-top:.6em}
+#sheet[data-panel=duo] .transferRow .btn{min-height:2.2em;font-size:.94em}
+@media(max-height:540px){#sheet[data-panel=duo]{padding:.9em 1.8em}#sheet[data-panel=duo] .duoFoot{margin-top:.5em;padding-top:.45em}}
 #fileMode{position:absolute;bottom:2vh;left:3vw;font-size:clamp(11px,1vw,17px);color:#e8d3a9;background:#06131ecc;padding:.25em .65em}#fileHelp{position:fixed;inset:0;color:#ffe6ba;background:#081827f5;display:grid;place-content:center;padding:8vw;line-height:1.8;z-index:50}</style>
 </head>
 <body>
@@ -2086,6 +2100,8 @@ function startCast(s, w, id) {
     const rng = random(w.seed ^ 0x61ed ^ Math.imul(id + 1, 78643) ^ Math.imul(++s.casts[id], 138763));
     const wait = BITE_MIN + Math.floor(rng() * ((BITE_MAX - BITE_MIN) * 1000 + 1)) / 1000;
     s.dir = Math.atan2(q.y - s.p.y, q.x - s.p.x);
+    s.echo = [];
+    s.steps = 0;
     s.fishing = {
         id,
         started: s.time,
@@ -2631,7 +2647,7 @@ function tick(s, w, input, now, dt) {
             if (!s.hp) return cues;
         }
     }
-    if (s.steps >= 33) {
+    if (!s.fishing && s.steps >= 33) {
         s.steps -= 33;
         if (s.buffs[1] <= t) say(ground, 0, .74);
         if (s.started && s.buffs[1] <= t) {
@@ -2681,15 +2697,22 @@ function tick(s, w, input, now, dt) {
             s.hints |= 4;
         }
     }
-    const safe = protectedAt(s, p);
+    const hidden = !!s.fishing;
+    const safe = hidden || protectedAt(s, p);
     for (const [i, b] of s.enemies.entries()){
+        if (hidden) {
+            b.attack = 0;
+            b.chase = 0;
+            b.tongue = 0;
+            b.retreat = 0;
+        }
         repel(s, b);
         const d = dist(p, b);
         if (d > 950) continue;
         const den = w.spawns[i];
         if (b.frog) {
             const sees = stride > .001 && !safe && d < 245 && b.retreat <= t && !protectedAt(s, b);
-            if (!sees && (b.attack > 0 || b.chase > t || !stride && d < 192 && b.retreat <= t)) {
+            if (!hidden && !sees && (b.attack > 0 || b.chase > t || !stride && d < 192 && b.retreat <= t)) {
                 b.attack = 0;
                 b.chase = 0;
                 b.retreat = t + 2.1;
@@ -2785,7 +2808,7 @@ function tick(s, w, input, now, dt) {
             y: den.y + Math.sin(theta) * 112
         });
         let speed = lure ? 186 : active ? 134 : 49;
-        if (pushed || !lure && t < b.rest) {
+        if (pushed || !hidden && !lure && t < b.rest) {
             const source = s.lights.find((f)=>dist(b, f) <= FIRE) || s.shelters.find((f)=>dist(b, f) <= 98) || (dist(b, home) <= HOME ? home : p);
             dest = {
                 x: b.x + (b.x - source.x || .01),
@@ -6656,7 +6679,7 @@ class Controls {
         const cast = document.querySelector('#throw');
         const use = document.querySelector('#use');
         addEventListener('keydown', (e)=>{
-            if (e.target instanceof HTMLInputElement) return;
+            if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
             unlock();
             if ([
                 'Escape',
@@ -9248,11 +9271,11 @@ function equip(p, item) {
         ]
     };
 }
-function loadout(p, daily, peaceful) {
-    return daily || peaceful ? [] : p.equipped.slice();
+function loadout(p, _daily, peaceful) {
+    return peaceful ? [] : p.equipped.slice();
 }
 function consume(p, item, runId) {
-    if (!runId || runId.startsWith('d:') || !isGear(item) || !p.stock[item] || !p.equipped.includes(item)) return p;
+    if (!runId || !isGear(item) || !p.stock[item] || !p.equipped.includes(item)) return p;
     const key = receiptKey(runId), bit = 1 << item;
     if (p.ledger[key] & (bit | paid)) return p;
     const stock = p.stock.slice();
@@ -9287,10 +9310,11 @@ const costs = [
     850,
     1200
 ];
+const rescuePrice = 900;
 function purchase(p, id) {
-    if (id === 8) return p.weekly < 450 ? p : {
+    if (id === 8) return p.weekly < rescuePrice ? p : {
         ...p,
-        weekly: p.weekly - 450,
+        weekly: p.weekly - rescuePrice,
         kits: p.kits + 1
     };
     if (!costs[id] || p.furniture.includes(id) || p.balance < costs[id]) return p;
@@ -9388,7 +9412,7 @@ function collect(p, id) {
     };
 }
 
-return {purchase,furnishings,costs,progress,today,signIn,buy,buySkin,wear,equip,toggleDecor,gearPrices,gearNames,decorDays,slots,skinPrice,weekly,tasks,orders,complete,collect,credit,loadout,consume};})();
+return {rescuePrice,purchase,furnishings,costs,progress,today,signIn,buy,buySkin,wear,equip,toggleDecor,gearPrices,gearNames,decorDays,slots,skinPrice,weekly,tasks,orders,complete,collect,credit,loadout,consume};})();
 modules.history=(()=>{
 const perMode = 30;
 function readRun(value) {
@@ -9449,12 +9473,12 @@ function rankList(data, daily) {
     });
 }
 
-return {recordRun,rankList};})();
+return {history,recordRun,rankList};})();
 modules.market=(()=>{
 const { local, put, now }=modules.storage;
 const { hero, gear }=modules.sprites;
 const { reward }=modules.gifts;
-const { purchase, furnishings, costs, progress, today, signIn, buy, buySkin, wear, equip, toggleDecor, gearPrices, gearNames, decorDays, slots, skinPrice }=modules.progress;
+const { rescuePrice, purchase, furnishings, costs, progress, today, signIn, buy, buySkin, wear, equip, toggleDecor, gearPrices, gearNames, decorDays, slots, skinPrice }=modules.progress;
 const outfits = [
     '赤松兜帽',
     '鹿角守林人',
@@ -9555,9 +9579,9 @@ function market(key, panel, dialog, flash) {
         const illustration = (id)=>'<svg viewBox="0 0 176 164" aria-hidden="true"><g stroke="#071019" stroke-linejoin="round" stroke-linecap="round" stroke-width="7">' + designs[id - 4] + '</g><path fill="#fff5d0" d="M146 8l4 17 14 4-14 4-4 16-4-16-15-4 15-4Z"/></svg>';
         const card = (pic, title, hint, key, price, stock, owned = false)=>{
             const short = (stock == null ? a.balance : a.weekly) < price;
-            return '<div>' + pic + '<b>' + title + '</b><small>' + hint + '</small><span class="price' + (short && !owned ? ' short' : '') + '">' + price + ' 分</span>' + btn(key, '兑换', true, short || owned) + '<small>' + (stock != null ? '库存 × ' + stock : owned ? '已拥有' : '未拥有') + '</small></div>';
+            return '<div>' + pic + '<b>' + title + '</b><small>' + hint + '</small><span class="price' + (short && !owned ? ' short' : '') + '">' + price + ' 分</span>' + btn(key, '兑换', true, short || owned) + '<small>' + ('已拥有 × ' + (stock ?? Number(owned))) + '</small></div>';
         };
-        body = '<p class="balance">周积分 <strong>' + a.weekly + '</strong><small>周一清零 · 前三种道具仅限练习</small></p><div class="wares">' + gearPrices.map((price, i)=>card(art(i), gearNames[i], hints[i], 'buy' + i, price, a.stock[i])).join('') + card(illustration(8), '双人救援包', '倒地超过 30 秒后救起队友', 'goods8', 450, a.kits) + '</div>' + '<p class="balance">总积分 <strong>' + a.balance + '</strong><small>木屋家具 · 永久拥有</small></p><div class="wares">' + [
+        body = '<p class="balance">周积分 <strong>' + a.weekly + '</strong><small>周一清零 · 救援包用于双人模式</small></p><div class="wares">' + gearPrices.map((price, i)=>card(art(i), gearNames[i], hints[i], 'buy' + i, price, a.stock[i])).join('') + card(illustration(8), '双人救援包', '倒地超过 30 秒后救起队友', 'goods8', rescuePrice, a.kits) + '</div>' + '<p class="balance">总积分 <strong>' + a.balance + '</strong><small>木屋家具 · 永久拥有</small></p><div class="wares">' + [
             4,
             5,
             6,
@@ -9599,7 +9623,7 @@ function market(key, panel, dialog, flash) {
             const n = a.equipped.indexOf(i);
             return `<div class="${n >= 0 ? 'chosen' : ''}">${art(i)}<b>${name} × ${a.stock[i]}</b><small>${hints[i]}</small>${btn('equip' + i, n >= 0 ? '取下 ' + (n + 1) : '携带', n >= 0, !a.stock[i])}</div>`;
         }).join('')}</div>
-      <div class="actions">${ready ? btn('depart', '出发', true) : ''}<small>限练习模式 · 点左上角图标或按 1 / 2 / 3 使用，复活叶倒下时选用。</small></div>`;
+      <div class="actions">${ready ? btn('depart', '出发', true) : ''}<small>每日挑战和练习模式可用 · 点左上角图标或按 1 / 2 / 3 使用，复活叶倒下时选用。</small></div>`;
     }
     dialog(page, ready ? '整装出发' : titles[tabs.indexOf(page)], nav + body);
     for (const cv of document.querySelectorAll('#sheet canvas')){
@@ -10464,7 +10488,7 @@ modules.main=(()=>{
 const { overview, house }=modules.lodge;
 const { names, generate, generateV7, generateV5, generateV2, generateLegacy, seeds, lands, dist, FIRE, groundValue }=modules.map;
 const { carriedBirds, nearby, tick, initial, finish, setPause, fieldState, useGear }=modules.rules;
-const { weekly, tasks, orders, complete, collect, credit, loadout, consume, today }=modules.progress;
+const { progress, weekly, tasks, orders, complete, collect, credit, loadout, consume, today }=modules.progress;
 const { profile, saveProfile, market }=modules.market;
 const { Gallery, remember }=modules.gallery;
 const { Renderer, clock }=modules.render;
@@ -10472,7 +10496,7 @@ const { drawMap }=modules.atlas;
 const { Controls }=modules.input;
 const { Soundscape }=modules.audio;
 const { cover }=modules.cover;
-const { recordRun, rankList }=modules.history;
+const { history, recordRun, rankList }=modules.history;
 const { api, put, local, current, persist, now }=modules.storage;
 const $ = (selector)=>document.querySelector(selector);
 const title = $('#title'), modal = $('#modal'), sheet = $('#sheet'), touch = $('#touch');
@@ -10494,6 +10518,32 @@ const camp = 'https://campfire-duo-567.evenblossom3.chatgpt.site';
 const remotePage = !!document.querySelector('#fileMode');
 const crossSite = remotePage && location.origin !== camp;
 let bridge, checked = false, requestId = 0;
+let relay = null;
+function openRelay() {
+    if (relay && !relay.closed) relay.close();
+    relay = window.open(camp + '/connect', '_blank', 'popup,width=420,height=280');
+    if (!relay) {
+        flash('浏览器阻止了新窗口，请允许弹窗或选择存档迁移');
+        return;
+    }
+    checked = false;
+    dialog('connecting', '连接联机窗口', '<p>请保留新窗口并回到此页。连接成功后会自动显示双人大厅。</p>' + button('duo', '返回'));
+    const ref = relay;
+    setTimeout(()=>{
+        if (relay === ref && panel === 'connecting') {
+            relay = null;
+            networkFailure(Error('无法连接双人营地'));
+        }
+    }, 20000);
+}
+window.addEventListener('message', (e)=>{
+    if (e.origin !== camp || !relay || e.source !== relay || e.data?.ready !== true) return;
+    checked = true;
+    if (panel === 'connecting') {
+        duoLobby();
+        flash('联机窗口已连接，请保持打开');
+    }
+});
 async function direct(body) {
     const controller = new AbortController(), timer = setTimeout(()=>controller.abort(), body.op === 'board' ? 6000 : 12000);
     try {
@@ -10513,22 +10563,30 @@ async function direct(body) {
 }
 function viaFrame(body) {
     return new Promise((resolve, reject)=>{
-        const id = ++requestId;
+        const id = ++requestId, win = relay && !relay.closed ? relay : null;
         const finish = (data)=>{
             clearTimeout(timer);
             window.removeEventListener('message', receive);
             if (data) resolve(data);
             else {
+                if (win) relay = null;
                 bridge?.remove();
                 bridge = undefined;
                 reject(Error('无法连接双人营地'));
             }
         };
         function receive(e) {
-            if (e.origin === camp && e.source === bridge?.contentWindow && e.data?.id === id) finish(e.data.result);
+            if (e.origin === camp && e.source === (win || bridge?.contentWindow) && e.data?.id === id) finish(e.data.result);
         }
         const timer = setTimeout(()=>finish(), body.op === 'board' ? 6500 : 12000);
         window.addEventListener('message', receive);
+        if (win) {
+            win.postMessage({
+                id,
+                body
+            }, camp);
+            return;
+        }
         const send = ()=>bridge?.contentWindow?.postMessage({
                 id,
                 body
@@ -10547,6 +10605,10 @@ async function sendDuo(body) {
     if (location.protocol === 'file:') throw Error('双人模式请用在线试玩链接打开');
     let data;
     try {
+        if (relay?.closed) {
+            relay = null;
+            checked = false;
+        }
         if (crossSite && !checked) {
             try {
                 data = await direct({
@@ -10560,7 +10622,7 @@ async function sendDuo(body) {
             checked = true;
             if (body.op !== 'board') data = null;
         }
-        if (!data) data = await (bridge ? viaFrame(body) : direct(body));
+        if (!data) data = await (bridge || relay && !relay.closed ? viaFrame(body) : direct(body));
     } catch  {
         checked = false;
         throw Error('无法连接双人营地');
@@ -10575,14 +10637,140 @@ function networkFailure(e) {
         flash(msg);
         return;
     }
-    dialog('duoError', '双人营地未连接', '<p>网络超时或浏览器限制了连接。请重试，或在系统浏览器中打开联机专页。</p>' + '<div class="actions">' + button('duo', '返回重试', true) + (crossSite ? '<a class="btn" href="' + camp + '/play" target="_blank" rel="noopener">联机专页</a>' : '') + '</div>' + (crossSite ? '<p class="small">专页和这里可进入同一房间。积分、背包和存档按网址分开保存。</p>' : ''));
+    dialog('duoError', '双人营地未连接', '<p>连接超时。可打开联机窗口并返回本页继续，或迁移存档到联机专页。</p>' + '<div class="actions">' + button('duo', '返回重试', true) + (crossSite ? button('relay', '联机窗口') + '<a class="btn" href="' + camp + '/play" target="_blank" rel="noopener">联机专页</a>' : '') + '</div>' + (crossSite ? '<p class="small">专页共用房间和排行榜。</p>' + button('transfer', '存档迁移') : ' '));
+}
+const homePage = 'https://michelledxt567-cpu.github.io/beyond-the-campfire/';
+const portableKeys = [
+    'progress',
+    'album',
+    'history',
+    'floor',
+    'decor',
+    'best',
+    'solo.best',
+    'solo.name',
+    'duoName'
+];
+function snapshot() {
+    return Object.fromEntries(portableKeys.map((k)=>[
+            k,
+            local(k, null)
+        ]));
+}
+function encodeSave() {
+    const data = snapshot();
+    data.progress = {
+        ...profile(),
+        usedKits: {}
+    };
+    const bytes = new TextEncoder().encode(JSON.stringify({
+        version: 1,
+        data
+    }));
+    let raw = '';
+    for (const n of bytes)raw += String.fromCharCode(n);
+    return 'BF1-' + btoa(raw);
+}
+function parseSave(code) {
+    if (!code.startsWith('BF1-') || code.length > 2000000) throw Error();
+    const obj = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(code.slice(4)), (c)=>c.charCodeAt(0))));
+    const d = obj.data;
+    if (obj.version !== 1 || !d || !portableKeys.every((k)=>Object.prototype.hasOwnProperty.call(d, k))) throw Error();
+    const p = progress(d.progress, now());
+    p.usedKits = {};
+    const ints = (v, max)=>Array.isArray(v) ? v.filter((n)=>Number.isInteger(n) && n >= 0 && n < max) : [];
+    p.orders = {
+        date: today(now()),
+        taken: ints(p.orders.taken, 7),
+        done: ints(p.orders.done, 7)
+    };
+    const seen = Array.from(new Set(ints(d.album?.seen, names.length)));
+    const slots = Array.from({
+        length: 6
+    }, (_, i)=>seen.includes(d.album?.slots?.[i]) ? d.album.slots[i] : -1);
+    const score = (n)=>Number.isSafeInteger(n) && n >= 0 ? n : 0;
+    const clean = {
+        progress: p,
+        album: {
+            seen,
+            slots
+        },
+        history: history(d.history),
+        best: score(d.best),
+        decor: score(d.decor) % 3,
+        'solo.best': score(d['solo.best']),
+        'solo.name': String(d['solo.name'] || '夜行者').slice(0, 12),
+        duoName: String(d.duoName || '').slice(0, 8),
+        floor: Array.isArray(d.floor) ? d.floor.slice(0, 12).map((n)=>Number.isInteger(n) && n >= -1 && n <= 478868 ? n : null) : []
+    };
+    return clean;
+}
+let incoming = null;
+function transferMenu() {
+    incoming = null;
+    dialog('transfer', '存档迁移', '<p>复制积分、行囊、签到、皮肤、家具、收藏和单局记录。当前对局与每日场次留在原网页。</p>' + '<div class="actions">' + button('carry', crossSite ? '带存档去联机专页' : '带存档回原网页', true) + button('copySave', '复制存档码') + '</div>' + '<p class="small">换设备时，在新设备的双人模式里打开存档迁移，粘贴存档码。请勿公开分享。</p>' + '<textarea id="saveCode" aria-label="存档码" placeholder="在这里粘贴存档码"></textarea><div class="actions">' + button('previewSave', '预览导入') + (local('backup', null) ? button('restoreSave', '恢复上次备份') : '') + button('duo', '返回') + '</div>');
+}
+function previewSave(code) {
+    try {
+        incoming = parseSave(code);
+    } catch  {
+        transferMenu();
+        flash('存档码无效或不完整');
+        return;
+    }
+    const summary = (p)=>p.balance + ' 总积分 · ' + p.weekly + ' 周积分 · 签到 ' + p.days + ' 天';
+    dialog('confirmSave', '确认迁移', '<p>本页　' + summary(profile()) + '</p><p>导入　' + summary(incoming.progress) + '</p>' + '<p class="small">导入会替换本页长期进度，并保留一份导入前的备份。两页今后的进度独立。</p><div class="actions">' + button('applySave', '备份并导入', true) + button('transfer', '取消') + '</div>');
+}
+async function transferAction(key) {
+    if (key === 'transfer') {
+        transferMenu();
+        return;
+    }
+    if (key === 'carry') {
+        const target = crossSite ? camp + '/play' : homePage;
+        location.assign(target + '#save=' + encodeSave());
+        return;
+    }
+    if (key === 'restoreSave') {
+        previewSave(local('backup', ''));
+        return;
+    }
+    if (key === 'applySave' && incoming && panel === 'confirmSave') {
+        const prefix = 'forest.v1.', before = snapshot();
+        try {
+            localStorage.setItem(prefix + 'backup', JSON.stringify(encodeSave()));
+            for (const k of portableKeys)localStorage.setItem(prefix + k, JSON.stringify(incoming[k]));
+        } catch  {
+            try {
+                for (const k of portableKeys)localStorage.setItem(prefix + k, JSON.stringify(before[k]));
+            } catch  {}
+            flash('保存失败，请检查浏览器存储空间');
+            return;
+        }
+        location.reload();
+        return;
+    }
+    const field = $('#saveCode');
+    if (key === 'previewSave') {
+        previewSave(field.value.trim());
+        return;
+    }
+    field.value = encodeSave();
+    field.focus();
+    field.select();
+    try {
+        await navigator.clipboard.writeText(field.value);
+        flash('已复制存档码');
+    } catch  {
+        flash('请长按文本框复制存档码');
+    }
 }
 function duoLobby() {
     if (location.protocol === 'file:') {
         dialog('duo', '双人模式', '<p>双人营地需要联网。请在浏览器打开网页版进入双人模式。</p><a style="color:#ffd888" href="https://michelledxt567-cpu.github.io/beyond-the-campfire/">打开在线试玩</a>');
         return;
     }
-    dialog('duo', '双人模式', '<p>两人共用一张地图，首位玩家离屋后开始计时。两人都撤离才能上榜。</p>' + '<label class="duoIdentity">游戏昵称<input id="duoName" maxlength="8" placeholder="巡山人" value="' + esc(local('duoName', '')) + '"><small>昵称和得分将在榜单公开</small></label>' + '<div class="duoPair">' + button('host', icon('cabin') + '创建房间', true) + button('queue', icon('fire') + '在线匹配') + '</div>' + '<div class="duoPair"><input id="duoCode" aria-label="六位房间号" inputmode="numeric" maxlength="6" placeholder="输入六位房间号">' + button('join', '加入房间' + icon('arrow')) + '</div>' + '<div class="duoFoot">' + button('duoRank', icon('board') + '双人排行榜') + '<small>倒地后 <strong>30 秒</strong> 内可免费救援，超时需救援包。</small></div>');
+    dialog('duo', '双人模式', '<p>两人共用一张地图，首位玩家离屋后开始计时。两人都撤离才能上榜。</p>' + '<label class="duoIdentity">游戏昵称<input id="duoName" maxlength="8" placeholder="巡山人" value="' + esc(local('duoName', '')) + '"><small>昵称和得分将在榜单公开</small></label>' + '<div class="duoPair">' + button('host', icon('cabin') + '创建房间', true) + button('queue', icon('fire') + '在线匹配') + '</div>' + '<div class="duoPair"><input id="duoCode" aria-label="六位房间号" inputmode="numeric" maxlength="6" placeholder="输入六位房间号">' + button('join', '加入房间' + icon('arrow')) + '</div>' + '<div class="duoFoot">' + button('duoRank', icon('board') + '双人排行榜') + '<small>倒地后 <strong>30 秒</strong> 内可免费救援。</small></div>' + (remotePage ? '<div class="duoPair transferRow">' + (crossSite ? button('relay', relay && !relay.closed ? '联机窗口已连接' : '联机窗口', false, !!relay && !relay.closed) : '') + button('transfer', '存档迁移') + '</div>' : ''));
 }
 async function teamMenu(key) {
     if (key === 'duo') {
@@ -10692,7 +10880,7 @@ function showAid() {
     const m = game?.save.mate;
     if (!m?.down) return;
     const free = m.free > 0, kits = profile().kits;
-    dialog('aid', free ? '队友倒地' : '队友背包', '<p>' + (free ? '剩余 <span id="aidSeconds">' + Math.ceil(m.free) + '</span> 秒可免费救援。' : '免费救援已结束。救援包库存 × ' + kits) + '</p>' + (!m.end ? '<div class="actions">' + button('helpMate', free ? '立即扶起' : '使用救援包', true, !free && !kits) + '</div>' : '<p>队友已放弃本局。</p>') + (!free ? m.bag.length ? '<p>本局只能带走一件，物品会从队友背包移除。</p><div class="actions">' + m.bag.map((key)=>button('take-' + key, aidName(key))).join('') + '</div>' : '<p>没有可带走的物品。</p>' : '') + '<div class="actions">' + button('close', '返回') + '</div>');
+    dialog('aid', free ? '队友倒地' : '队友背包', '<p>' + (free ? '剩余 <span id="aidSeconds">' + Math.ceil(m.free) + '</span> 秒可免费救援。' : '免费救援已结束。救援包已拥有 × ' + kits) + '</p>' + (!m.end ? '<div class="actions">' + button('helpMate', free ? '立即扶起' : '使用救援包', true, !free && !kits) + '</div>' : '<p>队友已放弃本局。</p>') + (!free ? m.bag.length ? '<p>本局只能带走一件，物品会从队友背包移除。</p><div class="actions">' + m.bag.map((key)=>button('take-' + key, aidName(key))).join('') + '</div>' : '<p>没有可带走的物品。</p>' : '') + '<div class="actions">' + button('close', '返回') + '</div>');
 }
 function applyTeamEvents(s, d) {
     if (d.life > s.rescues && !s.result) {
@@ -10997,10 +11185,8 @@ function openGame(match, started = false) {
     }
     const d = match.daily;
     if (s.fishing) s.fishing.width = .1225;
-    if (d) {
-        s.runId = 'd:' + d.date + ':' + d.slot;
-        s.pack = [];
-    } else if (!s.runId) s.runId = 'p:' + now() + ':' + Math.random().toString(36).slice(2);
+    if (d) s.runId = 'd:' + d.date + ':' + d.slot;
+    else if (!s.runId) s.runId = 'p:' + now() + ':' + Math.random().toString(36).slice(2);
     s.skin = profile().skin;
     remember(s.collected.map((id)=>w.items[id].kind));
     returnTo = '';
@@ -11013,9 +11199,10 @@ function openGame(match, started = false) {
         pauseMenu();
     }
 }
-let nextSeed = 0;
+let nextSeed = 0, nextDaily = '';
 function practice(seed, peaceful = false, ready = false) {
     if (game?.save.result) leave();
+    nextDaily = '';
     const previous = local('lastSeed', 0), pool = seeds.filter((n)=>n !== previous);
     nextSeed = seed && seeds.includes(seed) ? seed : pool[Math.floor(Math.random() * pool.length)];
     const p = profile();
@@ -11033,7 +11220,7 @@ function practice(seed, peaceful = false, ready = false) {
     });
 }
 function activate(item) {
-    if (!game || game.daily) return;
+    if (!game || team) return;
     const s = game.save;
     if (!s.pack.includes(item) || s.spent.includes(item)) return;
     const p = profile(), after = consume(p, item, s.runId);
@@ -11194,7 +11381,7 @@ function guide() {
     <p><b>黏蛙盯上你时，立刻停下。</b>被圆舌黏住会减速一半，持续 5 秒。每张图有 3 只野鸡，抓到后 40 秒内到营火边烤熟，恢复 1 血。留意左上角的进度圈。</p>
     <p><b>池边钓鱼</b>　靠近木板凳${controls.touch ? '点手掌' : '按 E'}下竿。浮漂下沉后，指针进入金色区时${controls.touch ? '点校准条或手掌' : '按 E、空格或点校准条'}收竿。校准失败后需等 60 秒，提前移动可收线。每池只能成功收竿一次，可能获得鲜鱼或 10 分物资，鲜鱼只留本局。在营火旁烤鱼恢复半格生命。</p>
     <div class="small">每张图有两个增益宝箱，开箱获得 25 秒加速、无声脚步或寻物指引。留意苔径上的紫红毒草，踩中会失去半格生命。若同时带着野鸡和鱼，营火边还可以${controls.touch ? '点「烤鱼」' : '按 F 烤鱼'}。</div>
-    <div class="small">山路图只记录亲眼看过的路，苔径交叉处可以转向。探索过的井会标在图上，找到黄色入口后只能跳一次。练习前在行囊中选道具，点左上角图标或按数字键使用。积分、签到和收藏保存在此浏览器。</div>
+    <div class="small">山路图只记录亲眼看过的路，苔径交叉处可以转向。探索过的井会标在图上，找到黄色入口后只能跳一次。每日挑战或练习前在行囊中选道具，点左上角图标或按数字键使用。积分、签到和收藏保存在此浏览器。</div>
     <hr><b>演示山路</b>　<small>随时重试，不计入每日成绩</small>
     <div class="actions">${button('seedA', '连火径 · 314159', true)}${button('seedB', '回声径 · 271828')}${button('custom', '输入种子')}</div>`);
 }
@@ -11327,6 +11514,21 @@ async function changePause(paused) {
     }
 }
 async function go(key) {
+    if (!game && remotePage && [
+        'transfer',
+        'carry',
+        'restoreSave',
+        'applySave',
+        'previewSave',
+        'copySave'
+    ].includes(key)) {
+        await transferAction(key);
+        return;
+    }
+    if (!game && crossSite && key === 'relay') {
+        openRelay();
+        return;
+    }
     if (key === 'weekAgain') {
         leave();
         special();
@@ -11442,9 +11644,14 @@ async function go(key) {
         }
         return;
     }
-    if (!game && key === 'depart' && panel === 'ready') {
-        practice(nextSeed, false, true);
-        return;
+    const departing = !game && key === 'depart' && panel === 'ready';
+    if (departing) {
+        if (!nextDaily) {
+            practice(nextSeed, false, true);
+            return;
+        }
+        key = nextDaily;
+        nextDaily = '';
     }
     if (!game && key.startsWith('select') && panel === 'custom') {
         $('#seed').value = key.slice(6);
@@ -11559,6 +11766,11 @@ async function go(key) {
             date: day.date,
             slot
         };
+        if (!departing && day.rounds[slot - 1].status === 'ready' && profile().stock.some((n)=>n > 0)) {
+            nextDaily = key;
+            market('ready', panel, dialog, flash);
+            return;
+        }
         dialog('busy', '每日挑战', '<p>连接木屋…</p>', false);
         try {
             const d = day.rounds[slot - 1].status === 'ready' ? await api('reserve', daily) : await api();
@@ -11568,6 +11780,7 @@ async function go(key) {
                 'running'
             ].includes(r.status)) throw new Error('场次已结束');
             const save = r.save ?? initial(generate(r.seed));
+            if (!r.save) save.pack = loadout(profile(), true, false);
             if (r.startedAt) alignClock({
                 daily,
                 save
@@ -11842,7 +12055,12 @@ document.addEventListener('WeixinJSBridgeReady', startSound);
 if (!current()) startSound();
 void boot();
 requestAnimationFrame(frame);
-if (location.origin === camp && !current()) duoLobby();
+if (remotePage && location.hash.startsWith('#save=')) {
+    const code = location.hash.slice(6);
+    window.history.replaceState(null, '', location.pathname + location.search);
+    if (!current()) previewSave(code);
+    else flash('请先结束本页对局，再迁移存档');
+} else if (location.origin === camp && !current()) duoLobby();
 
 return {};})();
 document.getElementById('fileHelp').remove();})();</script>
