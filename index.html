@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05101c">
-<title>林火之外 · v0.8</title>
+<title>林火之外 · v0.8.1</title>
 <style>*{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 :root{color-scheme:dark;--cream:#f9edce;--amber:#ffb053;--gold:#cfab70;--dim:#a7bec4;--font:"KaiTi","STKaiti","Kaiti SC","FangSong","SimSun",serif;--size:min(1vw,1.81vh)}
 body{background:#040e19;color:var(--cream);margin:0;overflow:hidden;font-family:"Microsoft YaHei","PingFang SC",sans-serif}
@@ -337,28 +337,9 @@ nav{width:77%;gap:calc(var(--size)*1.02);margin-top:calc(var(--size)*4.15)}
 
 
 nav{margin-top:calc(var(--size)*2.6);gap:calc(var(--size)*.86)}
-#sheet[data-panel=duo] input{width:10em;max-width:42%} #sheet[data-panel=duo] .actions{margin-top:.7em}
-
-#sheet[data-panel=duo],#sheet[data-panel=waiting],#sheet[data-panel=duoRank]{width:min(91vw,37em)}
-#sheet[data-panel=duo] .actions{display:flex;align-items:center;gap:.75em}
-#sheet[data-panel=duo] .actions>*{flex:1;min-width:0}
-#sheet[data-panel=duo] input{max-width:100%;width:14em}
-#sheet[data-panel=duo] #duoCode{flex:1;width:auto;max-width:50%}
-#sheet[data-panel=duo] p.small{border-top:1px dashed #ab885780;padding-top:.8em}
 #sheet .ranktabs{flex-wrap:wrap}
 body:has(#title[hidden]) #flash{top:23%;max-width:60vw}
 
-#sheet:is([data-panel=duo],[data-panel=waiting],[data-panel=aid],[data-panel=duoRank]) button{
-  --rough:polygon(0 6%,98.5% 0,100% 94%,1.5% 100%);
-  border-radius:0;border:0;isolation:isolate;filter:drop-shadow(2px 3px 0 #070c12);font-weight:800
-}
-#sheet:is([data-panel=duo],[data-panel=waiting],[data-panel=aid],[data-panel=duoRank]) button:nth-child(even){--rough:polygon(2% 0,100% 6%,98% 100%,0 95%)}
-#sheet:is([data-panel=duo],[data-panel=waiting],[data-panel=aid],[data-panel=duoRank]) button:before,
-#sheet:is([data-panel=duo],[data-panel=waiting],[data-panel=aid],[data-panel=duoRank]) button:after{content:'';position:absolute;clip-path:var(--rough);inset:-3px;background:#e6b66a;z-index:-2;mask-image:none}
-#sheet:is([data-panel=duo],[data-panel=waiting],[data-panel=aid],[data-panel=duoRank]) button:after{inset:1px 2px;background:#102230;z-index:-1}
-#sheet[data-panel=duo] .btn.hot:after{background:#ffc556}
-#sheet[data-panel=duo] .close{background:none}
-#sheet[data-panel=duo] .actions{gap:1em;margin-top:1em}
 #sheet:is([data-panel=floor],[data-panel=visit]){width:min(96vw,172vh);padding:1.35em 1.7em;font-size:clamp(11px,2.22vh,19px)}
 .floorWrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,1fr);gap:1em}
 #floor{width:100%;cursor:pointer;border:3px solid #281915;touch-action:manipulation}
@@ -372,7 +353,49 @@ body:has(#title[hidden]) #flash{top:23%;max-width:60vw}
 #sheet[data-panel=shop] .actions{flex-wrap:wrap}
 #sheet[data-panel=tasks] .row{display:flex;align-items:center}
 
-#floorList button{padding:.36em .1em} #sheet[data-panel=duo] .btn.hot:before{background:#462819} #sheet[data-panel=duo] .btn.hot:after{background:linear-gradient(105deg,#ffd573,#efac43)}
+#floorList button{padding:.36em .1em}
+#sheet:is([data-panel=duo],[data-panel=waiting],[data-panel=duoRank],[data-panel=aid],[data-panel=teamMenu]){
+  --slant:polygon(0 6%,98% 0,100% 96%,2.5% 100%);
+  width:min(91vw,44em);padding:2.05em 2.7em
+}
+#sheet:is([data-panel=duo],[data-panel=waiting],[data-panel=duoRank],[data-panel=aid],[data-panel=teamMenu]) .btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.55em;
+  font-weight:800;color:#ffedca;text-shadow:1px 2px #030910;
+  min-height:2.7em;filter:drop-shadow(0 2px 0 #020910)
+}
+#sheet:is([data-panel=duo],[data-panel=waiting],[data-panel=duoRank],[data-panel=aid],[data-panel=teamMenu]) .btn:before{
+  inset:-2px -3px;clip-path:var(--slant);background:#020910
+}
+#sheet:is([data-panel=duo],[data-panel=waiting],[data-panel=duoRank],[data-panel=aid],[data-panel=teamMenu]) .btn:after{
+  inset:1px 0;clip-path:var(--slant);mask:none;
+  background:repeating-linear-gradient(119deg,transparent 0 6px,#b47a3224 6px 7px),linear-gradient(105deg,#314756,#142a38)
+}
+#sheet:is([data-panel=duo],[data-panel=waiting],[data-panel=duoRank],[data-panel=aid],[data-panel=teamMenu]) .btn.hot{color:#2a1904;text-shadow:none}
+#sheet:is([data-panel=duo],[data-panel=waiting],[data-panel=duoRank],[data-panel=aid],[data-panel=teamMenu]) .btn.hot:after{
+  background:linear-gradient(177deg,#fff09c 0 6%,#ffdf72 9%,#ffd452 85%,#e69324 90%)
+}
+#sheet[data-panel=duo] .btn:hover{filter:brightness(1.12) drop-shadow(0 2px #020910)}
+#sheet[data-panel=duo] .btn:active{transform:translateY(2px)}
+#sheet[data-panel=duo] .btn svg{width:1.35em;height:1.35em;stroke-width:2.4}
+#sheet[data-panel=duo] .btn:not(.hot) svg{color:#ffcf6a}
+#sheet[data-panel=duo] .close{border-radius:50%}
+.duoIdentity,.duoFoot{display:flex;align-items:center;gap:1.15em}
+.duoIdentity{margin:1.1em 0;font-weight:bold}
+.duoIdentity small{margin-left:auto;font-weight:400}
+.duoPair{display:grid;grid-template-columns:1fr 1fr;gap:1em;margin:1.05em 0}
+#sheet[data-panel=duo] .duoPair .btn{font-size:1.13em;min-height:2.9em}
+#sheet[data-panel=duo] input{outline:none;border:2px solid #030b12;box-shadow:inset 0 -2px #52646a;background:#071721;color:#ffedca;padding:.62em .9em;max-width:100%;min-width:0}
+#sheet[data-panel=duo] input::placeholder{color:#a6baba}
+#sheet[data-panel=duo] input:focus{box-shadow:inset 0 -2px #ffd571}
+#sheet[data-panel=duo] #duoCode{width:100%;text-align:center;letter-spacing:.1em}
+.duoFoot{margin-top:1.25em;padding-top:1.1em;border-top:1px solid #637d865e}
+.duoFoot small{line-height:1.55}
+@media(max-height:540px){
+  #sheet[data-panel=duo]{font-size:clamp(11px,3.28vh,15px);padding:1.6em 2.4em}
+  #sheet[data-panel=duo] h2{font-size:1.95em}
+  .duoPair,.duoIdentity{margin:.88em 0}
+  .duoFoot{margin-top:1em;padding-top:.85em}
+}
 #fileMode{position:absolute;bottom:2vh;left:3vw;font-size:clamp(11px,1vw,17px);color:#e8d3a9;background:#06131ecc;padding:.25em .65em}#fileHelp{position:fixed;inset:0;color:#ffe6ba;background:#081827f5;display:grid;place-content:center;padding:8vw;line-height:1.8;z-index:50}</style>
 </head>
 <body>
@@ -9909,7 +9932,7 @@ function duoLobby() {
         dialog('duo', '双人模式', '<p>双人营地需要联网。请在浏览器打开网页版进入双人模式。</p><a style="color:#ffd888" href="https://michelledxt567-cpu.github.io/beyond-the-campfire/">打开在线试玩</a>');
         return;
     }
-    dialog('duo', '双人模式', '<p>两人共用一张图。第一人离屋后开始计时，双方都撤离才计入双人榜。</p>' + '<p>昵称　<input id="duoName" maxlength="8" placeholder="巡山人" value="' + esc(local('duoName', '')) + '"></p>' + '<div class="actions">' + button('host', '创建房间', true) + button('queue', '在线匹配') + '</div>' + '<div class="actions"><input id="duoCode" inputmode="numeric" maxlength="6" placeholder="六位房间号">' + button('join', '加入房间') + '</div>' + '<div class="actions">' + button('duoRank', '双人排行榜') + '</div><p class="small">仅填写游戏昵称。榜单公开昵称和分数。倒地 30 秒内免费救援，超时需救援包。</p>');
+    dialog('duo', '双人模式', '<p>两人共用一张地图，首位玩家离屋后开始计时。两人都撤离才能上榜。</p>' + '<label class="duoIdentity">游戏昵称<input id="duoName" maxlength="8" placeholder="巡山人" value="' + esc(local('duoName', '')) + '"><small>昵称和得分将在榜单公开</small></label>' + '<div class="duoPair">' + button('host', icon('cabin') + '创建房间', true) + button('queue', icon('fire') + '在线匹配') + '</div>' + '<div class="duoPair"><input id="duoCode" aria-label="六位房间号" inputmode="numeric" maxlength="6" placeholder="输入六位房间号">' + button('join', '加入房间' + icon('arrow')) + '</div>' + '<div class="duoFoot">' + button('duoRank', icon('board') + '双人排行榜') + '<small>倒地后 <strong>30 秒</strong> 内可免费救援，超时需救援包。</small></div>');
 }
 async function teamMenu(key) {
     if (key === 'duo') {

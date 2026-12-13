@@ -1,4 +1,4 @@
-# 林火之外 · v0.8
+# 林火之外 · v0.8.1
 
 [横屏试玩](https://michelledxt567-cpu.github.io/beyond-the-campfire/) · [完整源码](./game-source.zip)
 
