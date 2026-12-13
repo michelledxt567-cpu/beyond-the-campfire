@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05101c">
-<title>林火之外 · v0.8.1</title>
+<title>林火之外 · v0.9.0</title>
 <style>*{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 :root{color-scheme:dark;--cream:#f9edce;--amber:#ffb053;--gold:#cfab70;--dim:#a7bec4;--font:"KaiTi","STKaiti","Kaiti SC","FangSong","SimSun",serif;--size:min(1vw,1.81vh)}
 body{background:#040e19;color:var(--cream);margin:0;overflow:hidden;font-family:"Microsoft YaHei","PingFang SC",sans-serif}
@@ -396,6 +396,45 @@ body:has(#title[hidden]) #flash{top:23%;max-width:60vw}
   .duoPair,.duoIdentity{margin:.88em 0}
   .duoFoot{margin-top:1em;padding-top:.85em}
 }
+
+/* Cabin and field controls */
+#title .links{position:absolute;right:max(2.3vw,env(safe-area-inset-right));top:48%;transform:translateY(-50%);display:flex;flex-direction:column;width:auto;margin:0;gap:1.6vh;font-size:clamp(11px,2.5vh,20px)}
+#title .links button{flex-direction:column;gap:.28em;width:5.4em;padding:.55em 0 .64em;background:linear-gradient(110deg,#1a3041ee,#061422ed);clip-path:polygon(0 5%,95% 0,100% 93%,4% 100%);color:#ffedcb}
+#title .links svg{width:1.85em;height:1.85em;stroke-width:2.2;color:#ffcd72}
+#title .links button:hover{background:#345261}
+#touch #use{width:3.965em;height:3.965em}
+#touch #use svg{width:2.2em;height:2.2em}
+#touch #throw{right:calc(5vw + 4.32em);bottom:20vh}
+#touch #throw svg{width:1.98em;height:1.98em}
+#frame:has([data-panel=floor],[data-panel=visit]):before,#frame:has([data-panel=floor],[data-panel=visit]):after{display:none}
+#modal:has([data-panel=floor],[data-panel=visit]){background:radial-gradient(ellipse,#42251d,#080d14 77%)}
+#sheet:is([data-panel=floor],[data-panel=visit]){
+  width:min(98vw,193vh);max-height:99vh;padding:.45em .8em;clip-path:none;background:none;box-shadow:none;border:0;outline:none;font-size:clamp(11px,2.85vh,20px)
+}
+.floorWrap{grid-template-columns:minmax(0,3.52fr) minmax(0,1fr);gap:1.15em}
+.floorWrap aside{height:min(41vw,81vh);gap:.5em}
+#floorList{max-height:none;padding:0 .2em .3em;scrollbar-width:thin}
+#floorList button{margin-bottom:.36em;padding:.58em .8em;background:linear-gradient(115deg,#354856,#142737);clip-path:polygon(0 6%,98% 0,100% 93%,2% 100%);color:#fff1c9;font-weight:bold;white-space:nowrap}
+#floorList button:nth-child(even){clip-path:polygon(2% 0,100% 5%,98% 100%,0 94%)}
+#floorList button:disabled{color:#b1bec4;opacity:.78;background:#1b2a36}
+#floorList button.chosen{color:#21100a;background:#ffd468}
+#floorHint{font-size:.95em}
+#sheet[data-panel=room]{position:relative;padding-bottom:3.35em;max-height:99vh;width:min(97vw,123vh)}
+#sheet[data-panel=room] [data-shelf-clear]{position:absolute;bottom:.4em;right:.9em;min-width:6.5em;min-height:2.5em;padding:.35em 1em}
+#sheet[data-panel=room] [data-shelf-clear]:disabled{opacity:.65}
+@media(max-height:540px) and (min-aspect-ratio:8/5){
+ #sheet[data-panel=room]{width:min(97vw,193vh);padding-bottom:.4em;grid-template-columns:73% 25%}
+ #cabinet{padding-bottom:3.1em}
+ #shelfinfo{padding-top:.4em;font-size:.93em}
+ #keepsakes{grid-template-columns:repeat(5,1fr)}
+}
+@media(max-height:350px){
+ #sheet:is([data-panel=floor],[data-panel=visit]){width:184vh;font-size:10px}
+ #title .links{font-size:10px}
+}
+
+#frame:has([data-panel=room]){filter:none}
+#sheet[data-panel=room] [data-shelf-clear]{position:fixed;right:max(2.6vw,env(safe-area-inset-right));bottom:max(3vh,env(safe-area-inset-bottom));z-index:5}
 #fileMode{position:absolute;bottom:2vh;left:3vw;font-size:clamp(11px,1vw,17px);color:#e8d3a9;background:#06131ecc;padding:.25em .65em}#fileHelp{position:fixed;inset:0;color:#ffe6ba;background:#081827f5;display:grid;place-content:center;padding:8vw;line-height:1.8;z-index:50}</style>
 </head>
 <body>
@@ -425,13 +464,13 @@ body:has(#title[hidden]) #flash{top:23%;max-width:60vw}
   <symbol id="i-cabin" viewBox="0 0 30 30"><path d="M2 15 15 4 28 15M6 13v13h18V13M11 25v-8h7v8M19 7V3h4v8M13 12h3"/></symbol>
   <symbol id="i-shop" viewBox="0 0 30 30"><path d="M6 4h18l4 9q-4 5-8 0-5 5-10 0-4 5-8 0zM6 16v10h18V16m-12 9v-6h6v6M11 5l-1 8m9-8 1 8"/></symbol>
   <symbol id="i-sign" viewBox="0 0 30 30"><path d="m4 7 21-1 1 20H4zm5-4v6m11-6v6M4 12h21M10 18l4 4 6-7"/></symbol>
-  <symbol id="i-hand" viewBox="0 0 30 30"><path d="m9 24-6-8q0-5 4-2l3 3V6q2-5 4-1v9V4q2-5 4 0v10-8q3-4 4 0v9-5q3-3 4 1v8l-5 8H11z"/></symbol>
-  <symbol id="i-throw" viewBox="0 0 30 30"><path d="m4 26 9-14 5 4zM12 12l7 5M16 12Q15 5 25 2q-2 2-2 5l5-2q-1 10-10 9z"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"><path d="M19 21Q16 16 6 16C2 16 2 12 7 11Q12 9 17 10C13 5 23 5 26 7Q30 3 35 10Q38 9 41 15L46 25Q46 33 36 41C24 44 10 40 6 29Q3 22 8 22C12 22 11 28 16 28Q22 28 19 21Z M17 10Q23 11 26 16M26 7L32 12M35 10L38 14"/></g></symbol>
+  <symbol id="i-throw" viewBox="0 0 48 48"><g stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 33Q7 25 16 24M10 17Q16 12 23 15M14 40L25 20 33 28 14 40Z M23 24L29 30"/><path d="M26 21Q24 11 36 5L34 12Q40 12 45 7C42 20 40 26 32 27Z" fill="#ef6824"/><path d="M31 22L35 16 35 21 39 18Q36 26 31 22" fill="#ffda62" stroke="none"/></g></symbol>
 </defs></svg>
 <canvas id="scene" aria-label="林火之外 · 夜间山路"></canvas>
 <main id="title">
   <canvas id="cover" aria-hidden="true"></canvas>
-  <small id="fileMode">单人成绩保存在本机 · 双人需联网</small><div id="extras"><button data-go="tasks">每日委托</button><button data-go="week">每周地图</button><button data-go="shop"><svg><use href="#i-shop"/></svg>积分商城</button><button data-go="signin"><svg><use href="#i-sign"/></svg>每日签到</button></div>
+  <small id="fileMode">单人成绩保存在本机 · 双人需联网</small><div id="extras"><button data-go="shop"><svg><use href="#i-shop"/></svg>积分商城</button><button data-go="signin"><svg><use href="#i-sign"/></svg>每日签到</button></div>
   <div class="front">
     <h1 aria-label="林火之外">
       <svg viewBox="0 0 530 136" role="img"><title>林火之外</title>
@@ -454,9 +493,10 @@ body:has(#title[hidden]) #flash{top:23%;max-width:60vw}
       <button class="trail primary" data-go="daily"><svg><use href="#i-fire"/></svg>每日挑战<svg><use href="#i-arrow"/></svg></button>
       <button class="trail" data-go="duo"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20Q2 13 8 13T14 20M14 14Q22 12 22 20"/></svg>双人模式<svg><use href="#i-arrow"/></svg></button>
       <button class="trail" data-go="practice"><svg><use href="#i-pine"/></svg>练习模式<svg><use href="#i-arrow"/></svg></button>
-      <div class="links"><button data-go="room"><svg><use href="#i-cabin"/></svg>木屋</button><i></i><button data-go="board"><svg><use href="#i-board"/></svg>排行榜</button><i></i><button data-go="guide"><svg><use href="#i-book"/></svg>野外手册</button></div>
+      
     </nav>
   </div>
+<div class="links"><button data-go="board"><svg><use href="#i-board"/></svg>排行榜</button><button data-go="room"><svg><use href="#i-cabin"/></svg>木屋</button><button data-go="guide"><svg><use href="#i-book"/></svg>野外手册</button></div>
 </main>
 <div id="touch" hidden>
   <div id="joystick"><b></b></div>
@@ -8892,9 +8932,9 @@ class Gallery {
       </div>
       <div id="cabinet"><div id="shelfinfo">
         <span id="focus"></span><span id="story"></span>
-        <button data-shelf-clear>收起</button>
+        
       </div>
-      <div id="keepsakes">${order.map((k)=>`<button data-relic="${k}" aria-label="${this.data.seen.includes(k) ? names[k] : '待发现'}" title="${this.data.seen.includes(k) ? names[k] : '待发现'}" class="${this.data.seen.includes(k) ? '' : 'locked'}"><canvas width="100" height="92"></canvas></button>`).join('')}</div></div>`;
+      <div id="keepsakes">${order.map((k)=>`<button data-relic="${k}" aria-label="${this.data.seen.includes(k) ? names[k] : '待发现'}" title="${this.data.seen.includes(k) ? names[k] : '待发现'}" class="${this.data.seen.includes(k) ? '' : 'locked'}"><canvas width="100" height="92"></canvas></button>`).join('')}</div></div><button class="btn" data-shelf-clear>收起</button>`;
         for (const el of root.querySelectorAll('[data-relic]')){
             const c = el.querySelector('canvas').getContext('2d');
             c.scale(2.25, 2.25);
@@ -9509,10 +9549,14 @@ modules.lodge=(()=>{
 const { local, put }=modules.storage;
 const { furnishings }=modules.progress;
 const { profile }=modules.market;
+const { hero }=modules.sprites;
 const { random }=modules.map;
 const labels = [
     ...furnishings,
-    '松木矮凳'
+    '松木矮凳',
+    '木床',
+    '地毯',
+    '拼花地板'
 ];
 const defaults = [
     0,
@@ -9523,12 +9567,18 @@ const defaults = [
     -1,
     -1,
     -1,
-    14
+    14,
+    24,
+    25,
+    19
 ];
 function house() {
     const p = profile(), stored = local('floor', []);
-    const cells = [];
+    const cells = [
+        stored[9] ?? 24
+    ];
     return labels.map((_, i)=>{
+        if (i >= 9) return stored[i] ?? defaults[i];
         if (i !== 8 && !(i < 4 ? p.decor.includes(i + 1) : p.furniture.includes(i))) return -1;
         let pos = stored[i] ?? defaults[i];
         if (cells.includes(pos) && pos >= 0) pos = Array.from({
@@ -9538,9 +9588,17 @@ function house() {
         return pos;
     });
 }
-function overview(el, guest) {
+function overview(el, guest, go) {
     const p = profile(), slots = guest?.slice() ?? house();
     let active = -1;
+    const bed = ()=>slots[9] >= 0 && slots[9] < 24 ? cell(slots[9]) : [
+            807,
+            153
+        ];
+    let x = 450, y = 423, tx = x, ty = y, dir = 1.55, step = 0, pose = '', action = '', last = 0, frame = 0;
+    const backdrop = document.createElement('canvas');
+    backdrop.width = 1440;
+    backdrop.height = 816;
     el.innerHTML = '<header class="barnhead"><h2>' + (guest ? '队友的木屋' : '猎人木屋') + '</h2><small data-clock></small>' + (guest ? '' : '<button class="btn" data-go="shelves">查看陈列架</button>') + '<button class="btn hot" data-go="close">离开木屋</button></header>' + '<div class="floorWrap"><canvas width="1440" height="816" id="floor" aria-label="木屋全景"></canvas><aside><b>' + (guest ? '拜访中' : '家具与装饰') + '</b><div id="floorList"></div><small id="floorHint"></small></aside></div>';
     const cv = el.querySelector('#floor'), ctx = cv.getContext('2d');
     const list = el.querySelector('#floorList'), hint = el.querySelector('#floorHint');
@@ -9608,6 +9666,23 @@ function overview(el, guest) {
                 a += width;
             }
         }
+        if (slots[11] >= 0) {
+            const [u, v] = cell(slots[11]);
+            rect(u - 53, v - 39, 106, 79, '#47281d', 2);
+            for(let k = -2; k <= 2; k++)for(let j = -1; j <= 1; j++){
+                const a = u + 20 * k, b = v + 24 * j;
+                line(a - 9, b + 5, a, b - 4, '#ce8546', 8);
+                line(a, b - 4, a + 9, b + 5, '#a25c30', 8);
+            }
+        }
+        c.save();
+        if (slots[10] >= 0 && slots[10] < 24) {
+            const [u, v] = cell(slots[10]);
+            c.translate(u, v);
+            c.scale(.7, .7);
+            c.translate(-450, -284);
+        }
+        if (slots[10] === -1) c.globalAlpha = 0;
         rect(323, 197, 254, 178, '#28181b99');
         for(let i = 0; i < 39; i++){
             const x = 332 + i * 6;
@@ -9635,6 +9710,7 @@ function overview(el, guest) {
         }
         line(449, 257, 449, 312, '#efb577', 4);
         for(let j = 0; j < 60; j++)line(330, 196 + j * 2.9, 569, 196 + j * 2.9, '#180f1244', 1);
+        c.restore();
         for (const y of [
             0,
             478
@@ -9687,6 +9763,11 @@ function overview(el, guest) {
         ])line(52, y, 97, y - 15, '#602218', 7);
         glow(93, 245, 205, '#ff9227a6');
         glow(82, 239, 65, '#ffe764ab');
+        const [bx, by] = bed();
+        c.save();
+        c.translate(bx, by);
+        if (slots[9] !== 24 && slots[9] != null) c.scale(.75, .41);
+        c.translate(-807, -153);
         wood(757, 60, 100, 183);
         rect(765, 68, 84, 164, '#ca9b6a', 4);
         rect(772, 76, 70, 41, '#f0cf94', 3);
@@ -9694,6 +9775,7 @@ function overview(el, guest) {
         for(let j = 0; j < 8; j++)line(769, 126 + j * 14, 845, 126 + j * 14, j % 3 ? '#436574' : '#e2a458', 3);
         for(let i = 0; i < 4; i++)line(777 + i * 19, 122, 777 + i * 19, 229, '#152a3380', 4);
         wood(752, 228, 109, 18);
+        c.restore();
         wood(45, 56, 92, 88);
         rect(62, 67, 60, 46, '#e3b773', 2);
         for(let i = 0; i < 8; i++)line(67 + i * 6, 79 + rand() * 23, 72 + i * 6, 79 + rand() * 22, '#8a4426');
@@ -9726,13 +9808,6 @@ function overview(el, guest) {
             oval(x, y, 7, 8, '#fff7aa');
             glow(x, y, 115, '#ffae3d85');
         }
-        if (!guest) {
-            rect(388, 88, 124, 32, ink, 2, honey);
-            c.fillStyle = honey;
-            c.font = 'bold 19px Microsoft YaHei,sans-serif';
-            c.textAlign = 'center';
-            c.fillText('陈列架  ›', 450, 111);
-        }
         const shade = c.createRadialGradient(441, 239, 150, 441, 239, 521);
         shade.addColorStop(0, '#210e1200');
         shade.addColorStop(1, '#1009138f');
@@ -9742,12 +9817,50 @@ function overview(el, guest) {
             218,
             681
         ])glow(x, 55, 97, '#ffe6ac36');
+        if (!guest) {
+            wood(768, 327, 93, 88);
+            rect(788, 349, 52, 42, '#17262a', 4);
+            oval(814, 370, 16, 16, honey);
+            oval(814, 370, 7, 7, ink);
+            for(let i = 0; i < 8; i++)oval(814 + 11 * Math.cos(i * .785), 370 + 11 * Math.sin(i * .785), 2, 2, ink);
+            line(782, 344, 798, 335, ink, 15);
+            line(798, 335, 830, 335, ink, 15);
+            line(830, 335, 846, 344, ink, 15);
+            line(797, 332, 831, 332, '#b46336', 5);
+            for (const u of [
+                782,
+                846
+            ])rect(u - 9, 339, 18, 19, '#ab472a', 3);
+            for (const [u, v, title] of [
+                [
+                    450,
+                    105,
+                    '陈列架'
+                ],
+                [
+                    99,
+                    145,
+                    '每周地图'
+                ],
+                [
+                    803,
+                    418,
+                    '每日委托'
+                ]
+            ]){
+                rect(u - 75, v - 22, 150, 44, ink, 3, honey);
+                c.fillStyle = honey;
+                c.font = 'bold 25px Microsoft YaHei,sans-serif';
+                c.textAlign = 'center';
+                c.fillText(title + ' ›', u, v + 9);
+            }
+        }
         if (active >= 0) for(let j = 0; j < 24; j++){
             const [x, y] = cell(j);
-            if (!slots.includes(j)) rect(x - 49, y - 35, 98, 70, '#ffdd8420', 1, '#ffdd84a0');
+            if (active >= 10 || !slots.slice(0, 10).includes(j)) rect(x - 49, y - 35, 98, 70, '#ffdd8420', 1, '#ffdd84a0');
         }
         slots.forEach((pos, i)=>{
-            if (pos < 0) return;
+            if (pos < 0 || i >= 9) return;
             const [x, y] = cell(pos);
             c.save();
             c.translate(x, y);
@@ -9821,8 +9934,12 @@ function overview(el, guest) {
             c.restore();
         });
         c.restore();
+        backdrop.getContext('2d').drawImage(cv, 0, 0);
         list.innerHTML = '';
         [
+            9,
+            10,
+            11,
             8,
             0,
             1,
@@ -9835,20 +9952,23 @@ function overview(el, guest) {
         ].forEach((i)=>{
             const name = labels[i];
             if (guest && slots[i] < 0) return;
-            const own = i === 8 || (i < 4 ? p.decor.includes(i + 1) : p.furniture.includes(i));
+            const own = i >= 8 || (i < 4 ? p.decor.includes(i + 1) : p.furniture.includes(i));
             const b = document.createElement('button');
             b.dataset.furn = String(i);
-            b.textContent = (slots[i] >= 0 ? '◆ ' : '') + name + (own || guest ? '' : i < 4 ? ' · 签到' : ' · 商城');
+            b.textContent = (slots[i] >= 0 ? '◆ ' : '') + name + (own || guest ? '' : ' 未解锁');
             b.disabled = !!guest || !own;
             b.className = i === active ? 'chosen' : '';
             b.onclick = ()=>{
+                pose = action = '';
+                tx = x;
+                ty = y;
                 active = active === i ? -1 : i;
                 draw();
             };
             list.append(b);
         });
-        hint.innerText = guest ? '仅供参观' : active < 0 ? '选家具再点地板移动。点击陈列架查看收藏。' : '点空格摆放，再点家具取消。';
-        if (active >= 0 && slots[active] >= 0) {
+        hint.innerText = guest ? '仅供参观' : active < 0 ? '点地面行走，点床睡觉，点壁炉烤火。' : '点地面摆放，再点名称取消。';
+        if (active >= 0 && active !== 9 && slots[active] >= 0) {
             const b = document.createElement('button');
             b.textContent = '收起';
             b.onclick = ()=>place(-1);
@@ -9863,21 +9983,123 @@ function overview(el, guest) {
         active = -1;
         draw();
     }
+    function motion(ms) {
+        if (!cv.isConnected) return;
+        const dt = Math.min(.05, (ms - last) / 1000);
+        last = ms;
+        const dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy);
+        if (d > 1) {
+            const delta = Math.min(d, dt * 340);
+            dir = Math.atan2(dy, dx);
+            step += delta * .087;
+            x += dx * delta / d;
+            y += dy * delta / d;
+        } else {
+            step = 0;
+            if (action) {
+                const next = action;
+                action = '';
+                if (next === 'sleep' || next === 'warm') {
+                    pose = next;
+                    dir = next === 'warm' ? Math.PI : 1.5;
+                    hint.innerText = next === 'warm' ? '正在烤火 · 点地面离开' : '休息中 · 点地面起床';
+                } else {
+                    go?.(next);
+                    return;
+                }
+            }
+        }
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(backdrop, 0, 0);
+        ctx.setTransform(1.6, 0, 0, 1.6, 0, 0);
+        const t = ms * .001;
+        ctx.save();
+        ctx.translate(x, y);
+        if (pose === 'sleep') {
+            ctx.translate(0, Math.sin(t * 2) * 1.5);
+            ctx.scale(.94, .94);
+        } else {
+            ctx.fillStyle = '#12081280';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 25, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.scale(1.26, 1.26);
+        }
+        hero(ctx, dir, step, t, p.skin);
+        if (pose === 'warm') {
+            const g = ctx.createRadialGradient(-28, -25, 0, -28, -25, 72);
+            g.addColorStop(0, '#ffb03aa8');
+            g.addColorStop(1, '#ff621200');
+            ctx.fillStyle = g;
+            ctx.fillRect(-100, -100, 150, 150);
+            for(let i = 0; i < 6; i++){
+                const h = (t * 29 + i * 12) % 71;
+                ctx.fillStyle = '#ffde85';
+                ctx.fillRect(-46 + Math.sin(h * .11 + i) * 12, -h, 3, 4);
+            }
+        }
+        if (pose === 'sleep') {
+            ctx.fillStyle = '#284955';
+            ctx.fillRect(-25, -23, 50, 30);
+            ctx.fillStyle = '#e8b06d';
+            ctx.fillRect(-25, -23, 50, 4);
+            for(let i = 0; i < 3; i++){
+                ctx.font = 'bold ' + (15 + 5 * i) + 'px Georgia';
+                ctx.fillStyle = '#fff0c6';
+                ctx.fillText('Z', 22 + 10 * i, -55 - i * 15 + 3 * Math.sin(t * 2 + i));
+            }
+        }
+        ctx.restore();
+        cv.dataset.pose = pose || (d > 1 ? 'walk' : 'idle');
+        frame = requestAnimationFrame(motion);
+    }
     cv.onclick = (e)=>{
         if (guest) return;
-        const r = cv.getBoundingClientRect(), x = 900 * (e.clientX - r.left) / r.width, y = 510 * (e.clientY - r.top) / r.height;
-        if (x >= 300 && x <= 600 && y < 130) {
-            el.querySelector('[data-go=shelves]')?.click();
+        const r = cv.getBoundingClientRect(), u = 900 * (e.clientX - r.left) / r.width, v = 510 * (e.clientY - r.top) / r.height;
+        const pos = Math.floor((v - 138) / 79) * 6 + Math.floor((u - 132) / 106);
+        if (active >= 0) {
+            if (active === 9 && u > 750 && v < 246) {
+                place(24);
+                return;
+            }
+            if (u < 132 || u >= 768 || v < 138 || v >= 454) return;
+            if (active < 10 && slots.slice(0, 10).some((n, i)=>n === pos && active !== i)) {
+                hint.innerText = '这个位置已有家具，请选亮起的空格。';
+                return;
+            }
+            place(pos);
             return;
         }
-        if (x < 132 || x >= 768 || y < 138 || y >= 454) return;
-        const pos = Math.floor((y - 138) / 79) * 6 + Math.floor((x - 132) / 106), i = slots.indexOf(pos);
-        if (i >= 0) {
-            active = i === active ? -1 : i;
-            draw();
-        } else if (active >= 0) place(pos);
+        action = pose = '';
+        hint.innerText = '点地面行走，点床睡觉，点壁炉烤火。';
+        const [bx, by] = bed();
+        if (u > 295 && u < 605 && v < 130) {
+            tx = 450;
+            ty = 184;
+            action = 'shelves';
+        } else if (u < 181 && v < 167) {
+            tx = 145;
+            ty = 193;
+            action = 'week';
+        } else if (u > 727 && v > 318 && v < 450) {
+            tx = 720;
+            ty = 385;
+            action = 'tasks';
+        } else if (u < 126 && v > 166 && v < 330) {
+            tx = 146;
+            ty = 262;
+            action = 'warm';
+        } else if (Math.abs(u - bx) < 54 && Math.abs(v - by) < (slots[9] === 24 ? 94 : 40)) {
+            tx = bx;
+            ty = by + 20;
+            action = 'sleep';
+        } else {
+            tx = Math.max(57, Math.min(840, u));
+            ty = Math.max(105, Math.min(457, v));
+        }
     };
     draw();
+    if (!guest) frame = requestAnimationFrame(motion);
 }
 
 return {overview,house};})();
@@ -10016,12 +10238,12 @@ async function teamMenu(key) {
 let aid = null;
 function jobBoard() {
     const p = profile();
-    dialog('tasks', '每日委托', '<p class="small">北京时间零点更新 · 完成目标并平安撤离，每项 100 积分。双人需共同撤离并等候结算，无怪验算不计入。</p>' + tasks(now()).map((i)=>'<div class="row"><b>' + orders[i] + '</b>' + button('reward' + i, p.orders.taken.includes(i) ? '已领取' : p.orders.done.includes(i) ? '领取 100 分' : '进行中', p.orders.done.includes(i), !p.orders.done.includes(i) || p.orders.taken.includes(i)) + '</div>').join('') + '<div class="actions">' + button('week', '每周特殊地图') + button('practice', '进入练习', true) + '</div>');
+    dialog('tasks', '每日委托', '<p class="small">北京时间零点更新 · 完成目标并平安撤离，每项 100 积分。双人需共同撤离并等候结算，无怪验算不计入。</p>' + tasks(now()).map((i)=>'<div class="row"><b>' + orders[i] + '</b>' + button('reward' + i, p.orders.taken.includes(i) ? '已领取' : p.orders.done.includes(i) ? '领取 100 分' : '进行中', p.orders.done.includes(i), !p.orders.done.includes(i) || p.orders.taken.includes(i)) + '</div>').join('') + '<div class="actions">' + button('week', '每周特殊地图') + (game ? button('panorama', '返回木屋') : button('practice', '进入练习', true)) + '</div>');
 }
 function special(start = false) {
     const event = weekly(now()), seed = seeds[event.index];
     if (!start) {
-        dialog('week', '本周 · ' + event.title, '<p>' + event.detail + '</p><p>山路 ' + seed + '　·　7 分钟　·　不携带道具</p><p>带回 100 分，领取本周首次达标奖励 <strong>300 分</strong>。</p><p class="small">周一零点换图。' + (profile().weekPrize === event.key ? '奖励已领取，可重复探索。' : '撤离后自动发放。') + '</p><div class="actions">' + button('startWeek', '进入本周地图', true) + button('tasks', '每日委托') + '</div>');
+        dialog('week', '本周 · ' + event.title, '<p>' + event.detail + '</p><p>山路 ' + seed + '　·　7 分钟　·　不携带道具</p><p>带回 100 分，领取本周首次达标奖励 <strong>300 分</strong>。</p><p class="small">周一零点换图。' + (profile().weekPrize === event.key ? '奖励已领取，可重复探索。' : '撤离后自动发放。') + '</p><div class="actions">' + (game ? button('panorama', '结束本局后可参加') : button('startWeek', '进入本周地图', true)) + button('tasks', '每日委托') + '</div>');
         return;
     }
     const save = initial(generate(seed));
@@ -10256,7 +10478,11 @@ function sound() {
     el.title = muted ? '开启声音 V' : '静音 V';
 }
 function ui() {
-    title.hidden = !!game || panel === 'room';
+    title.hidden = !!game || [
+        'room',
+        'floor',
+        'visit'
+    ].includes(panel);
     title.inert = !!panel;
     if (!game && !panel) $('#extras [data-go=signin]').classList.toggle('bonus', profile().lastSign < today(now()));
     touch.hidden = !game || !!panel || !controls.touch;
@@ -10297,10 +10523,12 @@ function openRoom() {
     if (game && !game.save.home) return;
     if (![
         'room',
-        'floor'
+        'floor',
+        'tasks',
+        'week'
     ].includes(panel)) roomFrom = panel;
     dialog('floor', '', '', false);
-    overview(sheet);
+    overview(sheet, undefined, go);
 }
 function shelves() {
     dialog('room', '', '', false);
@@ -10677,20 +10905,17 @@ async function go(key) {
         special();
         return;
     }
-    if (!game && key === 'tasks') {
+    if (key === 'tasks') {
         jobBoard();
         return;
     }
-    if (!game && key.startsWith('reward')) {
+    if (key.startsWith('reward')) {
         const p = profile(), q = collect(p, Number(key.slice(-1)));
         if (p !== q && saveProfile(q)) flash('委托奖励 +100');
         jobBoard();
         return;
     }
-    if (!game && [
-        'week',
-        'startWeek'
-    ].includes(key)) {
+    if (key === 'week' || !game && key === 'startWeek') {
         special(key === 'startWeek');
         return;
     }
@@ -10826,7 +11051,11 @@ async function go(key) {
     }
     if (key !== 'knock') audio.play('click', 0, .46);
     if (key === 'menu' || key === 'close') {
-        if (panel === 'room') openRoom();
+        if ([
+            'room',
+            'tasks',
+            'week'
+        ].includes(panel)) openRoom();
         else if (panel === 'floor' && roomFrom === 'map' || panel === 'visit') map();
         else closePanel();
         return;
