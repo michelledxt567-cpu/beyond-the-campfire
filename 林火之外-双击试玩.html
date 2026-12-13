@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05101c">
-<title>林火之外 · 离线试玩</title>
+<title>林火之外 · v0.7</title>
 <style>*{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 :root{color-scheme:dark;--cream:#f9edce;--amber:#ffb053;--gold:#cfab70;--dim:#a7bec4;--font:"KaiTi","STKaiti","Kaiti SC","FangSong","SimSun",serif;--size:min(1vw,1.81vh)}
 body{background:#040e19;color:var(--cream);margin:0;overflow:hidden;font-family:"Microsoft YaHei","PingFang SC",sans-serif}
@@ -335,6 +335,18 @@ nav{width:77%;gap:calc(var(--size)*1.02);margin-top:calc(var(--size)*4.15)}
   #sheet[data-panel=board] .row{padding:.24em .1em}
 }
 
+
+nav{margin-top:calc(var(--size)*2.6);gap:calc(var(--size)*.86)}
+#sheet[data-panel=duo] input{width:10em;max-width:42%} #sheet[data-panel=duo] .actions{margin-top:.7em}
+
+#sheet[data-panel=duo],#sheet[data-panel=waiting],#sheet[data-panel=duoRank]{width:min(91vw,37em)}
+#sheet[data-panel=duo] .actions{display:flex;align-items:center;gap:.75em}
+#sheet[data-panel=duo] .actions>*{flex:1;min-width:0}
+#sheet[data-panel=duo] input{max-width:100%;width:14em}
+#sheet[data-panel=duo] #duoCode{flex:1;width:auto;max-width:50%}
+#sheet[data-panel=duo] p.small{border-top:1px dashed #ab885780;padding-top:.8em}
+#sheet .ranktabs{flex-wrap:wrap}
+body:has(#title[hidden]) #flash{top:23%;max-width:60vw}
 #fileMode{position:absolute;bottom:2vh;left:3vw;font-size:clamp(11px,1vw,17px);color:#e8d3a9;background:#06131ecc;padding:.25em .65em}#fileHelp{position:fixed;inset:0;color:#ffe6ba;background:#081827f5;display:grid;place-content:center;padding:8vw;line-height:1.8;z-index:50}</style>
 </head>
 <body>
@@ -370,7 +382,7 @@ nav{width:77%;gap:calc(var(--size)*1.02);margin-top:calc(var(--size)*4.15)}
 <canvas id="scene" aria-label="林火之外 · 夜间山路"></canvas>
 <main id="title">
   <canvas id="cover" aria-hidden="true"></canvas>
-  <small id="fileMode">离线试玩 · 成绩仅保存在本机</small><div id="extras"><button data-go="shop"><svg><use href="#i-shop"/></svg>积分商城</button><button data-go="signin"><svg><use href="#i-sign"/></svg>每日签到</button></div>
+  <small id="fileMode">单人成绩保存在本机 · 双人需联网</small><div id="extras"><button data-go="shop"><svg><use href="#i-shop"/></svg>积分商城</button><button data-go="signin"><svg><use href="#i-sign"/></svg>每日签到</button></div>
   <div class="front">
     <h1 aria-label="林火之外">
       <svg viewBox="0 0 530 136" role="img"><title>林火之外</title>
@@ -391,6 +403,7 @@ nav{width:77%;gap:calc(var(--size)*1.02);margin-top:calc(var(--size)*4.15)}
     <div class="roman">BEYOND THE CAMPFIRE</div>
     <nav>
       <button class="trail primary" data-go="daily"><svg><use href="#i-fire"/></svg>每日挑战<svg><use href="#i-arrow"/></svg></button>
+      <button class="trail" data-go="duo"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20Q2 13 8 13T14 20M14 14Q22 12 22 20"/></svg>双人模式<svg><use href="#i-arrow"/></svg></button>
       <button class="trail" data-go="practice"><svg><use href="#i-pine"/></svg>练习模式<svg><use href="#i-arrow"/></svg></button>
       <div class="links"><button data-go="room"><svg><use href="#i-cabin"/></svg>木屋</button><i></i><button data-go="board"><svg><use href="#i-board"/></svg>排行榜</button><i></i><button data-go="guide"><svg><use href="#i-book"/></svg>野外手册</button></div>
     </nav>
@@ -1112,7 +1125,8 @@ function makeWorld(seed, legacy) {
         links: [],
         junctions: [],
         ponds: [],
-        herbs: []
+        herbs: [],
+        chests: []
     };
 }
 const profiles = [
@@ -1522,6 +1536,42 @@ function generateV5(id) {
 }
 function generate(id) {
     const w = generateV5(id), seed = w.seed;
+    const chestRand = random(seed ^ 0xca471);
+    const lanes = [
+        0,
+        1,
+        2
+    ];
+    const chests = [];
+    for (const limit of [
+        2200,
+        6600
+    ]){
+        const arm = lanes.splice(Math.floor(chestRand() * lanes.length), 1)[0];
+        const candidates = [];
+        for (const road of w.roads.filter((r)=>r.arm === arm && r.ground !== 'moss')){
+            const d = dist(road.a, road.b);
+            for(let z = 40; z < d; z += 55){
+                const p = interpolate(road.a, road.b, z / d);
+                if (dist(p, hub) > limit || dist(p, hub) < (limit === 2200 ? 420 : 2200)) continue;
+                if ([
+                    ...w.items,
+                    ...w.pits,
+                    ...w.ledges,
+                    ...w.wells,
+                    ...w.birds,
+                    ...w.ponds.map((q)=>q.bank),
+                    rangerSpot
+                ].every((q)=>dist(q, p) > 125)) candidates.push(p);
+            }
+        }
+        if (!candidates.length) throw Error('找不到宝箱位置 ' + seed);
+        chests.push({
+            ...candidates[Math.floor(chestRand() * candidates.length)],
+            buff: Math.floor(chestRand() * 3)
+        });
+    }
+    w.chests = chests;
     const loot = random(seed ^ 0x9a613);
     const draw = (deck)=>deck.splice(Math.floor(loot() * deck.length), 1)[0];
     const keepsakes = [
@@ -1646,7 +1696,11 @@ function wetlands(w) {
     for (const road of moss){
         const { a, b, r } = road, d = dist(a, b), nx = (a.y - b.y) / d, ny = (b.x - a.x) / d;
         const phase = rng() * 6.28;
-        for(let z = 22; z < d - 12; z += 26 + rng() * 8){
+        const strips = [
+            [],
+            []
+        ];
+        for(let z = 22; z < d - 12; z += 18 + rng() * 4){
             if (Math.sin(z / 134 + phase) < -.68) continue;
             const p = interpolate(a, b, z / d);
             for (const side of [
@@ -1656,9 +1710,10 @@ function wetlands(w) {
                 const edge = 45 + side * 7 * Math.sin(z / 90 + phase) + rng() * 8;
                 for (const off of [
                     edge,
-                    r - 18 + rng() * 12
+                    (edge + r - 12) / 2,
+                    r - 15 + rng() * 7
                 ]){
-                    const drift = rng() * 14 - 7;
+                    const drift = rng() * 9 - 4.5;
                     const q = {
                         x: p.x + nx * side * off + ny * drift,
                         y: p.y + ny * side * off - nx * drift
@@ -1666,8 +1721,16 @@ function wetlands(w) {
                     if (nearest(q, main).gap < 30 || nearest(q, moss).gap > 0) continue;
                     if (moss.some((other)=>other !== road && dist(q, project(q, other)) < 38)) continue;
                     if (w.pits.some((o)=>dist(q, o) < 175) || w.junctions.some((o)=>dist(q, o) < 160) || obstacles.some((o)=>dist(q, o) < 122) || w.ponds.some((o)=>dist(q, o.bank) < 175)) continue;
-                    w.herbs.push(q);
+                    strips[side === 1 ? 1 : 0].push(q);
                 }
+            }
+        }
+        for (const strip of strips){
+            let start = 0;
+            for(let j = 1; j <= strip.length; j++){
+                if (j < strip.length && dist(strip[j], strip[j - 1]) < 63) continue;
+                if (j - start >= 10 && dist(strip[start], strip[j - 1]) > 72) w.herbs.push(...strip.slice(start, j));
+                start = j;
             }
         }
     }
@@ -1771,6 +1834,15 @@ const WINDUP = .89 * .8, BLAZE = 211;
 const BITE_MIN = 7, BITE_MAX = 12, REEL_WINDOW = 3.2, HERB_REACH = 24;
 function fieldState(w) {
     return {
+        opened: [],
+        buffs: [
+            0,
+            0,
+            0
+        ],
+        retryFish: 0,
+        shared: [],
+        mate: null,
         lootVersion: 6,
         catchSeed: w.seed,
         pack: [],
@@ -1878,7 +1950,7 @@ function message(s, text, duration = 2.4, urgent = false) {
     };
 }
 const protectedAt = (s, p)=>dist(p, home) <= HOME || s.lights.some((f)=>dist(p, f) <= FIRE) || s.shelters.some((q)=>dist(q, p) <= 98) || s.blaze > s.time && dist(p, s.p) <= BLAZE;
-const speed = (s)=>SPEED * (s.boots > s.time ? 1.5 : 1) * (s.slow > s.time ? .5 : 1);
+const speed = (s)=>SPEED * (s.buffs[0] > s.time ? 1.3 : 1) * (s.boots > s.time ? 1.5 : 1) * (s.slow > s.time ? .5 : 1);
 const carriedBirds = (s)=>s.birds.filter((q)=>q.until > s.time).sort((a, b)=>a.until - b.until);
 const onFirebank = (s)=>s.lights.some((f)=>dist(f, s.p) <= 90 && (!f.expires || f.expires > s.time));
 const extraMeal = (s)=>!s.home && !s.fishing && !s.pickup && s.fish > 0 && onFirebank(s) && carriedBirds(s).length > 0;
@@ -1900,7 +1972,7 @@ function startCast(s, w, id) {
         started: s.time,
         bite: s.time + wait,
         center: .32 + rng() * .40,
-        width: .245,
+        width: .1225,
         notified: false
     };
 }
@@ -1991,11 +2063,17 @@ function nearby(s, w) {
         id: -1,
         text: '地图桌'
     };
-    const item = w.items.findIndex((q, i)=>!s.collected.includes(i) && dist(s.p, q) <= REACH);
+    const item = w.items.findIndex((q, i)=>!s.shared.includes("item" + i) && !s.collected.includes(i) && dist(s.p, q) <= REACH);
     if (item >= 0) return {
         type: 'item',
         id: item,
         text: '拾取' + names[w.items[item].kind]
+    };
+    const box = w.chests?.findIndex((q, i)=>!s.opened.includes(i) && !s.shared.includes('box' + i) && dist(s.p, q) < 66);
+    if (box >= 0) return {
+        type: 'box',
+        id: box,
+        text: '开启增益宝箱'
     };
     const meal = carriedBirds(s)[0];
     if (meal && onFirebank(s)) return {
@@ -2036,7 +2114,12 @@ function nearby(s, w) {
         id: ledge,
         text: '搭庇护所 · 1 松脂'
     };
-    const pond = w.ponds.findIndex((q, i)=>!s.landed[i] && !s.rewards.includes(i) && dist(s.p, q.bank) <= 94);
+    const pond = w.ponds.findIndex((q, i)=>!s.shared.includes("cast" + i) && !s.landed[i] && !s.rewards.includes(i) && dist(s.p, q.bank) <= 94);
+    if (pond >= 0 && s.retryFish > s.time) return {
+        type: 'cooldown',
+        id: pond,
+        text: '收线休整 · ' + Math.ceil(s.retryFish - s.time) + ' 秒'
+    };
     if (pond >= 0) return {
         type: 'cast',
         id: pond,
@@ -2191,8 +2274,9 @@ function tick(s, w, input, now, dt) {
             message(s, '已收竿', 1);
         } else if (t >= cast.bite + REEL_WINDOW) {
             s.fishing = null;
+            s.retryFish = t + 60;
             say('miss');
-            message(s, '错过时机 · 鱼脱钩了', 1.8);
+            message(s, '鱼脱钩了 · 60 秒后可再钓', 1.8);
         } else if (t >= cast.bite) {
             if (!cast.notified) {
                 cast.notified = true;
@@ -2215,8 +2299,9 @@ function tick(s, w, input, now, dt) {
                         message(s, '鲜鱼 +1 · 到营火边烤熟可恢复半格生命', 2.9);
                     }
                 } else {
+                    s.retryFish = t + 60;
                     say('miss');
-                    message(s, '钩空了 · 指针进金色区再收竿', 2);
+                    message(s, '钩空了 · 60 秒后可再钓', 2);
                 }
             }
         }
@@ -2243,6 +2328,18 @@ function tick(s, w, input, now, dt) {
             type: 'cook',
             id: -1
         } : null : nearby(s, w);
+        if (a?.type === 'box') {
+            const k = w.chests[a.id].buff;
+            s.opened.push(a.id);
+            s.buffs[k] = t + 25;
+            wave(s.p, 'gold');
+            say('pickup');
+            message(s, [
+                '疾风 · 移速 +30%',
+                '无声 · 隐去脚步',
+                '寻物 · 跟随青色指针'
+            ][k] + ' · 25 秒', 2.5);
+        }
         if (a?.type === 'cast') {
             startCast(s, w, a.id);
             say('cast');
@@ -2406,8 +2503,8 @@ function tick(s, w, input, now, dt) {
     }
     if (s.steps >= 33) {
         s.steps -= 33;
-        say(ground, 0, .74);
-        if (s.started) {
+        if (s.buffs[1] <= t) say(ground, 0, .74);
+        if (s.started && s.buffs[1] <= t) {
             const range = {
                 pine: 255,
                 gravel: 495,
@@ -2830,6 +2927,38 @@ function paint(w, X, Y) {
             for(let k = 0; k < 3; k++)line(c, k === 0 ? g === 'pine' ? '#81705a' : '#617751' : '#23343b', 1.25, a + k * 2, b + k, a + r() * 17 - 5, b - r() * 9);
             if (r() < .14) oval(c, a, b, 3, 2, '#101f29');
         }
+    }
+    const bed = w.herbs.filter((p)=>p.x > X - 64 && p.y > Y - 64 && p.x < X + tileSize + 64 && p.y < Y + tileSize + 64);
+    if (bed.length) {
+        c.save();
+        for (const [radius, color] of [
+            [
+                26,
+                '#24232c'
+            ],
+            [
+                24,
+                '#443045'
+            ]
+        ]){
+            c.beginPath();
+            for (const p of bed){
+                c.moveTo(p.x + radius, p.y);
+                c.arc(p.x, p.y, radius, 0, Math.PI * 2);
+            }
+            c.fillStyle = color;
+            c.fill();
+        }
+        for(let j = Y - 30; j < Y + tileSize + 30; j += 2)for(let i = X - 30; i < X + tileSize + 30; i += 4){
+            const r = seed(i, j), x = i + r() * 4, y = j + r() * 2;
+            if (!bed.some((p)=>Math.abs(p.x - x) < 24 && (p.x - x) ** 2 + (p.y - y) ** 2 < 576)) continue;
+            const lean = 4 * Math.sin(y / 37 + x / 62) + r() * 8 - 4, h = 5 + r() * 10;
+            const tone = r() + .13 * Math.sin(x * .12 + y * .035);
+            const tint = tone < .19 ? '#22232f' : tone < .52 ? '#56334d' : tone < .78 ? '#84425d' : tone < 1.02 ? '#b55b73' : '#f49b94';
+            poly(c, tint, '', 0, x - 2, y + 1, x + lean * .25 - 2, y - h * .5, x + lean, y - h, x + 2, y);
+            if (r() < .12) line(c, '#e18c92', .85, x, y - 2, x + lean * .75, y - h * .73);
+        }
+        c.restore();
     }
     c.lineJoin = 'round';
     for(let y = Y - 80; y < Y + tileSize + 320; y += 80)for(let x = X - 160; x < X + tileSize + 160; x += 80){
@@ -4355,60 +4484,6 @@ function pond(c, time) {
     rushes(c, 89, 33, -1, time + 1, up);
     c.restore();
 }
-function herb(c, time, trampled) {
-    begin(c);
-    dot(c, 0, 1, 25, 8, '#090617b0');
-    if (trampled) c.scale(1.04, .32);
-    else {
-        glow(c, 0, -15, 32, '#e3279464');
-        c.rotate(.04 * sin(time * 3));
-    }
-    for(let i = -2; i <= 2; i++){
-        begin(c);
-        c.rotate(i * .66);
-        c.scale(i < 0 ? -1 : 1, 1 - .12 * Math.abs(i));
-        plate(c, 'M0 0 L-8 -10 -5 -11 -10 -19 -5 -17 -6 -27 -2 -24 1 -38 6 -20 10 -23 7 -13 10 -14 6 -5Z', trampled ? '#694658' : i % 2 ? '#893285' : '#ad336c', ink, 2.1);
-        shape(c, trampled ? '#8c5760' : '#e85a97', ink, 0, 1, -33, 4, -18, 0, -19, -1, -8);
-        line(c, '#44193d', 1.7, -1, 0, -2, -12, 1, -27);
-        if (!trampled) line(c, '#ffc5b4', 1.2, -1, -28, 1, -35, 3, -28);
-        c.restore();
-    }
-    for (const [x, y, r] of [
-        [
-            -9,
-            -12,
-            4.4
-        ],
-        [
-            9,
-            -12,
-            4.7
-        ],
-        [
-            0,
-            -19,
-            5.6
-        ],
-        [
-            1,
-            -8,
-            4.5
-        ]
-    ]){
-        dot(c, x, y, r, r, trampled ? '#622c4d' : '#e52958', ink, 2.1);
-        if (!trampled) dot(c, x - 1, y - 1.6, 1.6, 1.25, '#ffe9c8');
-    }
-    if (!trampled) {
-        for(let i = 0; i < 5; i++){
-            const k = (time * .46 + i * .23) % 1;
-            const x = cos(i * 3.6 + time * .72) * 21, y = -17 - 33 * k;
-            const r = 1.7 * sin(k * PI);
-            glow(c, x, y, 6, '#f857b488');
-            dot(c, x, y, r, r, '#ffb4df', ink, .8);
-        }
-    }
-    c.restore();
-}
 function fish(c, time) {
     begin(c);
     c.rotate(-.18 + .035 * sin(time * 3));
@@ -4493,7 +4568,7 @@ function angling(c, dx, dy, time, bite) {
     c.restore();
 }
 
-return {pond,angling,herb,fish};})();
+return {pond,angling,fish};})();
 modules.cover=(()=>{
 const { plate, shape, line, dot, glow, cabin }=modules.sprites;
 const W = 1672, H = 941;
@@ -7601,7 +7676,7 @@ const { Forest, line, oval, poly, reeds }=modules.terrain;
 const { dist, home, hub, depth, nearest, random, clamp, FIRE, METER, lands, PICK, HUB, rangerSpot, wayHome }=modules.map;
 const { cabin, hero, beast, pit, relic, desk, ranger, shelter, well, pheasant, frog, gear }=modules.sprites;
 const { nearby, protectedAt, BLAZE, WINDUP, carriedBirds, extraMeal, reel, REEL_WINDOW }=modules.rules;
-const { pond, angling, herb, fish }=modules.waterArt;
+const { pond, angling, fish }=modules.waterArt;
 const { observe }=modules.survey;
 const cream = '#f8edcd', gold = '#ffcf60', sky = '#c2d6ce', ink = '#030a10', pi = Math.PI;
 const font = '"Microsoft YaHei","PingFang SC",sans-serif';
@@ -7609,7 +7684,7 @@ function topLayout(width, touch, count) {
     const step = touch ? 57 : 52;
     const status = clamp(width / 2 - 109 - step * (count + 2), 205, 294);
     const timer = Math.max(width / 2, status + 109 + step * (count + 2));
-    const slot = (index)=>timer - 81 - step * (count - .5 - index);
+    const slot = (index)=>status + 30 + step * (.5 + index);
     return {
         step,
         status,
@@ -7797,7 +7872,7 @@ class Renderer {
                 c.rotate(q.angle);
                 pond(c, time);
             });
-            if (!s.fishing && !s.landed[i] && !s.rewards.includes(i) && dist(p, q.bank) < 240) {
+            if (!s.fishing && !s.shared.includes("cast" + i) && !s.landed[i] && !s.rewards.includes(i) && dist(p, q.bank) < 240) {
                 const b = q.bank;
                 glow(c, b.x, b.y, 33, '#85f1ec', 61);
                 ring(c, b, 14 + Math.sin(time * 3) * 2, '#aadccb', 1.6);
@@ -7822,9 +7897,6 @@ class Renderer {
                     ])oval(c, x, -4, 1.5, 1.5, ink);
                 });
             }
-        }
-        for (const [i, q] of w.herbs.entries())if (visible(q, 62)) {
-            at(c, q, ()=>herb(c, time, i === s.contact));
         }
         for(let i = Math.max(1, s.trace.length - 13); i < s.trace.length; i++){
             if (s.jumps.includes(i)) continue;
@@ -7965,7 +8037,7 @@ class Renderer {
         for (const b of s.birds)if (!b.until && visible(b) && dist(b, p) < radius + 105) {
             at(c, b, ()=>pheasant(c, b.dir, b.walk, time));
         }
-        for (const [i, q] of w.items.entries())if (visible(q) && !s.collected.includes(i)) {
+        for (const [i, q] of w.items.entries())if (visible(q) && !s.shared.includes("item" + i) && !s.collected.includes(i)) {
             if (!lit(q)) {
                 if (dist(p, q) < radius * 1.68) glow(c, q.x, q.y - 12, 7, '#fff7a8', 180 + Math.round(70 * Math.sin(time * 6)));
                 continue;
@@ -7974,6 +8046,26 @@ class Renderer {
             at(c, q, ()=>relic(c, q.kind, time));
             const k = 3 + Math.sin(time * 4) * 2;
             poly(c, cream, '', 0, q.x - k, q.y - 45, q.x, q.y - 45 - k * 1.35, q.x + k, q.y - 45, q.x, q.y - 45 + k * 1.35);
+        }
+        for (const [i, q] of w.chests.entries())if (visible(q) && !s.opened.includes(i) && !s.shared.includes('box' + i)) {
+            glow(c, q.x, q.y - 12, 58, '#7fffe4', 100);
+            at(c, q, ()=>{
+                oval(c, 0, 2, 26, 6, '#061323');
+                poly(c, '#8b4d2d', ink, 3, -21, 0, -23, -24, -17, -32, 16, -32, 22, -25, 21, 0);
+                for (const y of [
+                    -26,
+                    -8
+                ])line(c, '#d08746', 2, -18, y, 18, y);
+                for (const x of [
+                    -15,
+                    15
+                ])line(c, '#e7bb6e', 4, x, -30, x, -1);
+                line(c, ink, 6, -21, -18, 21, -18);
+                line(c, '#7cf7df', 2, -19, -18, 19, -18);
+                poly(c, '#90ffe3', ink, 2, 0, -25, 7, -17, 0, -8, -7, -17);
+                const y = -46 + Math.sin(time * 3) * 3;
+                poly(c, '#bdfff2', ink, 1, 0, y - 8, 2, y - 1, 7, y, 2, y + 1, 0, y + 7, -2, y + 1, -7, y, -2, y - 1);
+            });
         }
         const tongues = [];
         for (const b of s.enemies)if (visible(b)) {
@@ -8027,6 +8119,22 @@ class Renderer {
                 line(c, color, 2, e.x + 4, e.y - 6, e.x + 5, e.y + 1);
             }
             c.globalAlpha = 1;
+        }
+        if (s.mate && !s.mate.end && !s.mate.offline && visible(s.mate) && dist(p, s.mate) > 16) {
+            const m = s.mate;
+            ring(c, m, 24, '#84ffe8', 2);
+            at(c, m, ()=>hero(c, m.dir || 0, 0, time, 0));
+            tag(c, m.x, m.y - 76, m.name, 14, '#86ffe3');
+        }
+        if (s.buffs[2] > s.time) {
+            const target = w.items.filter((q, i)=>!s.collected.includes(i) && !s.shared.includes('item' + i)).sort((a, b)=>dist(p, a) - dist(p, b))[0];
+            if (target) {
+                c.save();
+                c.translate(p.x, p.y - 20);
+                c.rotate(Math.atan2(target.y - p.y, target.x - p.x));
+                poly(c, '#60ffe0', ink, 2, 72, 0, 50, -11, 55, 0, 50, 11);
+                c.restore();
+            }
         }
         oval(c, p.x, p.y + 1, 24, 7, '#091116b3');
         if (s.safeUntil > s.time) c.globalAlpha = .65 + Math.sin(time * 25) * .3;
@@ -8212,15 +8320,34 @@ class Renderer {
             moss: '苔藓 · 静'
         }[g];
         tag(c, 110, 89, s.home ? '木屋   /   安全' : lands[depth(s.p)] + '   /   ' + env + (protectedAt(s, s.p) ? '   ·   安全' : ''), 14, sky);
+        let badgeY = 119;
+        s.buffs.forEach((until, k)=>{
+            if (until > s.time) {
+                tag(c, 110, badgeY, [
+                    '移速 +30%',
+                    '脚步无声',
+                    '寻物指引'
+                ][k] + '  ' + Math.ceil(until - s.time) + 's', 14, '#84ffdf');
+                badgeY += 29;
+            }
+        });
+        if (s.mate) {
+            const m = s.mate;
+            plate(c, W - 196, 88, 177, 74, '#6bd5be');
+            text(c, '队友 · ' + m.name.slice(0, 7), W - 107, 106, 15, '#9cf3df');
+            text(c, '♥ ' + m.hp + '   /   ' + m.score + ' 分', W - 107, 128, 15);
+            text(c, m.end ? m.end === 'escaped' ? '已撤离' : '未撤离' : m.offline ? '连接中断' : Math.round(dist(s.p, m) / METER) + ' m · ' + (dist(m, home) <= 82 ? '木屋' : '探索中'), W - 107, 148, 13, sky);
+        }
         this.buttons = [];
         const size = this.scale * ui;
         c.save();
         c.shadowBlur = 3;
         c.shadowColor = '#000';
+        let occupied = 0;
         for (const [i, item] of s.pack.entries()){
             const used = s.spent.includes(item), left = (item === 0 ? s.boots : item === 1 ? s.blaze : 0) - s.time;
             if (used && left <= 0) continue;
-            const x = row.slot(i);
+            const x = row.slot(occupied++);
             at(c, {
                 x,
                 y: 49
@@ -8238,7 +8365,7 @@ class Renderer {
         }
         if (birds.length) {
             const q = {
-                x: row.slot(-1),
+                x: row.slot(occupied++),
                 y: 31
             }, left = birds[0].until - s.time;
             at(c, q, ()=>{
@@ -8251,7 +8378,7 @@ class Renderer {
             text(c, Math.ceil(left) + 's' + (birds.length > 1 ? ' ×' + birds.length : ''), q.x, 62, 14, cream);
         }
         if (s.fish) {
-            const x = row.slot(birds.length ? -2 : -1);
+            const x = row.slot(occupied++);
             at(c, {
                 x,
                 y: 33
@@ -9101,7 +9228,7 @@ function market(key, panel, dialog, flash) {
 return {profile,saveProfile,market};})();
 modules.main=(()=>{
 const { generate, generateV5, generateV2, generateLegacy, seeds, lands, dist, FIRE, groundValue }=modules.map;
-const { tick, initial, finish, setPause, fieldState, useGear }=modules.rules;
+const { nearby, tick, initial, finish, setPause, fieldState, useGear }=modules.rules;
 const { credit, loadout, consume, today }=modules.progress;
 const { profile, saveProfile, market }=modules.market;
 const { Gallery, remember }=modules.gallery;
@@ -9127,6 +9254,230 @@ const icon = (s)=>'<svg><use href="#i-' + s + '"/></svg>';
 const esc = (s)=>s.replace(/[&<>"']/g, (t)=>'&#' + t.charCodeAt(0) + ';');
 const button = (go, label, hot = false, disabled = false)=>'<button class="btn ' + (hot ? 'hot' : '') + '" data-go="' + go + '" ' + (disabled ? 'disabled' : '') + '>' + label + '</button>';
 const floating = $('#flash');
+let team = null, pollAt = 0, sending = false, claim = '', approved = '', release = '', ending = false;
+async function sendDuo(body) {
+    if (location.protocol === 'file:') throw Error('双人模式请用在线试玩链接打开');
+    const remotePage = !!document.querySelector('#fileMode');
+    const res = await window.fetch(remotePage ? 'https://campfire-duo-567.evenblossom3.chatgpt.site/duo' : '/api/duo', {
+        method: 'POST',
+        credentials: 'omit',
+        headers: {
+            'Content-Type': remotePage ? 'text/plain' : 'application/json'
+        },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(10000)
+    });
+    const data = await res.json();
+    if (data.error) throw Error(data.error);
+    return data;
+}
+function duoLobby() {
+    if (location.protocol === 'file:') {
+        dialog('duo', '双人模式', '<p>双人营地需要联网。请在浏览器打开网页版进入双人模式。</p><a style="color:#ffd888" href="https://michelledxt567-cpu.github.io/beyond-the-campfire/">打开在线试玩</a>');
+        return;
+    }
+    dialog('duo', '双人模式', '<p>两人共用一张图。第一人离屋后开始计时，双方都撤离才计入双人榜。</p>' + '<p>昵称　<input id="duoName" maxlength="8" placeholder="巡山人" value="' + esc(local('duoName', '')) + '"></p>' + '<div class="actions">' + button('host', '创建房间', true) + button('queue', '在线匹配') + '</div>' + '<div class="actions"><input id="duoCode" inputmode="numeric" maxlength="6" placeholder="六位房间号">' + button('join', '加入房间') + '</div>' + '<div class="actions">' + button('duoRank', '双人排行榜') + '</div><p class="small">仅填写游戏昵称。榜单公开昵称和分数。双人局无法暂停，不使用行囊道具。</p>');
+}
+async function teamMenu(key) {
+    if (key === 'duo') {
+        duoLobby();
+        return;
+    }
+    if (key === 'duoRank') {
+        dialog('duoRank', '今日双人榜', '<p>正在读取…</p>');
+        try {
+            const { rows } = await sendDuo({
+                op: 'board'
+            });
+            if (panel !== 'duoRank') return;
+            dialog('duoRank', '今日双人榜', '<p class="small">两人撤离总分 · 同分用时短者在前 · 北京时间零点重置</p>' + (rows.map((r, i)=>'<div class="row"><b>' + (i + 1) + '</b> ' + esc(r.names) + '　' + clock(r.elapsed) + '　<strong>' + r.score + ' 分</strong></div>').join('') || '<p>今天还没有队伍平安归来。</p>') + '<div class="actions">' + button('duo', '双人模式', true) + button('duoRank', '刷新') + '</div>');
+        } catch (e) {
+            closePanel();
+            flash(e.message);
+        }
+        return;
+    }
+    if (key === 'cancelTeam') {
+        const old = team;
+        team = null;
+        closePanel();
+        if (old) void sendDuo({
+            ...old,
+            op: 'exit'
+        }).catch(()=>{});
+        return;
+    }
+    const name = $('#duoName').value.trim() || '巡山人';
+    const code = $('#duoCode').value.trim();
+    if (key === 'join' && !/^\d{6}$/.test(code)) {
+        flash('请输入六位房间号');
+        return;
+    }
+    put('duoName', name);
+    const t = {
+        token: Array.from(crypto.getRandomValues(new Uint8Array(16)), (v)=>v.toString(16).padStart(2, '0')).join(''),
+        code
+    };
+    team = t;
+    claim = approved = release = '';
+    sending = ending = false;
+    pollAt = 0;
+    dialog('busy', '双人营地', '<p>正在连接…</p>', false);
+    try {
+        let d = await sendDuo({
+            ...t,
+            name,
+            op: key
+        });
+        t.code = d.code;
+        if (d.waiting) dialog('waiting', key === 'queue' ? '在线匹配中' : '房间号　' + d.code, '<p>' + (key === 'queue' ? '正在等待另一位巡山人…' : '把六位房间号告诉朋友，两人到齐后自动出发。') + '</p><div class="actions">' + button('cancelTeam', '取消等待') + '</div>', false);
+        while(d.waiting && team === t){
+            await new Promise((r)=>setTimeout(r, 1200));
+            if (team !== t) return;
+            d = await sendDuo({
+                ...t,
+                op: 'sync'
+            });
+        }
+        if (team !== t) return;
+        const save = initial(generate(d.seed));
+        save.mate = d.mate;
+        if (d.elapsed != null) save.started = now() - d.elapsed;
+        openGame({
+            daily: null,
+            save,
+            team: t
+        });
+    } catch (e) {
+        if (team === t) {
+            team = null;
+            duoLobby();
+            flash(e.message);
+        }
+    }
+}
+function updateShared(s, d) {
+    s.mate = d.mate;
+    if (d.elapsed != null && (!s.started || s.started > now() - d.elapsed + 900)) s.started = now() - d.elapsed;
+    s.shared = d.shared.map(([key])=>key);
+    for (const [key, life] of d.shared){
+        const id = Number(key.match(/\d+/)[0]);
+        if (key.startsWith('catch') && s.birds[id]) s.birds[id].until = -1;
+        if (key === 'well0') s.wellUsed = true;
+        if (key.startsWith('build') && !s.shelters.some((q)=>dist(q, w.ledges[id]) < 1)) s.shelters.push({
+            ...w.ledges[id]
+        });
+        if (key.startsWith('pit') && !s.lights.some((q)=>q.id === id)) s.lights.push({
+            ...w.pits[id],
+            id,
+            expires: life ? s.time + life / 1000 : 0,
+            warned: false
+        });
+    }
+}
+async function syncTeam() {
+    if (!team || !game || sending || ending) return;
+    sending = true;
+    const t = team, s = game.save, k = claim, free = release;
+    const state = {
+        ...s.p,
+        hp: s.hp,
+        dir: s.dir,
+        started: !!s.started,
+        elapsed: s.time,
+        end: s.result
+    };
+    const done = [
+        ...s.collected.map((i)=>'item' + i),
+        ...s.landed.flatMap((n, i)=>n ? [
+                'cast' + i
+            ] : [])
+    ];
+    try {
+        const d = await sendDuo({
+            ...t,
+            op: 'sync',
+            state,
+            claim: k,
+            release: free,
+            done
+        });
+        if (team !== t) return;
+        updateShared(s, d);
+        if (free === release) release = '';
+        if (k) {
+            claim = '';
+            if (d.granted) approved = k;
+            else flash('队友已占用或取走');
+        }
+        if (state.end) {
+            const msg = $('#teamReceipt');
+            if (msg) msg.innerText = d.success ? '双人撤离成功 · 合计 ' + d.total + ' 分' : d.ended !== 'escaped' || d.mate?.end === 'failed' ? '未能共同撤离 · 不计入双人榜' : '你已撤离 · 等待队友回屋';
+            ending = !!(d.success || d.ended !== 'escaped' || d.mate?.end);
+            if (ending) put('match', null);
+            const leaveBtn = document.querySelector('[data-go="teamLeave"]');
+            if (leaveBtn) leaveBtn.disabled = false;
+        } else if (d.ended) {
+            finish(s, 'failed');
+            result();
+        }
+    } catch (e) {
+        if (team !== t) return;
+        if (s.mate) s.mate.offline = true;
+        claim = '';
+        release = '';
+        const error = e.message;
+        if (/房间|过期/.test(error)) {
+            team = null;
+            leave();
+            flash(error);
+            return;
+        }
+        flash('连接中断 · 自动重连中');
+        if (state.end) {
+            const el = document.querySelector('[data-go="teamLeave"]');
+            if (el) el.disabled = false;
+        }
+    } finally{
+        if (team === t) {
+            sending = false;
+            pollAt = claim || release ? 0 : performance.now() + (s.result ? 1500 : 550);
+        }
+    }
+}
+function teamInput(s, input) {
+    if (!team) return;
+    const a = nearby(s, w), key = a ? a.type + a.id : '';
+    if (approved) {
+        input.use = approved === key;
+        input.x = input.y = 0;
+        if (!input.use && /^(cast|item)/.test(approved)) release = approved;
+        approved = '';
+    } else if (input.use && a && !s.pickup && [
+        'item',
+        'cast',
+        'box',
+        'catch',
+        'well',
+        'pit',
+        'build'
+    ].includes(a.type) && (![
+        'pit',
+        'build'
+    ].includes(a.type) || s.resin)) {
+        if (!claim) {
+            claim = key;
+            pollAt = 0;
+            void syncTeam();
+        }
+        input.use = false;
+    }
+    if (claim) {
+        input.x = input.y = 0;
+        input.use = false;
+        input.launch = undefined;
+    }
+}
 function flash(value) {
     clearTimeout(toast);
     floating.innerText = value;
@@ -9200,6 +9551,7 @@ function openGame(match, started = false) {
     const s = match.save;
     s.pausedAt ??= 0;
     s.pausedTotal ??= 0;
+    team = match.team ?? null;
     game = match;
     remote = started;
     w = s.layout === 3 ? s.lootVersion ? generate(s.seed) : generateV5(s.seed) : s.layout === 2 ? generateV2(s.seed) : generateLegacy(s.seed);
@@ -9217,6 +9569,7 @@ function openGame(match, started = false) {
         if (item && groundValue(w, item) < item.value) s.rewards.push(w.ponds.findIndex((q)=>q.arm === item.arm));
     }
     const d = match.daily;
+    if (s.fishing) s.fishing.width = .1225;
     if (d) {
         s.runId = 'd:' + d.date + ':' + d.slot;
         s.pack = [];
@@ -9281,6 +9634,7 @@ function bank(m, score, status) {
     if (next !== p && !saveProfile(next)) flash('本机积分保存失败');
 }
 function leave() {
+    team = null;
     game = null;
     put('match', null);
     closePanel();
@@ -9335,6 +9689,13 @@ function result(label = '') {
     audio.setPaused(false);
     audio.update(0, 'silent');
     const s = game.save, ok = s.result === 'escaped', daily = game.daily;
+    if (team) {
+        persist(game);
+        dialog('result', ok ? '平安撤离' : '未能撤离', '<p>个人携带 ' + s.score + ' 分</p><p id="teamReceipt">正在同步双人成绩…</p><div class="actions">' + button('teamLeave', '返回首页', true, true) + '</div>', false);
+        pollAt = 0;
+        void syncTeam();
+        return;
+    }
     const best = local('best', 0);
     if (!daily) bank(game, s.score, s.result);
     if (!daily && !s.peaceful && ok && s.score > best) put('best', s.score);
@@ -9403,8 +9764,8 @@ function guide() {
     <p><b>${controls.touch ? '左摇杆移动，右手交互' : 'WASD 移动，E 交互，M 地图，V 静音'}</b><br>用 1 份松脂点燃火坑。火圈内安全，红旗标着容易熄灭的风口。小灯只能照明。</p>
     <div class="small">${controls.touch ? '拖动火把瞄准，松手投出，拖回原处或移到取消区可取消。' : '按住鼠标左键瞄准，松开投出，右键或 Esc 取消。'}火把消耗 1 松脂，能暂时引开回声兽。碎石响，苔径静，留心芦苇里摇晃的黑影。三次受伤就会失去全部携带分。</div>
     <p><b>黏蛙盯上你时，立刻停下。</b>被圆舌黏住会减速一半，持续 5 秒。每张图有 3 只野鸡，抓到后 40 秒内到营火边烤熟，恢复 1 血。留意左上角的进度圈。</p>
-    <p><b>池边钓鱼</b>　靠近木板凳${controls.touch ? '点手掌' : '按 E'}下竿。浮漂下沉后，指针进入金色区时${controls.touch ? '点校准条或手掌' : '按 E、空格或点校准条'}收竿。移动会收线。每池只能成功收竿一次，可能获得鲜鱼或 10 分物资，鲜鱼只留本局。在营火旁烤鱼恢复半格生命。</p>
-    <div class="small">留意苔径上的紫红毒草，踩中会失去半格生命。若同时带着野鸡和鱼，营火边还可以${controls.touch ? '点「烤鱼」' : '按 F 烤鱼'}。</div>
+    <p><b>池边钓鱼</b>　靠近木板凳${controls.touch ? '点手掌' : '按 E'}下竿。浮漂下沉后，指针进入金色区时${controls.touch ? '点校准条或手掌' : '按 E、空格或点校准条'}收竿。校准失败后需等 60 秒，提前移动可收线。每池只能成功收竿一次，可能获得鲜鱼或 10 分物资，鲜鱼只留本局。在营火旁烤鱼恢复半格生命。</p>
+    <div class="small">每张图有两个增益宝箱，开箱获得 25 秒加速、无声脚步或寻物指引。留意苔径上的紫红毒草，踩中会失去半格生命。若同时带着野鸡和鱼，营火边还可以${controls.touch ? '点「烤鱼」' : '按 F 烤鱼'}。</div>
     <div class="small">山路图只记录亲眼看过的路，苔径交叉处可以转向。传送井不会标在图上，找到黄色入口后只能跳一次。练习前在行囊中选道具，点左上角图标或按数字键使用。积分、签到和收藏保存在此浏览器。</div>
     <hr><b>演示山路</b>　<small>随时重试，不计入每日成绩</small>
     <div class="actions">${button('seedA', '连火径 · 314159', true)}${button('seedB', '回声径 · 271828')}${button('custom', '输入种子')}</div>`);
@@ -9416,7 +9777,7 @@ function custom() {
 }
 const portable = !!document.querySelector('#fileMode');
 function rankTabs(tab) {
-    return '<div class="tabline ranktabs">' + button('board', portable ? '今日成绩' : '今日本机记录', tab === 'board') + button('recordDay', '每日单局', tab === 'recordDay') + button('recordPractice', '练习单局', tab === 'recordPractice') + '</div>';
+    return '<div class="tabline ranktabs">' + button('board', portable ? '今日成绩' : '今日本机记录', tab === 'board') + button('recordDay', '每日单局', tab === 'recordDay') + button('recordPractice', '练习单局', tab === 'recordPractice') + button('duoRank', '双人榜') + '</div>';
 }
 function personal(tab) {
     const daily = tab === 'recordDay';
@@ -9538,6 +9899,41 @@ async function changePause(paused) {
     }
 }
 async function go(key) {
+    if (!game && [
+        'duo',
+        'host',
+        'join',
+        'queue',
+        'duoRank',
+        'cancelTeam'
+    ].includes(key)) {
+        await teamMenu(key);
+        return;
+    }
+    if (panel === 'waiting' && [
+        'menu',
+        'close',
+        'pause'
+    ].includes(key)) {
+        await teamMenu('cancelTeam');
+        return;
+    }
+    if (team && game) {
+        if (key === 'teamLeave') {
+            leave();
+            return;
+        }
+        if (key === 'teamQuit') {
+            finish(game.save, 'failed');
+            result();
+            return;
+        }
+        if (!game.save.result && (key === 'pause' || key === 'menu') && !panel) {
+            dialog('teamMenu', '房间 ' + team.code, '<p>双人探索中，倒计时继续。</p><div class="actions">' + button('close', '继续探索', true) + button('teamQuit', '放弃本局') + '</div>');
+            return;
+        }
+        if (key === 'pause') return;
+    }
     audio.unlock();
     if (key === 'sound') {
         muted = !muted;
@@ -9835,15 +10231,21 @@ function frame(ms) {
         return;
     }
     const s = game.save;
+    if (team && ms >= pollAt && !ending && !sending) void syncTeam();
     if (s.result || s.pausedAt || syncingPause) return;
     const dt = last ? Math.min(.1, (ms - last) / 1000) : 0;
     last = ms;
     const input = controls.read(s.p, (x, y)=>scene.world(x, y));
     const before = s.home, count = s.collected.length, hp = s.hp, well = s.wellUsed, cast = s.fishing, fish = s.fish, prizes = s.rewards.length;
+    teamInput(s, input);
     if (input.use && s.home) map();
     for (const a of tick(s, w, input, now(), dt)){
         audio.play(a.name, a.pan, a.volume);
         if (panel && a.name.startsWith('warn')) flash(a.name === 'warn60' ? '只剩 1 分钟 · 尽快返回木屋' : '最后 15 秒 · 回到木屋内');
+    }
+    if (team && cast && !s.fishing && !s.landed[cast.id]) {
+        release = 'cast' + cast.id;
+        pollAt = 0;
     }
     if (s.collected.length > count) remember(s.collected.slice(count).map((id)=>w.items[id].kind));
     if (s.rewards.length > prizes) remember(s.rewards.slice(prizes).map((id)=>w.ponds[id].kind));
@@ -9869,7 +10271,7 @@ function frame(ms) {
     const heat = Math.max(0, ...s.lights.map((l)=>1 - dist(s.p, l) / (FIRE * 2.3)));
     audio.update(s.blaze > s.time ? 1 : heat, panel === 'room' || panel === 'listen' || s.home ? 'room' : 'forest');
     if (panel === 'room') return;
-    scene.render(s, w, ms * .001, dt, controls.target, controls.touch, decor, game.daily ? '每日 ' + game.daily.slot : s.peaceful ? '无怪验算' : '练习', !panel && !document.hidden);
+    scene.render(s, w, ms * .001, dt, controls.target, controls.touch, decor, team ? '双人' : game.daily ? '每日 ' + game.daily.slot : s.peaceful ? '无怪验算' : '练习', !panel && !document.hidden);
 }
 async function boot() {
     const match = current();
