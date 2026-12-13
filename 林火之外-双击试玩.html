@@ -158,14 +158,14 @@ nav{width:77%;gap:calc(var(--size)*1.02);margin-top:calc(var(--size)*4.15)}
 #focus{font-weight:bold;color:var(--amber);white-space:nowrap}
 #story{font-size:.92em;color:#f1dbbc;flex:1}
 #shelfinfo button{font-size:.88em;padding:.22em .8em;white-space:nowrap}
-#keepsakes{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:.42em}
+#keepsakes{display:grid;grid-template-columns:repeat(19,minmax(0,1fr));gap:.42em}
 #keepsakes button{position:relative;background:#3a271f;border:2px solid #956337;box-shadow:inset 0 0 0 2px #0a0d11}
 #keepsakes button.onstand{border-color:#ffe18d;background:#70422b}
 #keepsakes button.onstand:after{content:'';position:absolute;right:5%;top:7%;width:14%;height:14%;transform:rotate(45deg);background:#ffd472}
 #keepsakes button:hover{border-color:#ffe18d}
 #keepsakes canvas{width:100%;min-width:0;pointer-events:none}
-#keepsakes .locked{background:#151d23;border-color:#3d4142}
-#keepsakes .locked canvas{filter:brightness(.58) grayscale(100%);opacity:.65}
+#keepsakes .locked{background:#635044;border-color:#392c25}
+#keepsakes .locked canvas{filter:brightness(0);opacity:.92}
 @media(max-height:520px){
   #sheet{font-size:13px;padding:1.35em 2em}
   #sheet h2{font-size:1.65em}
@@ -196,7 +196,7 @@ nav{width:77%;gap:calc(var(--size)*1.02);margin-top:calc(var(--size)*4.15)}
   #sheet[data-panel=room]{width:min(97vw,206vh);display:grid;grid-template-columns:76% 22%;gap:1.25vh 2%;font-size:clamp(11px,3.15vh,16px);padding:.45em .8em}
   .barnhead{grid-column:1/-1;margin-bottom:.2em}
   #cabinet{display:flex;flex-direction:column-reverse;align-self:stretch;justify-content:flex-end}
-  #keepsakes{grid-template-columns:repeat(3,1fr);gap:.29em}
+  #keepsakes{grid-template-columns:repeat(4,1fr);gap:.29em}
   #shelfinfo{position:relative;align-items:baseline;gap:.55em;flex-direction:column;padding-top:.74em;line-height:1.29}
   #shelfinfo button{position:absolute;right:1px;top:0;transform:translateY(calc(-100% - .4em));font-size:.94em;width:29%;padding:.7em 0}
   #story{font-size:.96em}
@@ -440,7 +440,12 @@ const names = [
     '旧水壶',
     '折叠望远镜',
     '松果挂坠',
-    '旧车票'
+    '旧车票',
+    '矿石',
+    '琥珀',
+    '松茸',
+    '野栗',
+    '蕨芽'
 ];
 const lands = [
     '松林',
@@ -1076,7 +1081,7 @@ function makeWorld(seed, legacy) {
     });
     if (!legacy) {
         const loot = random(seed ^ 0x59a152);
-        const deck = names.map((_, i)=>i).filter((i)=>i !== 0 && i !== 5);
+        const deck = names.slice(0, 14).map((_, i)=>i).filter((i)=>i !== 0 && i !== 5);
         const draw = (pool)=>pool.splice(Math.floor(loot() * pool.length), 1)[0];
         const hands = arms.map(()=>Array.from({
                 length: 4
@@ -1189,7 +1194,7 @@ const interpolate = (a, b, k)=>({
         x: a.x + (b.x - a.x) * k,
         y: a.y + (b.y - a.y) * k
     });
-function generate(id) {
+function generateV5(id) {
     const seed = seeds.includes(id) ? id : seeds[Math.abs(Math.trunc(id) || 0) % seeds.length];
     const w = generateV2(seed);
     const rng = random(seed ^ 0x744b731);
@@ -1515,6 +1520,50 @@ function generate(id) {
     wetlands(w);
     return w;
 }
+function generate(id) {
+    const w = generateV5(id), seed = w.seed;
+    const loot = random(seed ^ 0x9a613);
+    const draw = (deck)=>deck.splice(Math.floor(loot() * deck.length), 1)[0];
+    const keepsakes = [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+    ], wild = [
+        16,
+        17,
+        18
+    ];
+    const submerged = [
+        draw(keepsakes),
+        draw(keepsakes),
+        16 + Math.floor(loot() * 3)
+    ];
+    for (const pond of w.ponds)pond.kind = draw(submerged);
+    const rich = [
+        14,
+        15
+    ], arms = [
+        0,
+        1,
+        2
+    ], ordinary = draw(arms);
+    for(let arm = 0; arm < 3; arm++){
+        const finds = w.items.filter((i)=>i.arm === arm && i.value).sort((a, b)=>groundValue(w, a) - groundValue(w, b));
+        finds.shift().kind = draw(wild);
+        if (arm !== ordinary) finds.pop().kind = draw(rich);
+        for (const item of finds)item.kind = draw(keepsakes);
+    }
+    return w;
+}
 function groundValue(w, item) {
     if (!item.value || item.arm < 0 || !w.ponds.length) return item.value;
     const first = w.items.find((q)=>q.arm === item.arm && q.value);
@@ -1593,29 +1642,33 @@ function wetlands(w) {
         w.ponds.push(selected);
     }
     const main = w.roads.filter((r)=>r.ground !== 'moss');
-    for (const branch of w.branches){
-        const length = branch.slice(1).reduce((d, b, i)=>d + dist(branch[i], b), 0);
-        if (length < 660) continue;
-        const candidates = [];
-        for(let i = 1; i < branch.length; i++){
-            const a = branch[i - 1], b = branch[i], d = dist(a, b);
-            for(let j = 20; j < d; j += 40){
-                const p = interpolate(a, b, j / d), off = rng() * 80 - 40;
-                const q = {
-                    x: p.x + (a.y - b.y) * off / d,
-                    y: p.y + (b.x - a.x) * off / d
-                };
-                if (nearest(q, main).gap < 30 || nearest(q, w.roads).road.ground !== 'moss') continue;
-                if (w.pits.some((o)=>dist(q, o) < 175) || w.junctions.some((o)=>dist(q, o) < 170)) continue;
-                if (obstacles.some((o)=>dist(q, o) < 122) || w.ponds.some((o)=>dist(q, o.bank) < 175)) continue;
-                if (w.herbs.some((o)=>dist(q, o) < 270)) continue;
-                candidates.push(q);
+    const moss = w.roads.filter((r)=>r.ground === 'moss');
+    for (const road of moss){
+        const { a, b, r } = road, d = dist(a, b), nx = (a.y - b.y) / d, ny = (b.x - a.x) / d;
+        const phase = rng() * 6.28;
+        for(let z = 22; z < d - 12; z += 26 + rng() * 8){
+            if (Math.sin(z / 134 + phase) < -.68) continue;
+            const p = interpolate(a, b, z / d);
+            for (const side of [
+                -1,
+                1
+            ]){
+                const edge = 45 + side * 7 * Math.sin(z / 90 + phase) + rng() * 8;
+                for (const off of [
+                    edge,
+                    r - 18 + rng() * 12
+                ]){
+                    const drift = rng() * 14 - 7;
+                    const q = {
+                        x: p.x + nx * side * off + ny * drift,
+                        y: p.y + ny * side * off - nx * drift
+                    };
+                    if (nearest(q, main).gap < 30 || nearest(q, moss).gap > 0) continue;
+                    if (moss.some((other)=>other !== road && dist(q, project(q, other)) < 38)) continue;
+                    if (w.pits.some((o)=>dist(q, o) < 175) || w.junctions.some((o)=>dist(q, o) < 160) || obstacles.some((o)=>dist(q, o) < 122) || w.ponds.some((o)=>dist(q, o.bank) < 175)) continue;
+                    w.herbs.push(q);
+                }
             }
-        }
-        for(let i = 0; i < (length > 2500 ? 2 : 1) && candidates.length; i++){
-            const q = candidates[Math.floor(rng() * candidates.length)];
-            w.herbs.push(q);
-            for(let j = candidates.length - 1; j >= 0; j--)if (dist(q, candidates[j]) < 430) candidates.splice(j, 1);
         }
     }
 }
@@ -1710,7 +1763,7 @@ function wayHome(p, w) {
     return follow(main, axis(from, arm) + .001) ?? hub;
 }
 
-return {HOME,SPEED,PICK,REACH,LIMIT,FIRE,METER,home,dist,nearest,clamp,depth,names,lands,HUB,rangerSpot,moveOnTrail,random,groundValue,dailySeeds,hub,wayHome,arms,project,generate,generateV2,generateLegacy,seeds};})();
+return {HOME,SPEED,PICK,REACH,LIMIT,FIRE,METER,home,dist,nearest,clamp,depth,names,lands,HUB,rangerSpot,moveOnTrail,random,groundValue,dailySeeds,hub,wayHome,arms,project,generate,generateV5,generateV2,generateLegacy,seeds};})();
 modules.rules=(()=>{
 const { HOME, SPEED, PICK, REACH, LIMIT, FIRE, METER, home, dist, nearest, clamp, depth, names, lands, HUB, rangerSpot, moveOnTrail, random, groundValue }=modules.map;
 const TAU = Math.PI * 2;
@@ -1718,6 +1771,8 @@ const WINDUP = .89 * .8, BLAZE = 211;
 const BITE_MIN = 7, BITE_MAX = 12, REEL_WINDOW = 3.2, HERB_REACH = 24;
 function fieldState(w) {
     return {
+        lootVersion: 6,
+        catchSeed: w.seed,
         pack: [],
         spent: [],
         skin: 0,
@@ -1850,7 +1905,7 @@ function startCast(s, w, id) {
     };
 }
 function prizeCatch(seed, id) {
-    return 1 + Math.floor(random(seed ^ Math.imul(id + 1, 723469) ^ 0x134c52)() * 3);
+    return random(seed ^ Math.imul(id + 1, 723469) ^ 3)() < .35;
 }
 function wound(s, amount) {
     s.fishing = null;
@@ -1981,11 +2036,11 @@ function nearby(s, w) {
         id: ledge,
         text: '搭庇护所 · 1 松脂'
     };
-    const pond = w.ponds.findIndex((q)=>dist(s.p, q.bank) <= 94);
+    const pond = w.ponds.findIndex((q, i)=>!s.landed[i] && !s.rewards.includes(i) && dist(s.p, q.bank) <= 94);
     if (pond >= 0) return {
         type: 'cast',
         id: pond,
-        text: '钓鱼 · 等待 7–12 秒'
+        text: '坐下钓鱼'
     };
     return null;
 }
@@ -2047,7 +2102,12 @@ const clues = [
     '壶里还有半壶水，软木塞却冻死了。',
     '从镜筒望出去，山对面也有人举着灯。',
     '阿远用红绳串起的松果，原来一直挂在背包上。',
-    '回程票上写着明天的日期。只买了一张。'
+    '回程票上写着明天的日期。只买了一张。',
+    '矿石的断面泛着蓝光，和洞口那道划痕一样。',
+    '琥珀里封着一只小飞蛾，翅膀还沾着金粉。',
+    '松针下冒出一朵松茸。阿远总说，第一朵要留给山。',
+    '野栗的刺壳裂开了，里面还藏着一颗。',
+    '蕨芽刚刚打卷，叶尖挂着一滴冷露。'
 ];
 function setPause(s, paused, now) {
     if (s.result || !!s.pausedAt === paused) return;
@@ -2144,8 +2204,8 @@ function tick(s, w, input, now, dt) {
                 if (reel(cast, t).hit) {
                     say('fish');
                     wave(p, 'gold');
-                    const count = ++s.landed[cast.id];
-                    if (!s.rewards.includes(cast.id) && count >= prizeCatch(s.seed, cast.id)) {
+                    s.landed[cast.id] = 1;
+                    if (!s.rewards.includes(cast.id) && prizeCatch(s.catchSeed, cast.id)) {
                         s.rewards.push(cast.id);
                         s.score += q.value;
                         s.clue = clues[q.kind];
@@ -2332,10 +2392,11 @@ function tick(s, w, input, now, dt) {
     s.walk = stride > .01 ? s.walk + stride * .094 : 0;
     s.steps += stride;
     const ground = nearest(p, w.roads).road.ground;
-    const contact = w.herbs.findIndex((q, i)=>dist(q, p) <= HERB_REACH + (i === s.contact ? 6 : 0));
+    const contact = w.herbs.findIndex((q, i)=>Math.abs(q.x - p.x) <= 30 && Math.abs(q.y - p.y) <= 30 && dist(q, p) <= HERB_REACH + (i === s.contact ? 6 : 0));
     if (contact !== s.contact) {
+        const entered = s.contact < 0;
         s.contact = contact;
-        if (contact >= 0 && s.started && t >= s.safeUntil) {
+        if (entered && contact >= 0 && s.started && t >= s.safeUntil) {
             wound(s, .5);
             say('poison');
             wave(w.herbs[contact], 'poison');
@@ -3435,11 +3496,11 @@ function pit(c, time, lit, windy) {
     }
     c.restore();
 }
-function relic(c, kind, time) {
+function relic(c, kind, time, locked = false) {
     begin(c);
     c.translate(0, -15 + 1.5 * sin(time * 2.8 + kind));
     c.rotate(.04 * sin(time * 2 + kind) - .12);
-    glow(c, 0, 1, 25, kind === 5 ? '#ffb23460' : '#c9ffff50');
+    if (!locked) glow(c, 0, 1, 25, kind === 5 ? '#ffb23460' : '#c9ffff50');
     switch(kind){
         case 0:
             plate(c, 'M-15 -11 L-6 -14 3 -10 15 -13 15 -4 11 -2 15 0 14 11 4 14 -6 10 -15 12 -13 3 -16 1Z', bone, ink, 2.5);
@@ -3592,9 +3653,56 @@ function relic(c, kind, time) {
             plate(c, 'M-10 4 L-6 -2 -4 0 -1 -3 4 4Z', '#374854', ink, .5);
             line(c, '#735134', 1, 10, -3, 10, 4);
             break;
+        case 14:
+            plate(c, 'M-16 7 L-12 -6 -5 -8 1 -16 10 -10 16 5 8 13 -9 12Z', '#43619a', ink, 2);
+            plate(c, 'M-12 -6 L-4 0 1 -15 9 -10 4 4 -9 10Z', '#8ee5ed', ink, 1.3);
+            plate(c, 'M5 4 L10 -8 14 4 8 10Z', '#53adb5', ink, 1);
+            line(c, bone, 2, 0, -11, -3, -2);
+            break;
+        case 15:
+            plate(c, 'M-13 1 Q-11 -13 2 -15 L11 -9 Q19 6 5 14 L-8 12Z', '#d05e19', ink, 2);
+            dot(c, -1, -2, 10, 11, '#ffbc34');
+            plate(c, 'M0 0 Q-10 -9 -6 2 L0 3 Q9 7 6 -4Z', '#803914', ink, 1);
+            line(c, bone, 2, -8, -5, -4, -10, 1, -11);
+            break;
+        case 16:
+            plate(c, 'M-3 -5 L6 -4 8 10 Q1 18 -7 11Z', '#ffe2af', ink, 2);
+            line(c, '#ad7340', 2, 3, 2, 4, 10);
+            plate(c, 'M-15 0 Q-10 -20 5 -13 Q13 -10 15 -2 Q9 4 -15 0Z', '#ab592c', ink, 2);
+            line(c, '#ffbe74', 2, -10, -4, -6, -9, 0, -11);
+            break;
+        case 17:
+            plate(c, 'M-14 4 Q-15 -4 0 -14 Q17 -4 13 6 Q11 15 -6 12Z', '#a54521', ink, 2);
+            plate(c, 'M-13 5 Q0 9 13 4 Q8 17 -9 11Z', '#ebad65', ink, 1);
+            line(c, '#ffc578', 2, -9, 1, -6, -5);
+            break;
+        case 18:
+            for (const [width, color] of [
+                [
+                    7,
+                    ink
+                ],
+                [
+                    3,
+                    '#a6d35a'
+                ]
+            ]){
+                c.beginPath();
+                c.moveTo(-7, 14);
+                c.bezierCurveTo(3, 4, -8, -17, 7, -14);
+                c.bezierCurveTo(19, -11, 6, 2, 5, -7);
+                c.strokeStyle = color;
+                c.lineWidth = width;
+                c.stroke();
+            }
+            for(let j = 0; j < 3; j++){
+                const y = 3 - j * 5;
+                shape(c, '#7eba64', ink, 1, -2, y, -13, y - 7, -11, y, -2, y + 3);
+            }
+            break;
     }
     const p = sin(time * 2.7 + kind * 2.1);
-    if (p > 0) {
+    if (!locked && p > 0) {
         c.translate(13, -12);
         c.scale(p, p);
         plate(c, 'M0 -6 L1 -1 5 0 1 1 0 6 -1 1 -5 0 -1 -1Z', '#fff9dc', ink, 0);
@@ -7689,13 +7797,29 @@ class Renderer {
                 c.rotate(q.angle);
                 pond(c, time);
             });
-            if (!s.fishing && dist(p, q.bank) < 240) {
+            if (!s.fishing && !s.landed[i] && !s.rewards.includes(i) && dist(p, q.bank) < 240) {
                 const b = q.bank;
                 glow(c, b.x, b.y, 33, '#85f1ec', 61);
                 ring(c, b, 14 + Math.sin(time * 3) * 2, '#aadccb', 1.6);
                 at(c, b, ()=>{
-                    c.scale(.68, .68);
-                    fish(c, time);
+                    for (const side of [
+                        -1,
+                        1
+                    ]){
+                        line(c, ink, 8, side * 10, 0, side * 13, 12);
+                        line(c, '#bc7540', 4, side * 10, 0, side * 13, 12);
+                    }
+                    c.fillStyle = '#824328';
+                    c.strokeStyle = ink;
+                    c.lineWidth = 3;
+                    c.fillRect(-18, -8, 36, 11);
+                    c.strokeRect(-18, -8, 36, 11);
+                    line(c, '#f6c477', 4, -16, -5, 16, -5);
+                    line(c, '#713820', 1, -10, -5, 1, -5);
+                    for (const x of [
+                        -13,
+                        13
+                    ])oval(c, x, -4, 1.5, 1.5, ink);
                 });
             }
         }
@@ -7917,9 +8041,6 @@ class Renderer {
             const cast = s.fishing, q = w.ponds[cast.id];
             at(c, p, ()=>angling(c, q.x - p.x, q.y - p.y, time, s.time >= cast.bite));
             if (s.time >= cast.bite) tag(c, q.x, q.y - 63, '上钩了！', 16, gold);
-        } else if (!s.pickup && !aim) {
-            const threat = w.herbs.find((q, i)=>i !== s.contact && dist(q, p) < 116);
-            if (threat) tag(c, threat.x, threat.y - 61, '毒草', 14, '#ff96c3');
         }
         if (giant) at(c, {
             x: p.x + 24,
@@ -8168,9 +8289,9 @@ class Renderer {
                 poly(c, '#fffbe2', ink, 2, v - 8, y - 2, v + 8, y - 2, v + 3, y + 7, v + 3, y + 24, v - 3, y + 24, v - 3, y + 7);
                 line(c, '#ff8345', 2.5, left, y + 31, left + bar * (1 - (s.time - cast.bite) / REEL_WINDOW), y + 31);
             } else {
-                text(c, '静候咬钩  ·  ' + Math.floor(s.time - cast.started) + ' 秒', x, y - 16, 18, '#b1ebe3');
+                text(c, '已垂钓  ·  ' + Math.floor(s.time - cast.started) + ' 秒', x, y - 16, 18, '#b1ebe3');
                 for(let i = -1; i <= 1; i++)oval(c, x - 86 + 10 * i, y - 16 + 3 * Math.sin(s.time * 5 - i), 2.5, 2.5, '#74c3be');
-                text(c, '7–12 秒内上钩  ／  移动取消', x, y + 15, 15, sky);
+                text(c, '移动取消', x, y + 15, 15, sky);
             }
             this.actionBox = {
                 x: x * size,
@@ -8523,12 +8644,12 @@ class Gallery {
         <span id="focus"></span><span id="story"></span>
         <button data-shelf-clear>收起</button>
       </div>
-      <div id="keepsakes">${order.map((k)=>`<button data-relic="${k}" aria-label="${names[k]}" title="${names[k]}" class="${this.data.seen.includes(k) ? '' : 'locked'}"><canvas width="100" height="92"></canvas></button>`).join('')}</div></div>`;
+      <div id="keepsakes">${order.map((k)=>`<button data-relic="${k}" aria-label="${this.data.seen.includes(k) ? names[k] : '待发现'}" title="${this.data.seen.includes(k) ? names[k] : '待发现'}" class="${this.data.seen.includes(k) ? '' : 'locked'}"><canvas width="100" height="92"></canvas></button>`).join('')}</div></div>`;
         for (const el of root.querySelectorAll('[data-relic]')){
             const c = el.querySelector('canvas').getContext('2d');
             c.scale(2.25, 2.25);
             c.translate(22, 35);
-            relic(c, Number(el.dataset.relic), 0);
+            relic(c, Number(el.dataset.relic), 0, el.classList.contains('locked'));
         }
         this.labels();
         this.paint(performance.now());
@@ -8556,7 +8677,8 @@ class Gallery {
         else if (el.hasAttribute('data-relic')) {
             const k = Number(el.dataset.relic);
             if (!seen.includes(k)) {
-                this.labels(names[k] + '尚未收集，去山路上找找。');
+                this.labels('待发现');
+                this.root.querySelector('#focus').textContent = '';
                 return;
             }
             const from = slots.indexOf(k);
@@ -8978,7 +9100,7 @@ function market(key, panel, dialog, flash) {
 
 return {profile,saveProfile,market};})();
 modules.main=(()=>{
-const { generate, generateV2, generateLegacy, seeds, lands, dist, FIRE, groundValue }=modules.map;
+const { generate, generateV5, generateV2, generateLegacy, seeds, lands, dist, FIRE, groundValue }=modules.map;
 const { tick, initial, finish, setPause, fieldState, useGear }=modules.rules;
 const { credit, loadout, consume, today }=modules.progress;
 const { profile, saveProfile, market }=modules.market;
@@ -9080,10 +9202,11 @@ function openGame(match, started = false) {
     s.pausedTotal ??= 0;
     game = match;
     remote = started;
-    w = s.layout === 3 ? generate(s.seed) : s.layout === 2 ? generateV2(s.seed) : generateLegacy(s.seed);
+    w = s.layout === 3 ? s.lootVersion ? generate(s.seed) : generateV5(s.seed) : s.layout === 2 ? generateV2(s.seed) : generateLegacy(s.seed);
     last = 0;
     stored = 0;
     synced = performance.now();
+    s.lootVersion ??= 0;
     const oldBudget = s.casts == null;
     Object.assign(s, {
         ...fieldState(w),
@@ -9122,6 +9245,7 @@ function practice(seed, peaceful = false, ready = false) {
     }
     put('lastSeed', nextSeed);
     const save = initial(generate(nextSeed), peaceful);
+    save.catchSeed = Math.floor(Math.random() * 4294967296);
     save.pack = loadout(p, false, peaceful);
     openGame({
         daily: null,
@@ -9170,7 +9294,7 @@ function map() {
     <div class="mapwrap"><canvas id="atlas"></canvas>
     <div><div class="small">种子 ${w.seed}　·　${game.daily ? '每日第 ' + game.daily.slot + ' 场' : s.peaceful ? '无怪验算' : '练习模式'}</div>
     <p>携带 <strong>${s.score}</strong>　 松脂 <b>${s.resin}</b>　生命 <b>${s.hp}</b>${s.fish ? '　鲜鱼 <b>' + s.fish + '</b>' : ''}</p>
-    <div class="small">只描下你看过的山路。白圈是你，朱线是足迹，绿线是苔径。${s.seenPonds.length ? '蓝色鱼标是池塘。' : ''}<br>点地图放大，再点缩小。</div>
+    <div class="small">只描下你看过的山路。白圈是你，朱线是足迹，绿线是苔径。${s.seenPonds.length ? '蓝色标记是池塘。' : ''}<br>点地图放大，再点缩小。</div>
     <p>${s.clue || '阿远进山后没回来。路上留有他的东西。'}</p>
     ${home ? button('room', '木屋陈列') + ' ' + button('listen', '关灯听声') : ''}
     </div></div>
@@ -9279,7 +9403,7 @@ function guide() {
     <p><b>${controls.touch ? '左摇杆移动，右手交互' : 'WASD 移动，E 交互，M 地图，V 静音'}</b><br>用 1 份松脂点燃火坑。火圈内安全，红旗标着容易熄灭的风口。小灯只能照明。</p>
     <div class="small">${controls.touch ? '拖动火把瞄准，松手投出，拖回原处或移到取消区可取消。' : '按住鼠标左键瞄准，松开投出，右键或 Esc 取消。'}火把消耗 1 松脂，能暂时引开回声兽。碎石响，苔径静，留心芦苇里摇晃的黑影。三次受伤就会失去全部携带分。</div>
     <p><b>黏蛙盯上你时，立刻停下。</b>被圆舌黏住会减速一半，持续 5 秒。每张图有 3 只野鸡，抓到后 40 秒内到营火边烤熟，恢复 1 血。留意左上角的进度圈。</p>
-    <p><b>池边钓鱼</b>　靠近池岸${controls.touch ? '点手掌' : '按 E'}下竿，等 7～12 秒。浮漂下沉后，指针进入金色区时${controls.touch ? '点校准条或手掌' : '按 E、空格或点校准条'}收竿。移动会收线。每池可钓起一件 10 分遗留物，鲜鱼只留本局。在营火旁烤鱼恢复半格生命。</p>
+    <p><b>池边钓鱼</b>　靠近木板凳${controls.touch ? '点手掌' : '按 E'}下竿。浮漂下沉后，指针进入金色区时${controls.touch ? '点校准条或手掌' : '按 E、空格或点校准条'}收竿。移动会收线。每池只能成功收竿一次，可能获得鲜鱼或 10 分物资，鲜鱼只留本局。在营火旁烤鱼恢复半格生命。</p>
     <div class="small">留意苔径上的紫红毒草，踩中会失去半格生命。若同时带着野鸡和鱼，营火边还可以${controls.touch ? '点「烤鱼」' : '按 F 烤鱼'}。</div>
     <div class="small">山路图只记录亲眼看过的路，苔径交叉处可以转向。传送井不会标在图上，找到黄色入口后只能跳一次。练习前在行囊中选道具，点左上角图标或按数字键使用。积分、签到和收藏保存在此浏览器。</div>
     <hr><b>演示山路</b>　<small>随时重试，不计入每日成绩</small>

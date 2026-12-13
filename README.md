@@ -1,7 +1,9 @@
-# 林火之外
+# 林火之外 · v0.6
 
-[横屏试玩](https://michelledxt567-cpu.github.io/beyond-the-campfire/)
+[横屏试玩](https://michelledxt567-cpu.github.io/beyond-the-campfire/) · [完整源码](./game-source.zip)
 
 手机请用浏览器横屏打开，选择「随机练习」。左侧摇杆移动，右侧互动或投掷。电脑可用 WASD 移动，E 互动。
 
-网页版的每日挑战和成绩仅保存在当前浏览器。原版 Node.js 服务支持独立部署共享榜。
+苔径两侧长出毒草，留意脚下的空隙。在池边找木板凳下竿，每池只能成功收竿一次。木屋里有 19 种藏品等你发现。
+
+网页版的每日挑战和成绩仅保存在当前浏览器。原版 Node.js 服务支持独立部署共享榜。源码包解压后请参阅 README.md。
