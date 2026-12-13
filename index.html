@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05101c">
-<title>林火之外 · v0.9.0</title>
+<title>林火之外 · v0.9.1</title>
 <style>*{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 :root{color-scheme:dark;--cream:#f9edce;--amber:#ffb053;--gold:#cfab70;--dim:#a7bec4;--font:"KaiTi","STKaiti","Kaiti SC","FangSong","SimSun",serif;--size:min(1vw,1.81vh)}
 body{background:#040e19;color:var(--cream);margin:0;overflow:hidden;font-family:"Microsoft YaHei","PingFang SC",sans-serif}
@@ -342,7 +342,7 @@ body:has(#title[hidden]) #flash{top:23%;max-width:60vw}
 
 #sheet:is([data-panel=floor],[data-panel=visit]){width:min(96vw,172vh);padding:1.35em 1.7em;font-size:clamp(11px,2.22vh,19px)}
 .floorWrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,1fr);gap:1em}
-#floor{width:100%;cursor:pointer;border:3px solid #281915;touch-action:manipulation}
+#floor{width:100%;cursor:grab;border:3px solid #281915;touch-action:none}#floor:active{cursor:grabbing}#floorList,#floorList button{touch-action:pan-y}
 .floorWrap aside{display:flex;flex-direction:column;min-height:0;gap:.45em;color:#ffc16a}
 #floorList{overflow:auto;flex:1;min-height:0;max-height:54vh}
 #floorList button{border-bottom:1px solid #87633d66;padding:.5em .15em;width:100%;color:#f5dfb4;justify-content:flex-start;font-size:.94em}
@@ -399,13 +399,19 @@ body:has(#title[hidden]) #flash{top:23%;max-width:60vw}
 
 /* Cabin and field controls */
 #title .links{position:absolute;right:max(2.3vw,env(safe-area-inset-right));top:48%;transform:translateY(-50%);display:flex;flex-direction:column;width:auto;margin:0;gap:1.6vh;font-size:clamp(11px,2.5vh,20px)}
-#title .links button{flex-direction:column;gap:.28em;width:5.4em;padding:.55em 0 .64em;background:linear-gradient(110deg,#1a3041ee,#061422ed);clip-path:polygon(0 5%,95% 0,100% 93%,4% 100%);color:#ffedcb}
+#title .links button{flex-direction:column;gap:.16em;width:5.55em;height:5.55em;border-radius:50%;border:.31em solid #31190e;box-shadow:0 0 0 .13em #090708,0 .28em .1em #080507be,inset 0 0 0 .16em #eca95c,inset 0 0 0 .32em #603413,inset 0 .4em .7em #ffcf7588,inset 0 -.5em .8em #301209;color:#fff0c9}
+#title .links button,#floorList button[data-owned=true]{
+ background:radial-gradient(ellipse 15% 5% at 78% 30%,#622d14 15%,transparent 24%,#52250f66 40%,transparent 65%),repeating-radial-gradient(ellipse 135% 12% at 12% 130%,transparent 0 35%,#ffcf752e 40%,#3313044a 50%,transparent 60% 100%),repeating-linear-gradient(175deg,transparent 0 1.34em,#3b180be0 1.36em 1.44em,#ffba643b 1.46em 1.53em),linear-gradient(115deg,#74401e,#995629 43%,#56270f);
+ text-shadow:0 2px 1px #240f03,0 0 3px #240f03;font-weight:bold
+}
+#floorList button[data-owned=true]{box-shadow:inset 0 2px #edb46999,inset 0 -3px #371806}
+#floorList button[data-owned=true].chosen{color:#fff5bd;box-shadow:inset 0 0 0 3px #ffce71;filter:brightness(1.22)}
 #title .links svg{width:1.85em;height:1.85em;stroke-width:2.2;color:#ffcd72}
-#title .links button:hover{background:#345261}
+#title .links button:hover{filter:brightness(1.2)}
 #touch #use{width:3.965em;height:3.965em}
 #touch #use svg{width:2.2em;height:2.2em}
-#touch #throw{right:calc(5vw + 4.32em);bottom:20vh}
-#touch #throw svg{width:1.98em;height:1.98em}
+#touch #throw{right:calc(5vw + 4.32em);bottom:20vh;background:rgba(9,20,31,.48);display:grid;place-items:center}
+#touch #throw svg{width:1.98em;height:1.98em;display:block;transform:translate(-4%,2%)}
 #frame:has([data-panel=floor],[data-panel=visit]):before,#frame:has([data-panel=floor],[data-panel=visit]):after{display:none}
 #modal:has([data-panel=floor],[data-panel=visit]){background:radial-gradient(ellipse,#42251d,#080d14 77%)}
 #sheet:is([data-panel=floor],[data-panel=visit]){
@@ -465,7 +471,7 @@ body:has(#title[hidden]) #flash{top:23%;max-width:60vw}
   <symbol id="i-shop" viewBox="0 0 30 30"><path d="M6 4h18l4 9q-4 5-8 0-5 5-10 0-4 5-8 0zM6 16v10h18V16m-12 9v-6h6v6M11 5l-1 8m9-8 1 8"/></symbol>
   <symbol id="i-sign" viewBox="0 0 30 30"><path d="m4 7 21-1 1 20H4zm5-4v6m11-6v6M4 12h21M10 18l4 4 6-7"/></symbol>
   <symbol id="i-hand" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"><path d="M19 21Q16 16 6 16C2 16 2 12 7 11Q12 9 17 10C13 5 23 5 26 7Q30 3 35 10Q38 9 41 15L46 25Q46 33 36 41C24 44 10 40 6 29Q3 22 8 22C12 22 11 28 16 28Q22 28 19 21Z M17 10Q23 11 26 16M26 7L32 12M35 10L38 14"/></g></symbol>
-  <symbol id="i-throw" viewBox="0 0 48 48"><g stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 33Q7 25 16 24M10 17Q16 12 23 15M14 40L25 20 33 28 14 40Z M23 24L29 30"/><path d="M26 21Q24 11 36 5L34 12Q40 12 45 7C42 20 40 26 32 27Z" fill="#ef6824"/><path d="M31 22L35 16 35 21 39 18Q36 26 31 22" fill="#ffda62" stroke="none"/></g></symbol>
+  <symbol id="i-throw" viewBox="0 0 48 48"><g stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 33Q7 25 16 24M10 17Q16 12 23 15M14 40L25 20 33 28 14 40Z M23 24L29 30"/><path d="M26 21Q24 11 36 5L34 12Q40 12 45 7C42 20 40 26 32 27Z" fill="#ef6824" fill-opacity=".68"/><path d="M31 22L35 16 35 21 39 18Q36 26 31 22" fill="#ffda62" fill-opacity=".8" stroke="none"/></g></symbol>
 </defs></svg>
 <canvas id="scene" aria-label="林火之外 · 夜间山路"></canvas>
 <main id="title">
@@ -3321,6 +3327,36 @@ function headdress(c, skin, time, stride) {
         dot(c, 0, -28, 2.8, 2.7, gold, ink, 1.2);
     }
 }
+function sleepingHead(c, skin, t) {
+    const [hood, top, trim, scarf] = cloth[skin] ?? cloth[0], breath = Math.sin(t * 2);
+    begin(c);
+    plate(c, 'M-36 -21 Q-28 -25 0 -22 Q29 -25 36 -21 L34 20 Q0 26 -34 20Z', '#ffdfaa', '#653f30', 2);
+    c.save();
+    c.translate(0, breath);
+    c.rotate(-.09);
+    plate(c, 'M-21 18 Q-32 2 -15 -17 L-18 -21 Q9 -25 19 -12 Q31 3 20 17Z', hood, ink, 3);
+    plate(c, 'M-20 0 Q-18 -12 -10 -15 L-13 -19 Q5 -20 14 -11 Q-8 -14 -20 0', top, ink, 0);
+    dot(c, 0, 6, 19, 14, ink, trim, 2);
+    for (const k of [
+        -1,
+        1
+    ]){
+        const x = k * 8;
+        line(c, '#ffefba', 2.5, x - 4, 4, x - 2, 6, x + 2, 6, x + 4, 4);
+    }
+    plate(c, 'M-20 14 Q0 21 20 14 L22 26 H-22Z', scarf, ink, 2);
+    c.restore();
+    c.translate(0, breath * .8);
+    plate(c, 'M-40 26 Q-26 13 0 17 Q26 13 40 26 L40 48 Q0 40 -40 48Z', '#436574', ink, 2);
+    plate(c, 'M-41 22 Q0 11 41 22 L41 32 Q0 23 -41 32Z', '#efbc72', ink, 2);
+    line(c, '#fbe3ab', 2, -35, 24, 0, 20, 35, 24);
+    for(let i = 0; i < 3; i++){
+        c.font = 'bold ' + (13 + i * 4) + 'px Georgia';
+        c.fillStyle = '#fff1c6';
+        c.fillText('Z', 23 + i * 8, -10 - i * 13 + 2 * Math.sin(t * 2 + i));
+    }
+    c.restore();
+}
 function hero(c, dir, walk, time, skin = 0) {
     begin(c);
     const [hood, top, trim, scarf, tunic, eyes] = cloth[skin] ?? cloth[0];
@@ -4340,7 +4376,7 @@ function gear(c, kind, time) {
     c.restore();
 }
 
-return {plate,shape,line,dot,glow,cabin,relic,lantern,hero,beast,pit,desk,ranger,shelter,well,pheasant,frog,gear};})();
+return {plate,shape,line,dot,glow,cabin,relic,lantern,hero,beast,pit,desk,ranger,shelter,well,pheasant,frog,gear,sleepingHead};})();
 modules.waterArt=(()=>{
 const { plate, shape, line, dot, glow }=modules.sprites;
 const ink = '#040e17', silver = '#adf4ef', gold = '#ffd570';
@@ -7174,7 +7210,6 @@ class Soundscape {
     nextOwl = 0;
     place = '';
     heat = -1;
-    awaitingRelease = false;
     loaded = new Set();
     get running() {
         return this.ctx?.state === 'running';
@@ -7239,18 +7274,6 @@ class Soundscape {
         }
         if (this.ctx.state !== 'running') {
             void this.ctx.resume().catch(()=>{});
-            if (!this.awaitingRelease && typeof window !== 'undefined') {
-                this.awaitingRelease = true;
-                window.addEventListener('pointerup', ()=>{
-                    this.awaitingRelease = false;
-                    if (!this.paused && this.ctx && this.ctx.state !== 'running') {
-                        void this.ctx.resume().catch(()=>{});
-                    }
-                }, {
-                    once: true,
-                    capture: true
-                });
-            }
         }
     }
     paused = false;
@@ -9549,7 +9572,7 @@ modules.lodge=(()=>{
 const { local, put }=modules.storage;
 const { furnishings }=modules.progress;
 const { profile }=modules.market;
-const { hero }=modules.sprites;
+const { hero, sleepingHead }=modules.sprites;
 const { random }=modules.map;
 const labels = [
     ...furnishings,
@@ -9591,10 +9614,163 @@ function house() {
 function overview(el, guest, go) {
     const p = profile(), slots = guest?.slice() ?? house();
     let active = -1;
-    const bed = ()=>slots[9] >= 0 && slots[9] < 24 ? cell(slots[9]) : [
+    const half = [
+        [
+            36,
+            28
+        ],
+        [
+            32,
+            32
+        ],
+        [
+            34,
+            34
+        ],
+        [
+            50,
+            36
+        ],
+        [
+            45,
+            27
+        ],
+        [
+            36,
+            32
+        ],
+        [
+            43,
+            32
+        ],
+        [
+            38,
+            32
+        ],
+        [
+            25,
+            27
+        ],
+        [
+            57,
+            95
+        ],
+        [
+            128,
+            97
+        ],
+        [
+            55,
+            41
+        ]
+    ];
+    function fit(i, u, v) {
+        const [w, h] = half[i];
+        return [
+            Math.round(Math.max(32 + w, Math.min(868 - w, u))),
+            Math.round(Math.max(32 + h, Math.min(478 - h, v)))
+        ];
+    }
+    function at(i) {
+        const n = slots[i] ?? defaults[i];
+        if (n === 24) return [
             807,
             153
         ];
+        if (n === 25) return [
+            450,
+            284
+        ];
+        return n >= 1000 ? fit(i, n % 1000, Math.floor(n / 1000)) : fit(i, 185 + n % 6 * 106, 178 + Math.floor(n / 6) * 79);
+    }
+    function position(i, u, v) {
+        const [a, b] = fit(i, u, v);
+        if (i === 3 || i >= 10) return [
+            a,
+            b
+        ];
+        const [w, h] = half[i];
+        const obstacles = [
+            [
+                32,
+                42,
+                177,
+                168
+            ],
+            [
+                32,
+                168,
+                117,
+                328
+            ],
+            [
+                32,
+                348,
+                118,
+                431
+            ],
+            [
+                282,
+                32,
+                624,
+                130
+            ],
+            [
+                725,
+                321,
+                868,
+                443
+            ],
+            [
+                375,
+                448,
+                529,
+                478
+            ]
+        ];
+        for(let j = 0; j <= 9; j++){
+            if (j === i || j === 3 || !(slots[j] >= 0)) continue;
+            const [x, y] = at(j), [r, t] = half[j];
+            obstacles.push([
+                x - r,
+                y - t,
+                x + r,
+                y + t
+            ]);
+        }
+        const free = (x, y)=>x >= 32 + w && x <= 868 - w && y >= 32 + h && y <= 478 - h && obstacles.every(([l, t, r, d])=>x + w <= l || x - w >= r || y + h <= t || y - h >= d);
+        if (free(a, b)) return [
+            a,
+            b
+        ];
+        let best = Infinity, result = [
+            a,
+            b
+        ];
+        const xs = [
+            a
+        ], ys = [
+            b
+        ];
+        for (const [l, t, r, d] of obstacles){
+            xs.push(l - w, r + w);
+            ys.push(t - h, d + h);
+        }
+        for (const x of xs)for (const y of ys){
+            const distance = (x - a) ** 2 + (y - b) ** 2;
+            if (distance < best && free(x, y)) {
+                best = distance;
+                result = [
+                    x,
+                    y
+                ];
+            }
+        }
+        return result;
+    }
+    const bed = ()=>at(9);
+    const help = '拖动家具布置 · 轻点行走或互动';
+    let drag;
     let x = 450, y = 423, tx = x, ty = y, dir = 1.55, step = 0, pose = '', action = '', last = 0, frame = 0;
     const backdrop = document.createElement('canvas');
     backdrop.width = 1440;
@@ -9602,10 +9778,6 @@ function overview(el, guest, go) {
     el.innerHTML = '<header class="barnhead"><h2>' + (guest ? '队友的木屋' : '猎人木屋') + '</h2><small data-clock></small>' + (guest ? '' : '<button class="btn" data-go="shelves">查看陈列架</button>') + '<button class="btn hot" data-go="close">离开木屋</button></header>' + '<div class="floorWrap"><canvas width="1440" height="816" id="floor" aria-label="木屋全景"></canvas><aside><b>' + (guest ? '拜访中' : '家具与装饰') + '</b><div id="floorList"></div><small id="floorHint"></small></aside></div>';
     const cv = el.querySelector('#floor'), ctx = cv.getContext('2d');
     const list = el.querySelector('#floorList'), hint = el.querySelector('#floorHint');
-    const cell = (i)=>[
-            185 + i % 6 * 106,
-            178 + Math.floor(i / 6) * 79
-        ];
     function draw() {
         const c = ctx, rand = random(1695), ink = '#221516', honey = '#ffc468';
         c.setTransform(1.6, 0, 0, 1.6, 0, 0);
@@ -9667,7 +9839,7 @@ function overview(el, guest, go) {
             }
         }
         if (slots[11] >= 0) {
-            const [u, v] = cell(slots[11]);
+            const [u, v] = at(11);
             rect(u - 53, v - 39, 106, 79, '#47281d', 2);
             for(let k = -2; k <= 2; k++)for(let j = -1; j <= 1; j++){
                 const a = u + 20 * k, b = v + 24 * j;
@@ -9676,10 +9848,9 @@ function overview(el, guest, go) {
             }
         }
         c.save();
-        if (slots[10] >= 0 && slots[10] < 24) {
-            const [u, v] = cell(slots[10]);
+        if (slots[10] >= 0) {
+            const [u, v] = at(10);
             c.translate(u, v);
-            c.scale(.7, .7);
             c.translate(-450, -284);
         }
         if (slots[10] === -1) c.globalAlpha = 0;
@@ -9711,6 +9882,18 @@ function overview(el, guest, go) {
         line(449, 257, 449, 312, '#efb577', 4);
         for(let j = 0; j < 60; j++)line(330, 196 + j * 2.9, 569, 196 + j * 2.9, '#180f1244', 1);
         c.restore();
+        if (slots[3] >= 0) {
+            const [a, b] = at(3);
+            c.save();
+            c.translate(a, b);
+            rect(-48, -34, 96, 68, '#953a26', 3);
+            rect(-41, -28, 82, 56, '#224b50', 3, honey);
+            for(let j = -2; j <= 2; j++){
+                line(j * 14 - 8, 10, j * 14, -10, honey, 4);
+                line(j * 14, -10, j * 14 + 8, 10, honey, 4);
+            }
+            c.restore();
+        }
         for (const y of [
             0,
             478
@@ -9766,7 +9949,6 @@ function overview(el, guest, go) {
         const [bx, by] = bed();
         c.save();
         c.translate(bx, by);
-        if (slots[9] !== 24 && slots[9] != null) c.scale(.75, .41);
         c.translate(-807, -153);
         wood(757, 60, 100, 183);
         rect(765, 68, 84, 164, '#ca9b6a', 4);
@@ -9855,13 +10037,18 @@ function overview(el, guest, go) {
                 c.fillText(title + ' ›', u, v + 9);
             }
         }
-        if (active >= 0) for(let j = 0; j < 24; j++){
-            const [x, y] = cell(j);
-            if (active >= 10 || !slots.slice(0, 10).includes(j)) rect(x - 49, y - 35, 98, 70, '#ffdd8420', 1, '#ffdd84a0');
-        }
-        slots.forEach((pos, i)=>{
-            if (pos < 0 || i >= 9) return;
-            const [x, y] = cell(pos);
+        for (const i of [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            7,
+            8
+        ]){
+            if (!(slots[i] >= 0)) continue;
+            const [x, y] = at(i);
             c.save();
             c.translate(x, y);
             oval(4, 10, 40, 25, '#200e1266');
@@ -9883,14 +10070,6 @@ function overview(el, guest, go) {
                         '#78a05b'
                     ][j % 3]);
                     if (j % 4 === 0) oval(Math.sin(a) * r, Math.cos(a) * r, 4, 5, i === 1 ? '#ee5e38' : '#73d4fc');
-                }
-            }
-            if (i === 3) {
-                rect(-48, -34, 96, 68, '#953a26', 3);
-                rect(-41, -28, 82, 56, '#224b50', 3, honey);
-                for(let j = -2; j <= 2; j++){
-                    line(j * 14 - 8, 10, j * 14, -10, honey, 4);
-                    line(j * 14, -10, j * 14 + 8, 10, honey, 4);
                 }
             }
             if (i === 4 || i === 8) {
@@ -9930,11 +10109,12 @@ function overview(el, guest, go) {
                 oval(20, -15, 14, 13, '#99551b');
                 oval(23, -17, 6, 7, ink);
             }
-            if (i === active) rect(-48, -35, 96, 70, '#ffe5a210', 3, honey);
             c.restore();
-        });
+        }
         c.restore();
         backdrop.getContext('2d').drawImage(cv, 0, 0);
+        if (drag?.moved) return;
+        const scroll = list.scrollTop;
         list.innerHTML = '';
         [
             9,
@@ -9956,6 +10136,7 @@ function overview(el, guest, go) {
             const b = document.createElement('button');
             b.dataset.furn = String(i);
             b.textContent = (slots[i] >= 0 ? '◆ ' : '') + name + (own || guest ? '' : ' 未解锁');
+            b.dataset.owned = String(own || !!guest);
             b.disabled = !!guest || !own;
             b.className = i === active ? 'chosen' : '';
             b.onclick = ()=>{
@@ -9967,13 +10148,67 @@ function overview(el, guest, go) {
             };
             list.append(b);
         });
-        hint.innerText = guest ? '仅供参观' : active < 0 ? '点地面行走，点床睡觉，点壁炉烤火。' : '点地面摆放，再点名称取消。';
+        hint.innerText = guest ? '仅供参观' : active < 0 ? help : '拖动家具或点地面放置 · 再点名称取消';
         if (active >= 0 && active !== 9 && slots[active] >= 0) {
             const b = document.createElement('button');
             b.textContent = '收起';
             b.onclick = ()=>place(-1);
-            list.append(b);
+            list.prepend(b);
+            list.scrollTop = 0;
+        } else list.scrollTop = scroll;
+    }
+    function arrows(i) {
+        const [u, v] = at(i), [w, h] = half[i], c = ctx;
+        c.save();
+        c.translate(u, v);
+        c.strokeStyle = '#ffd577';
+        c.lineWidth = 2;
+        c.setLineDash([
+            8,
+            5
+        ]);
+        c.strokeRect(-w, -h, 2 * w, 2 * h);
+        c.setLineDash([]);
+        for (const [dx, dy] of [
+            [
+                1,
+                0
+            ],
+            [
+                0,
+                1
+            ],
+            [
+                -1,
+                0
+            ],
+            [
+                0,
+                -1
+            ]
+        ]){
+            const gap = dx ? (dx > 0 ? 868 - u : u - 32) - w : (dy > 0 ? 478 - v : v - 32) - h;
+            c.save();
+            c.rotate(Math.atan2(dy, dx));
+            c.translate((dx ? w : h) + Math.min(21, gap + 13), 0);
+            c.fillStyle = gap === 0 ? '#96999c' : '#ffdc75';
+            c.strokeStyle = '#271715';
+            c.lineWidth = 3;
+            c.lineJoin = 'round';
+            c.beginPath();
+            c.moveTo(15, 0);
+            c.lineTo(-2, -14);
+            c.lineTo(-2, -6);
+            c.lineTo(-15, -6);
+            c.lineTo(-15, 6);
+            c.lineTo(-2, 6);
+            c.lineTo(-2, 14);
+            c.closePath();
+            c.fill();
+            c.stroke();
+            c.restore();
         }
+        c.restore();
     }
     function place(pos) {
         slots[active] = pos;
@@ -10014,18 +10249,19 @@ function overview(el, guest, go) {
         ctx.setTransform(1.6, 0, 0, 1.6, 0, 0);
         const t = ms * .001;
         ctx.save();
-        ctx.translate(x, y);
         if (pose === 'sleep') {
-            ctx.translate(0, Math.sin(t * 2) * 1.5);
-            ctx.scale(.94, .94);
+            const [u, v] = bed();
+            ctx.translate(u, v - 56);
+            sleepingHead(ctx, p.skin, t);
         } else {
+            ctx.translate(x, y);
             ctx.fillStyle = '#12081280';
             ctx.beginPath();
             ctx.ellipse(0, 0, 25, 9, 0, 0, Math.PI * 2);
             ctx.fill();
             ctx.scale(1.26, 1.26);
+            hero(ctx, dir, step, t, p.skin);
         }
-        hero(ctx, dir, step, t, p.skin);
         if (pose === 'warm') {
             const g = ctx.createRadialGradient(-28, -25, 0, -28, -25, 72);
             g.addColorStop(0, '#ffb03aa8');
@@ -10038,42 +10274,101 @@ function overview(el, guest, go) {
                 ctx.fillRect(-46 + Math.sin(h * .11 + i) * 12, -h, 3, 4);
             }
         }
-        if (pose === 'sleep') {
-            ctx.fillStyle = '#284955';
-            ctx.fillRect(-25, -23, 50, 30);
-            ctx.fillStyle = '#e8b06d';
-            ctx.fillRect(-25, -23, 50, 4);
-            for(let i = 0; i < 3; i++){
-                ctx.font = 'bold ' + (15 + 5 * i) + 'px Georgia';
-                ctx.fillStyle = '#fff0c6';
-                ctx.fillText('Z', 22 + 10 * i, -55 - i * 15 + 3 * Math.sin(t * 2 + i));
-            }
-        }
         ctx.restore();
+        if (active >= 0 && slots[active] >= 0) arrows(active);
         cv.dataset.pose = pose || (d > 1 ? 'walk' : 'idle');
         frame = requestAnimationFrame(motion);
     }
-    cv.onclick = (e)=>{
-        if (guest) return;
-        const r = cv.getBoundingClientRect(), u = 900 * (e.clientX - r.left) / r.width, v = 510 * (e.clientY - r.top) / r.height;
-        const pos = Math.floor((v - 138) / 79) * 6 + Math.floor((u - 132) / 106);
+    function point(e) {
+        const r = cv.getBoundingClientRect();
+        return [
+            900 * (e.clientX - r.left - cv.clientLeft) / cv.clientWidth,
+            510 * (e.clientY - r.top - cv.clientTop) / cv.clientHeight
+        ];
+    }
+    function packed(i, u, v) {
+        const [a, b] = position(i, u, v);
+        return b * 1000 + a;
+    }
+    cv.onpointerdown = (e)=>{
+        if (guest || drag || e.button !== 0) return;
+        const [u, v] = point(e);
+        const hit = [
+            8,
+            7,
+            6,
+            5,
+            4,
+            2,
+            1,
+            0,
+            9,
+            3,
+            10,
+            11
+        ].find((i)=>{
+            if (!(slots[i] >= 0)) return false;
+            const [a, b] = at(i);
+            return Math.abs(a - u) <= half[i][0] && Math.abs(b - v) <= half[i][1];
+        }) ?? -1;
+        const i = active >= 0 ? active : hit;
+        const [a, b] = i >= 0 && slots[i] >= 0 ? at(i) : [
+            u,
+            v
+        ];
+        const grab = i >= 0 && Math.abs(a - u) <= half[i][0] && Math.abs(b - v) <= half[i][1];
+        drag = {
+            id: e.pointerId,
+            i,
+            u,
+            v,
+            dx: grab ? a - u : 0,
+            dy: grab ? b - v : 0,
+            old: slots[i],
+            moved: false
+        };
+        cv.setPointerCapture(e.pointerId);
+    };
+    cv.onpointermove = (e)=>{
+        if (!drag || drag.id !== e.pointerId || drag.i < 0) return;
+        const [u, v] = point(e), d = drag;
+        if (!d.moved && Math.hypot(u - d.u, v - d.v) < 7) return;
+        d.moved = true;
+        active = d.i;
+        action = pose = '';
+        tx = x;
+        ty = y;
+        slots[active] = packed(active, u + d.dx, v + d.dy);
+        hint.innerText = labels[active] + ' · 松手放置';
+        draw();
+    };
+    cv.onlostpointercapture = cv.onpointercancel = (e)=>{
+        if (!drag || drag.id !== e.pointerId) return;
+        if (drag.moved) slots[drag.i] = drag.old;
+        drag = undefined;
+        active = -1;
+        draw();
+    };
+    cv.onpointerup = (e)=>{
+        if (!drag || drag.id !== e.pointerId) return;
+        const [u, v] = point(e), d = drag;
+        drag = undefined;
+        if (d.moved) {
+            place(packed(d.i, u + d.dx, v + d.dy));
+            return;
+        }
         if (active >= 0) {
-            if (active === 9 && u > 750 && v < 246) {
-                place(24);
-                return;
-            }
-            if (u < 132 || u >= 768 || v < 138 || v >= 454) return;
-            if (active < 10 && slots.slice(0, 10).some((n, i)=>n === pos && active !== i)) {
-                hint.innerText = '这个位置已有家具，请选亮起的空格。';
-                return;
-            }
-            place(pos);
+            place(packed(active, u, v));
             return;
         }
         action = pose = '';
-        hint.innerText = '点地面行走，点床睡觉，点壁炉烤火。';
+        hint.innerText = help;
         const [bx, by] = bed();
-        if (u > 295 && u < 605 && v < 130) {
+        if (Math.abs(u - bx) < 55 && Math.abs(v - by) < 95) {
+            tx = bx;
+            ty = Math.min(457, by + 106);
+            action = 'sleep';
+        } else if (u > 295 && u < 605 && v < 130) {
             tx = 450;
             ty = 184;
             action = 'shelves';
@@ -10089,10 +10384,6 @@ function overview(el, guest, go) {
             tx = 146;
             ty = 262;
             action = 'warm';
-        } else if (Math.abs(u - bx) < 54 && Math.abs(v - by) < (slots[9] === 24 ? 94 : 40)) {
-            tx = bx;
-            ty = by + 20;
-            action = 'sleep';
         } else {
             tx = Math.max(57, Math.min(840, u));
             ty = Math.max(105, Math.min(457, v));
@@ -11382,7 +11673,30 @@ async function boot() {
 cover($('#cover'));
 sound();
 ui();
-if (!muted && !current()) audio.unlock();
+function startSound() {
+    if (muted || document.hidden || audio.running) return;
+    audio.unlock();
+    if (!game) audio.update(0, [
+        'room',
+        'floor',
+        'visit'
+    ].includes(panel) ? 'room' : 'menu');
+}
+for (const event of [
+    'pointerup',
+    'touchend',
+    'click',
+    'keydown',
+    'pageshow',
+    'focus'
+]){
+    window.addEventListener(event, startSound, {
+        capture: true,
+        passive: true
+    });
+}
+document.addEventListener('visibilitychange', startSound);
+if (!current()) startSound();
 void boot();
 requestAnimationFrame(frame);
 
