@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05101c">
-<title>林火之外 · v0.9.3</title>
+<title>林火之外 · v0.9.4</title>
 <style>*{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 :root{color-scheme:dark;--cream:#f9edce;--amber:#ffb053;--gold:#cfab70;--dim:#a7bec4;--font:"KaiTi","STKaiti","Kaiti SC","FangSong","SimSun",serif;--size:min(1vw,1.81vh)}
 body{background:#040e19;color:var(--cream);margin:0;overflow:hidden;font-family:"Microsoft YaHei","PingFang SC",sans-serif}
@@ -467,6 +467,23 @@ body:has(#title[hidden]) #flash{top:23%;max-width:60vw}
 #sheet[data-panel=duo] .transferRow{margin-top:.6em}
 #sheet[data-panel=duo] .transferRow .btn{min-height:2.2em;font-size:.94em}
 @media(max-height:540px){#sheet[data-panel=duo]{padding:.9em 1.8em}#sheet[data-panel=duo] .duoFoot{margin-top:.5em;padding-top:.45em}}
+
+.weeklyActions .btn:last-child{margin-left:auto;font-size:1.26em;min-height:3em;min-width:10em}.weeklyActions .btn:disabled{filter:grayscale(1);opacity:.65}
+
+.recipes{display:grid;grid-template-columns:1fr 1fr;gap:.65em}
+#modal:has([data-panel=watch]){background:none;backdrop-filter:none;pointer-events:none}
+#sheet[data-panel=watch]{position:fixed;bottom:3vh;width:auto;pointer-events:auto;padding:.6em 1.5em}
+#sheet[data-panel=watch] h2{display:none}
+.watchBar{display:flex;gap:1.5em;align-items:center}
+#coach{position:fixed;z-index:9;left:50%;bottom:18vh;transform:translateX(-50%);max-width:49vw;background:#101e28ef;color:#ffe5a1;border:2px dashed #ffcd67;padding:.7em 1em;font-size:clamp(13px,2.3vh,20px);pointer-events:none}
+#touch button.coached:after{content:"";position:absolute;inset:-.5em;border:3px dashed #ffe27d;border-radius:50%;animation:circleHint 4s linear infinite;pointer-events:none}
+@keyframes circleHint{to{transform:rotate(360deg)}}
+
+#modal:has([data-panel=watch]){align-items:flex-end;padding-bottom:3vh}
+#frame:has([data-panel=watch]){filter:none;width:max-content;max-width:96vw}
+#frame:has([data-panel=watch]):before,#frame:has([data-panel=watch]):after{display:none}
+#frame #sheet[data-panel=watch]{position:relative;bottom:0;background:#091b29ef;width:max-content;max-width:96vw;white-space:nowrap;padding:.7em 1.5em}
+.watchBar{gap:1em;font-size:clamp(12px,2.6vh,18px)}
 #fileMode{position:absolute;bottom:2vh;left:3vw;font-size:clamp(11px,1vw,17px);color:#e8d3a9;background:#06131ecc;padding:.25em .65em}#fileHelp{position:fixed;inset:0;color:#ffe6ba;background:#081827f5;display:grid;place-content:center;padding:8vw;line-height:1.8;z-index:50}</style>
 </head>
 <body>
@@ -530,7 +547,7 @@ body:has(#title[hidden]) #flash{top:23%;max-width:60vw}
   </div>
 <div class="links"><button data-go="board" aria-label="排行榜" title="排行榜"><svg aria-hidden="true"><use href="#i-board"/></svg></button><button data-go="room" aria-label="木屋" title="木屋"><svg aria-hidden="true"><use href="#i-cabin"/></svg></button><button data-go="guide" aria-label="野外手册" title="野外手册"><svg aria-hidden="true"><use href="#i-book"/></svg></button></div>
 </main>
-<div id="touch" hidden>
+<div id="coach" hidden></div><div id="touch" hidden>
   <div id="joystick"><b></b></div>
   <button id="use" aria-label="交互"><svg><use href="#i-hand"/></svg></button>
   <button id="throw" aria-label="拖动投掷"><svg><use href="#i-throw"/></svg></button>
@@ -1229,6 +1246,7 @@ function makeWorld(seed, legacy) {
         }
     }
     return {
+        cave: undefined,
         roads,
         items,
         pits,
@@ -1953,10 +1971,151 @@ function wayHome(p, w) {
     }
     return follow(main, axis(from, arm) + .001) ?? hub;
 }
+const underground = (p)=>p.y > 19000;
+function expedition(id) {
+    const w = generate(id), rank = (seeds.indexOf(w.seed) * 7 + 3) % 20, r = random(w.seed ^ 0x91b);
+    const rich = w.items.filter((q)=>q.kind === 14 || q.kind === 15);
+    const both = rank < 2, far = rank < 13;
+    const entrances = [];
+    if (rank < 16) {
+        const objects = [
+            ...w.items,
+            ...w.pits,
+            ...w.ledges,
+            ...w.birds,
+            ...w.chests,
+            ...w.wells,
+            ...w.ponds.map((q)=>q.bank)
+        ];
+        const choices = [];
+        for (const road of w.roads){
+            if (road.arm < 0 || road.ground === 'moss') continue;
+            const dx = road.b.x - road.a.x, dy = road.b.y - road.a.y, len = Math.hypot(dx, dy);
+            for(let j = 40; j < len; j += 65){
+                const side = (r() > .5 ? 1 : -1) * Math.max(0, road.r - 16);
+                const q = {
+                    x: road.a.x + (dx * j - dy * side) / len,
+                    y: road.a.y + (dy * j + dx * side) / len
+                };
+                if (dist(home, q) > (far ? 4600 : 1150) && dist(home, q) < (far ? 9200 : 3200) && objects.every((o)=>dist(o, q) > 145)) choices.push(q);
+            }
+        }
+        entrances.push(choices[Math.floor(r() * choices.length)]);
+        const other = choices.filter((q)=>dist(q, entrances[0]) > 630 && dist(q, entrances[0]) < 1700);
+        if (rank % 2 && other.length) entrances.push(other[Math.floor(r() * other.length)]);
+        const pt = (x, y)=>({
+                x: 20000 + x,
+                y: 20000 + y
+            });
+        const bend = r() > .5 ? 1 : -1;
+        const nodes = [
+            pt(0, 0),
+            pt(180, 0),
+            pt(360, -70 * bend),
+            pt(560, 0),
+            pt(765, 20),
+            pt(230, -200 * bend),
+            pt(360, -270 * bend),
+            pt(585, 210 * bend),
+            pt(460, 280 * bend)
+        ];
+        const roads = [];
+        for (const [a, b, width] of [
+            [
+                0,
+                1,
+                59
+            ],
+            [
+                1,
+                2,
+                54
+            ],
+            [
+                2,
+                3,
+                60
+            ],
+            [
+                3,
+                4,
+                58
+            ],
+            [
+                1,
+                5,
+                45
+            ],
+            [
+                5,
+                6,
+                38
+            ],
+            [
+                3,
+                7,
+                43
+            ],
+            [
+                7,
+                8,
+                40
+            ],
+            [
+                1,
+                1,
+                106
+            ],
+            [
+                3,
+                3,
+                105
+            ]
+        ])roads.push({
+            a: nodes[a],
+            b: nodes[b],
+            r: width,
+            ground: 'gravel',
+            arm: -1
+        });
+        w.cave = {
+            roads,
+            doors: entrances,
+            gates: entrances.map((_, i)=>nodes[i * 4]),
+            roosts: [
+                2,
+                4,
+                5,
+                6,
+                7,
+                8,
+                2,
+                5,
+                7,
+                4
+            ].map((k)=>nodes[k])
+        };
+        w.roads.push(...roads);
+        for (const i of [
+            1,
+            3
+        ])w.pits.push({
+            ...nodes[i],
+            windy: false
+        });
+        Object.assign(rich[0], nodes[6]);
+        if (both) Object.assign(rich[1], nodes[8]);
+    }
+    for (const q of rich)if (!underground(q)) {
+        q.kind = 16 + Math.floor(r() * 3);
+        q.value = 35;
+    }
+    return w;
+}
 
-return {HOME,SPEED,PICK,REACH,LIMIT,FIRE,METER,home,dist,nearest,clamp,depth,names,lands,HUB,rangerSpot,moveOnTrail,random,groundValue,dailySeeds,hub,wayHome,arms,project,generate,generateV7,generateV5,generateV2,generateLegacy,seeds};})();
+return {underground,HOME,SPEED,PICK,REACH,LIMIT,FIRE,METER,home,dist,nearest,clamp,depth,names,lands,HUB,rangerSpot,moveOnTrail,random,groundValue,dailySeeds,hub,wayHome,arms,project,expedition,generate,generateV7,generateV5,generateV2,generateLegacy,seeds};})();
 modules.rules=(()=>{
-const { HOME, SPEED, PICK, REACH, LIMIT, FIRE, METER, home, dist, nearest, clamp, depth, names, lands, HUB, rangerSpot, moveOnTrail, random, groundValue }=modules.map;
+const { underground, HOME, SPEED, PICK, REACH, LIMIT, FIRE, METER, home, dist, nearest, clamp, depth, names, lands, HUB, rangerSpot, moveOnTrail, random, groundValue }=modules.map;
 const TAU = Math.PI * 2;
 const WINDUP = .89 * .8, BLAZE = 211;
 const BITE_MIN = 7, BITE_MAX = 12, REEL_WINDOW = 3.2, HERB_REACH = 24;
@@ -1976,7 +2135,16 @@ function fieldState(w) {
         retryFish: 0,
         shared: [],
         mate: null,
-        lootVersion: 8,
+        lootVersion: 9,
+        departed: false,
+        eaten: [],
+        received: [],
+        lost: [],
+        deduction: 0,
+        deductUntil: 0,
+        bats: (w.cave?.roosts || []).map((p)=>({
+                ...p
+            })),
         catchSeed: w.seed,
         pack: [],
         spent: [],
@@ -2180,7 +2348,7 @@ function useGear(s, item) {
             x: 32,
             y: 0
         });
-        message(s, '传送石 · 已回到木屋，可在地图桌结算', 3, true);
+        message(s, '传送石 · 回屋撤离', 3, true);
     } else if (item === 3) {
         s.fallen = false;
         s.hp = 1;
@@ -2193,6 +2361,75 @@ function useGear(s, item) {
     s.spent.push(item);
     return true;
 }
+function dishes(s, w) {
+    const bird = carriedBirds(s)[0], fish = s.fish > 0;
+    const out = [];
+    if (bird) out.push({
+        name: '烤野鸡',
+        key: '',
+        meat: 'bird',
+        hp: 1,
+        cost: 0
+    });
+    if (fish) out.push({
+        name: '烤鱼',
+        key: '',
+        meat: 'fish',
+        hp: .5,
+        cost: 0
+    });
+    const kinds = new Set();
+    for (const key of [
+        ...s.collected.map((i)=>'item' + i),
+        ...s.rewards.map((i)=>'cast' + i),
+        ...s.received
+    ]){
+        if (s.eaten.includes(key) || s.lost.includes(key)) continue;
+        const id = Number(key.slice(4)), land = key.startsWith('item');
+        const q = land ? w.items[id] : w.ponds[id], k = q?.kind;
+        if (k !== 16 && k !== 17 || kinds.has(k)) continue;
+        kinds.add(k);
+        const cost = land ? groundValue(w, w.items[id]) : q.value;
+        out.push({
+            name: '烤' + names[k],
+            key,
+            meat: '',
+            hp: .5,
+            cost
+        });
+        if (bird) out.push({
+            name: k === 16 ? '松茸炖鸡' : '野栗炒鸡块',
+            key,
+            meat: 'bird',
+            hp: 2,
+            cost
+        });
+        if (fish) out.push({
+            name: k === 16 ? '松茸鱼汤' : '野栗炖鱼',
+            key,
+            meat: 'fish',
+            hp: 1.5,
+            cost
+        });
+    }
+    return out;
+}
+function prepare(s, w, name) {
+    const dish = dishes(s, w).find((d)=>d.name === name);
+    if (!dish || !onFirebank(s) || s.fallen || s.result || s.hp >= 3) return false;
+    if (dish.meat === 'fish') s.fish--;
+    if (dish.meat === 'bird') carriedBirds(s)[0].until = -1;
+    if (dish.key) {
+        s.eaten.push(dish.key);
+        s.score = Math.max(0, s.score - dish.cost);
+        s.deduction = dish.cost;
+        s.deductUntil = s.time + 2.5;
+    }
+    const gain = Math.min(3 - s.hp, dish.hp);
+    s.hp += gain;
+    message(s, name + ' · 生命 +' + gain, 2, true);
+    return true;
+}
 function nearby(s, w) {
     if (s.fishing) return null;
     if (s.mate?.down && dist(s.mate, s.p) <= 95) return {
@@ -2200,10 +2437,24 @@ function nearby(s, w) {
         id: 0,
         text: s.mate.free > 0 ? '救援队友 · ' + Math.ceil(s.mate.free) + ' 秒' : '队友背包 / 救援'
     };
+    if (w.cave) {
+        const inside = underground(s.p);
+        const id = (inside ? w.cave.gates : w.cave.doors).findIndex((q)=>dist(q, s.p) < 73);
+        if (id >= 0) return {
+            type: 'cave',
+            id,
+            text: inside ? '返回山路' : '进入洞穴'
+        };
+    }
+    if (onFirebank(s) && dishes(s, w).some((d)=>d.key)) return {
+        type: 'meal',
+        id: 0,
+        text: '营火烹饪'
+    };
     if (s.home) return {
         type: 'table',
         id: -1,
-        text: '地图桌'
+        text: s.started ? '离开木屋开始探索' : '地图桌'
     };
     const item = w.items.findIndex((q, i)=>!s.shared.includes("item" + i) && !s.collected.includes(i) && dist(s.p, q) <= REACH);
     if (item >= 0) return {
@@ -2470,6 +2721,12 @@ function tick(s, w, input, now, dt) {
             type: 'cook',
             id: -1
         } : null : nearby(s, w);
+        if (a?.type === 'cave' && w.cave) {
+            const inside = underground(p);
+            jump(s, (inside ? w.cave.doors : w.cave.gates)[a.id]);
+            message(s, inside ? '回到山路' : '蝙蝠怕火 · 靠近木柴堆生火', 3, true);
+            say('warp');
+        }
         if (a?.type === 'box') {
             const k = w.chests[a.id].buff;
             s.opened.push(a.id);
@@ -2620,10 +2877,14 @@ function tick(s, w, input, now, dt) {
         s.dir = Math.atan2(input.y, input.x);
     }
     s.home = dist(p, home) <= HOME;
+    if (!s.home) s.departed = true;
     if (wasHome && !s.home && !s.started) s.started = now;
-    if (!wasHome && s.home) message(s, '已回木屋 · 在地图桌结算或继续', 2.2);
+    if (s.home && s.departed && s.started) {
+        finish(s, 'escaped');
+        return cues;
+    }
     const zone = depth(p);
-    if (zone > s.zone) {
+    if (!underground(p) && zone > s.zone) {
         s.zone = zone;
         message(s, '进入' + lands[zone]);
     }
@@ -2696,6 +2957,31 @@ function tick(s, w, input, now, dt) {
             message(s, '按住瞄准，松开投出火把引开它 · 1 松脂', 3);
             s.hints |= 4;
         }
+    }
+    if (underground(p) && w.cave && !s.peaceful) {
+        const safe = protectedAt(s, p);
+        s.bats.forEach((b, i)=>{
+            const roost = w.cave.roosts[i], d = dist(b, p), a = t * 2 + i * 2.7;
+            const dest = !safe && d < 255 ? p : {
+                x: roost.x + Math.cos(a) * 38,
+                y: roost.y + Math.sin(a) * 34
+            };
+            const k = Math.min(1, dt * (90 + i % 4 * 14) / Math.max(.1, dist(b, dest)));
+            b.x += (dest.x - b.x) * k;
+            b.y += (dest.y - b.y) * k;
+            for (const fire of s.lights)if (dist(b, fire) < FIRE) {
+                const angle = Math.atan2(b.y - fire.y, b.x - fire.x);
+                b.x = fire.x + Math.cos(angle) * (FIRE + 2);
+                b.y = fire.y + Math.sin(angle) * (FIRE + 2);
+            }
+            if (!safe && s.hp > 0 && dist(p, b) < 27 && t >= s.safeUntil) {
+                wound(s, .5);
+                wave(p, 'hurt');
+                say('hurt');
+                message(s, '蝙蝠袭击 · 失去半格生命', 1.5, true);
+            }
+        });
+        return cues;
     }
     const hidden = !!s.fishing;
     const safe = hidden || protectedAt(s, p);
@@ -2835,7 +3121,7 @@ function tick(s, w, input, now, dt) {
     return cues;
 }
 
-return {aim,nearby,protectedAt,BLAZE,WINDUP,carriedBirds,extraMeal,reel,REEL_WINDOW,clues,tick,initial,finish,setPause,fieldState,useGear};})();
+return {aim,nearby,protectedAt,BLAZE,WINDUP,carriedBirds,extraMeal,reel,REEL_WINDOW,clues,dishes,prepare,tick,initial,finish,setPause,fieldState,useGear};})();
 modules.survey=(()=>{
 const unit = 10000;
 function observe(known, w, view) {
@@ -7878,7 +8164,7 @@ async function api(action = 'state', body = {}) {
 return {local,put,now,api,current,persist};})();
 modules.render=(()=>{
 const { Forest, line, oval, poly, reeds }=modules.terrain;
-const { dist, home, hub, depth, nearest, random, clamp, FIRE, METER, lands, PICK, HUB, rangerSpot, wayHome }=modules.map;
+const { underground, dist, home, hub, depth, nearest, random, clamp, FIRE, METER, lands, PICK, HUB, rangerSpot, wayHome }=modules.map;
 const { cabin, hero, beast, pit, relic, desk, ranger, shelter, well, pheasant, frog, gear }=modules.sprites;
 const { nearby, protectedAt, BLAZE, WINDUP, carriedBirds, extraMeal, reel, REEL_WINDOW }=modules.rules;
 const { pond, angling, fish }=modules.waterArt;
@@ -8069,7 +8355,61 @@ class Renderer {
         c.translate(-x, -y);
         c.lineCap = 'round';
         c.lineJoin = 'round';
-        this.forest.draw(c, w, x, y, W, H);
+        if (underground(p) && w.cave) {
+            const rng = random(w.seed + 62);
+            c.fillStyle = '#090d19';
+            c.fillRect(x, y, W, H);
+            for(let i = 0; i < 520; i++){
+                const a = 19700 + rng() * 1430, b = 19430 + rng() * 1170, r = 13 + rng() * 43;
+                poly(c, i % 3 ? '#172030' : '#212c39', '#080d17', 3, a - r, b, a - r * .32, b - r, a + r * .65, b - r * .73, a + r, b + r * .36, a, b + r * .6);
+                line(c, '#354555', 2, a - r, b, a - r * .32, b - r, a + r * .65, b - r * .73);
+            }
+            for (const [edge, tone] of [
+                [
+                    16,
+                    '#080e16'
+                ],
+                [
+                    10,
+                    '#495268'
+                ],
+                [
+                    3,
+                    '#252d40'
+                ],
+                [
+                    0,
+                    '#454155'
+                ],
+                [
+                    -9,
+                    '#383649'
+                ]
+            ])for (const q of w.cave.roads)line(c, tone, 2 * (q.r + edge), q.a.x, q.a.y, q.b.x + .01, q.b.y);
+            for(let i = 0; i < 380; i++){
+                const a = 19900 + rng() * 1000, b = 19650 + rng() * 700;
+                if (nearest({
+                    x: a,
+                    y: b
+                }, w.cave.roads).gap < 0) oval(c, a, b, 1 + rng() * 5, 2, i % 3 ? '#242131' : '#666077');
+            }
+            for (const q of w.cave.gates){
+                glow(c, q.x, q.y, 96, '#79e7ff', 165);
+                tag(c, q.x, q.y - 48, '洞口 · 返回', 15, cream);
+            }
+        } else {
+            this.forest.draw(c, w, x, y, W, H);
+            for (const q of w.cave?.doors || [])if (visible(q)) at(c, q, ()=>{
+                poly(c, '#414455', ink, 5, -62, 8, -51, -41, -20, -72, 26, -66, 53, -35, 64, 9);
+                poly(c, '#10111e', ink, 4, -37, 8, -27, -29, 1, -47, 26, -30, 38, 9);
+                line(c, '#9397a5', 4, -51, -39, -20, -69, 22, -63);
+                for (const j of [
+                    -1,
+                    1
+                ])poly(c, '#8ce1e6', ink, 2, j * 36, 4, j * 39, -19, j * 47, -9, j * 45, 4);
+                tag(c, 0, -91, '岩洞', 16, '#a3ecff');
+            });
+        }
         this.actionBox = null;
         for (const [i, q] of w.ponds.entries())if (visible(q, 155)) {
             if (record && visible(q, 0) && !s.seenPonds.includes(i)) s.seenPonds.push(i);
@@ -8351,7 +8691,7 @@ class Renderer {
             tag(c, m.x, m.y - 76, m.down ? '倒地 · ' + m.name : m.name, 14, '#86ffe3');
         }
         if (s.buffs[2] > s.time) {
-            const target = w.items.filter((q, i)=>!s.collected.includes(i) && !s.shared.includes('item' + i)).sort((a, b)=>dist(p, a) - dist(p, b))[0];
+            const target = w.items.filter((q, i)=>underground(q) === underground(p) && !s.collected.includes(i) && !s.shared.includes('item' + i)).sort((a, b)=>dist(p, a) - dist(p, b))[0];
             if (target) {
                 c.save();
                 c.translate(p.x, p.y - 20);
@@ -8443,20 +8783,26 @@ class Renderer {
             ring(c, p, 34, gold, 4, -pi / 2, pi * 2 * (1 - (s.pickup.done - s.time) / PICK) - pi / 2);
         }
         const action = nearby(s, w);
+        if (underground(p) && !s.peaceful) s.bats.forEach((b, i)=>{
+            if (!visible(b) || !lit(b)) return;
+            at(c, b, ()=>{
+                c.translate(0, -16 + Math.sin(time * 5 + i) * 6);
+                const h = Math.sin(time * 18 + i) * 14;
+                for (const k of [
+                    -1,
+                    1
+                ])poly(c, '#583d73', ink, 2, 0, 0, 10 * k, -7, 24 * k, h - 6, 17 * k, h + 5, 12 * k, 3, 6 * k, 8);
+                oval(c, 0, 0, 7, 8, ink);
+                for (const k of [
+                    -1,
+                    1
+                ])oval(c, 3 * k, -1, 1.7, 1.5, '#ff684a');
+            });
+        });
         if (s.home && !aim) {
-            tag(c, 0, -187, '点击进入木屋', 14, cream);
+            tag(c, 0, -187, s.started ? '离屋后返回即撤离' : '点击进入木屋', 14, cream);
         }
-        if (!s.pickup && action && !aim) tag(c, p.x, p.y + 43, (touch ? '' : 'E   ') + action.text, 16, gold);
-        if (!aim && extraMeal(s)) {
-            tag(c, p.x, p.y + 85, touch ? '点此烤鱼' : 'F   烤鱼', 16, '#a0edda');
-            this.actionBox = {
-                x: (p.x - x) * this.scale,
-                y: (p.y + 85 - y) * this.scale,
-                w: 120 * this.scale,
-                h: 38 * this.scale,
-                action: -3
-            };
-        }
+        if (mode !== '观战' && !s.pickup && action && !aim) tag(c, p.x, p.y + 43, (touch ? '' : 'E   ') + action.text, 16, gold);
         c.restore();
         const blood = s.safeUntil - s.time;
         if (blood > 2.6) {
@@ -8535,6 +8881,7 @@ class Renderer {
         text(c, String(s.resin), packed ? 135 : 158, 41, packed ? 17 : 19, cream, 'left');
         line(c, '#b3976b88', 1, x2, 28, x2, 54);
         if (!packed) text(c, '携带', 217, 41, 14, sky);
+        if (s.deductUntil > s.time) text(c, '−' + s.deduction, status - 24, 77, 21, '#ff7461');
         text(c, String(s.score), packed ? (x2 + 18 + status) / 2 : status - 17, 41, packed ? 19 : 21, gold);
         const urgent = s.left <= 60;
         plate(c, timer - 71, 14, 142, 53, urgent ? '#ff6a3b' : '#e6be72');
@@ -8550,7 +8897,7 @@ class Renderer {
             mud: '芦苇 · 湿泥',
             moss: '苔藓 · 静'
         }[g];
-        tag(c, 110, 89, s.home ? '木屋   /   安全' : lands[depth(s.p)] + '   /   ' + env + (protectedAt(s, s.p) ? '   ·   安全' : ''), 14, sky);
+        tag(c, 110, 89, underground(s.p) ? '洞穴 · 蝙蝠出没' : s.home ? '木屋   /   安全' : lands[depth(s.p)] + '   /   ' + env + (protectedAt(s, s.p) ? '   ·   安全' : ''), 14, sky);
         let badgeY = 119;
         if (s.weather) {
             tag(c, 110, badgeY, [
@@ -8561,10 +8908,14 @@ class Renderer {
             ][s.weather], 14, '#b9dbff');
             badgeY += 29;
         }
-        if (s.mate?.down && dist(s.p, s.mate) > 95) {
+        if (s.mate?.down && !s.fallen) {
+            const cross = underground(s.p) !== underground(s.mate);
+            const q = cross && w.cave ? (underground(s.p) ? w.cave.gates : w.cave.doors).slice().sort((a, b)=>dist(a, s.p) - dist(b, s.p))[0] : s.mate;
+            const a = Math.atan2(q.y - s.p.y, q.x - s.p.x);
+            tag(c, W / 2 + Math.cos(a) * 134, H / 2 + Math.sin(a) * 121, (cross ? '经洞口 ' : '救援 ') + Math.ceil(dist(s.p, q) / METER) + ' m', 15, '#ffac78');
             c.save();
             c.translate(W / 2, H / 2);
-            c.rotate(Math.atan2(s.mate.y - s.p.y, s.mate.x - s.p.x));
+            c.rotate(a);
             poly(c, '#ff744c', ink, 2, 88, 0, 66, -10, 70, 0, 66, 10);
             c.restore();
         }
@@ -8634,7 +8985,8 @@ class Renderer {
         }
         c.restore();
         if (!s.home) {
-            const q = wayHome(s.p, w);
+            const cave = underground(s.p) && w.cave;
+            const q = cave ? cave.gates.slice().sort((a, b)=>dist(a, s.p) - dist(b, s.p))[0] : wayHome(s.p, w);
             c.save();
             c.translate(W / 2, 98);
             c.rotate(Math.atan2(q.y - s.p.y, q.x - s.p.x));
@@ -8643,8 +8995,8 @@ class Renderer {
             poly(c, gold, ink, 2, 18, 0, -12, -9, -7, 0, -12, 9);
             poly(c, '#c47425', '', 0, 15, 0, -10, 7, -6, 0);
             c.restore();
-            const meters = Math.max(1, Math.round(dist(s.p, home) / METER));
-            tag(c, W / 2, 137, '木屋  ' + meters + ' m', 14);
+            const meters = Math.max(1, Math.round(dist(s.p, cave ? q : home) / METER));
+            tag(c, W / 2, 137, (cave ? '洞口  ' : '木屋  ') + meters + ' m', 14);
         } else text(c, s.started ? '计时继续' : '离屋开始计时', timer, 85, 14, cream);
         if (s.fishing) {
             const cast = s.fishing, q = reel(cast, s.time), bitten = s.time >= cast.bite;
@@ -8676,8 +9028,8 @@ class Renderer {
             };
         } else if (s.note && s.note.until > s.time) tag(c, W / 2, H - 88, s.note.text, touch ? 15 : 17, s.note.urgent ? '#ff8456' : gold);
         else if (arm >= 0 && w.paths.some((path)=>dist(s.p, path[path.length - 1]) < 350)) tag(c, W / 2, H - 88, '山径尽头 · 该折返了', 16);
-        else if (!s.score && dist(s.p, home) < 380) tag(c, W / 2, H - 88, '捡东西，活着带回木屋', 17);
-        if (!touch) {
+        else if (!s.score && dist(s.p, home) < 380) tag(c, W / 2, H - 88, '搜集物资 · 返回木屋立即撤离', 17);
+        if (!touch && mode !== '观战') {
             const help = s.fishing ? 'E / 空格 / 点击校准条  收竿      WASD  取消      P  暂停' : 'WASD  移动     E  交互     左键瞄准 · 右键取消     M  地图     P  暂停';
             tag(c, W / 2, H - 31, help, 14, sky);
             text(c, mode + '  ·  ' + w.seed, 22, H - 29, 13, sky, 'left', false);
@@ -8688,7 +9040,7 @@ class Renderer {
 
 return {Renderer,clock};})();
 modules.atlas=(()=>{
-const { dist, home, random, arms, clamp, project }=modules.map;
+const { underground, dist, home, random, arms, clamp, project }=modules.map;
 const { discovered }=modules.survey;
 const { line, oval, poly }=modules.terrain;
 const brown = '#3d281b', ink = '#170f0c', paper = '#f5dca4';
@@ -8698,7 +9050,24 @@ function drawMap(cv, s, w) {
     cv.height = 964;
     const c = cv.getContext('2d');
     c.setTransform(2, 0, 0, 2, 0, 0);
-    const roads = discovered(s.survey, w);
+    if (underground(s.p) && w.cave) {
+        c.fillStyle = '#181928';
+        c.fillRect(0, 0, 600, 482);
+        c.translate(100, 242);
+        c.scale(.53, .53);
+        c.translate(-20000, -20000);
+        c.lineCap = 'round';
+        for (const q of w.cave.roads)line(c, '#645e70', 2 * q.r, q.a.x, q.a.y, q.b.x + .1, q.b.y);
+        for (const q of w.cave.gates)oval(c, q.x, q.y, 19, 19, '#96f0fa');
+        for (const q of s.lights)oval(c, q.x, q.y, 16, 16, '#ffb653');
+        oval(c, s.p.x, s.p.y, 13, 13, '#fff');
+        c.setTransform(2, 0, 0, 2, 0, 0);
+        c.fillStyle = '#fff';
+        c.font = 'bold 16px sans-serif';
+        c.fillText('洞穴   白色 · 你    蓝色 · 洞口    金色 · 篝火', 24, 37);
+        return;
+    }
+    const roads = discovered(s.survey, w).filter((q)=>!underground(q.a));
     const track = s.trace.map(([x, y])=>({
             x,
             y
@@ -8718,7 +9087,7 @@ function drawMap(cv, s, w) {
         ...s.ever.map((i)=>w.pits[i]),
         ...ponds,
         ...wells
-    ];
+    ].filter((p)=>!underground(p));
     const xs = points.map((p)=>p.x), ys = points.map((p)=>p.y);
     const x0 = Math.min(...xs), y0 = Math.min(...ys), x1 = Math.max(...xs), y1 = Math.max(...ys);
     const k = Math.min(490 / Math.max(1100, x1 - x0), 350 / Math.max(750, y1 - y0));
@@ -8834,6 +9203,7 @@ function drawMap(cv, s, w) {
     c.lineWidth = 3.7;
     c.strokeStyle = '#bc351c';
     for(let i = 0; i < track.length; i++){
+        if (underground(track[i])) continue;
         const p = pos(track[i]);
         if (!i || jumps.has(i) || dist(track[i], track[i - 1]) > 60) c.moveTo(p.x, p.y);
         else c.lineTo(p.x, p.y);
@@ -8847,6 +9217,15 @@ function drawMap(cv, s, w) {
     for (const ledge of s.shelters){
         const q = pos(ledge);
         poly(c, '#aacec6', ink, 2, q.x - 9, q.y + 7, q.x, q.y - 10, q.x + 9, q.y + 7);
+    }
+    for (const q of w.cave?.doors || [])if (roads.some((r)=>dist(q, project(q, {
+            ...r,
+            ground: 'pine',
+            r: 0
+        })) < 110)) {
+        const { x, y } = pos(q);
+        poly(c, '#29283d', brown, 2, x - 9, y + 6, x, y - 10, x + 9, y + 6);
+        oval(c, x, y + 3, 3, 4, '#8edbe5');
     }
     const house = pos(home), you = pos(s.p);
     const { x, y } = house;
@@ -9153,6 +9532,7 @@ function progress(raw, ms) {
             done: [],
             taken: []
         },
+        weekReady: p.weekReady || '',
         weekPrize: p.weekPrize || '',
         week,
         weekly: p.week === week ? count(p.weekly) : 0,
@@ -9382,17 +9762,23 @@ function complete(p, ms, s) {
             ...tasks(ms).filter((i)=>ok[i])
         ])
     ];
-    const bonus = s.weekKey === p.week && s.score >= 100 && p.weekPrize !== p.week ? 300 : 0;
     return {
         ...p,
         orders: {
             ...p.orders,
             done
         },
-        weekPrize: bonus ? p.week : p.weekPrize,
-        total: p.total + bonus,
-        balance: p.balance + bonus,
-        weekly: p.weekly + bonus
+        weekReady: s.weekKey === p.week && s.score >= 100 ? p.week : p.weekReady
+    };
+}
+function claimWeek(p) {
+    if (p.weekReady !== p.week || p.weekPrize === p.week) return p;
+    return {
+        ...p,
+        weekPrize: p.week,
+        total: p.total + 300,
+        balance: p.balance + 300,
+        weekly: p.weekly + 300
     };
 }
 function collect(p, id) {
@@ -9406,13 +9792,13 @@ function collect(p, id) {
                 id
             ]
         },
-        total: p.total + 100,
-        balance: p.balance + 100,
-        weekly: p.weekly + 100
+        total: p.total + 50,
+        balance: p.balance + 50,
+        weekly: p.weekly + 50
     };
 }
 
-return {rescuePrice,purchase,furnishings,costs,progress,today,signIn,buy,buySkin,wear,equip,toggleDecor,gearPrices,gearNames,decorDays,slots,skinPrice,weekly,tasks,orders,complete,collect,credit,loadout,consume};})();
+return {rescuePrice,purchase,furnishings,costs,progress,today,signIn,buy,buySkin,wear,equip,toggleDecor,gearPrices,gearNames,decorDays,slots,skinPrice,claimWeek,weekly,tasks,orders,complete,collect,credit,loadout,consume};})();
 modules.history=(()=>{
 const perMode = 30;
 function readRun(value) {
@@ -9497,7 +9883,7 @@ const trim = [
 const hints = [
     '18 秒内移速 × 1.5',
     '随身驱怪 30 秒',
-    '从野外立即回到木屋前',
+    '立即回屋并撤离',
     '倒下后原地复活，恢复 1 血',
     '额外获得 1 份松脂'
 ];
@@ -10486,9 +10872,9 @@ function overview(el, guest, go) {
 return {overview,house};})();
 modules.main=(()=>{
 const { overview, house }=modules.lodge;
-const { names, generate, generateV7, generateV5, generateV2, generateLegacy, seeds, lands, dist, FIRE, groundValue }=modules.map;
-const { carriedBirds, nearby, tick, initial, finish, setPause, fieldState, useGear }=modules.rules;
-const { progress, weekly, tasks, orders, complete, collect, credit, loadout, consume, today }=modules.progress;
+const { names, expedition, generate, generateV7, generateV5, generateV2, generateLegacy, seeds, lands, dist, FIRE, groundValue }=modules.map;
+const { dishes, prepare, carriedBirds, nearby, tick, initial, finish, setPause, fieldState, useGear }=modules.rules;
+const { claimWeek, progress, weekly, tasks, orders, complete, collect, credit, loadout, consume, today }=modules.progress;
 const { profile, saveProfile, market }=modules.market;
 const { Gallery, remember }=modules.gallery;
 const { Renderer, clock }=modules.render;
@@ -10770,7 +11156,7 @@ function duoLobby() {
         dialog('duo', '双人模式', '<p>双人营地需要联网。请在浏览器打开网页版进入双人模式。</p><a style="color:#ffd888" href="https://michelledxt567-cpu.github.io/beyond-the-campfire/">打开在线试玩</a>');
         return;
     }
-    dialog('duo', '双人模式', '<p>两人共用一张地图，首位玩家离屋后开始计时。两人都撤离才能上榜。</p>' + '<label class="duoIdentity">游戏昵称<input id="duoName" maxlength="8" placeholder="巡山人" value="' + esc(local('duoName', '')) + '"><small>昵称和得分将在榜单公开</small></label>' + '<div class="duoPair">' + button('host', icon('cabin') + '创建房间', true) + button('queue', icon('fire') + '在线匹配') + '</div>' + '<div class="duoPair"><input id="duoCode" aria-label="六位房间号" inputmode="numeric" maxlength="6" placeholder="输入六位房间号">' + button('join', '加入房间' + icon('arrow')) + '</div>' + '<div class="duoFoot">' + button('duoRank', icon('board') + '双人排行榜') + '<small>倒地后 <strong>30 秒</strong> 内可免费救援。</small></div>' + (remotePage ? '<div class="duoPair transferRow">' + (crossSite ? button('relay', relay && !relay.closed ? '联机窗口已连接' : '联机窗口', false, !!relay && !relay.closed) : '') + button('transfer', '存档迁移') + '</div>' : ''));
+    dialog('duo', '双人模式', '<p>' + (remotePage ? '' : '局域网 · ') + '首位玩家离屋开始计时，回屋立即撤离。两人撤离才上榜。</p>' + '<label class="duoIdentity">游戏昵称<input id="duoName" maxlength="8" placeholder="巡山人" value="' + esc(local('duoName', '')) + '"><small>昵称和得分将在榜单公开</small></label>' + '<div class="duoPair">' + button('host', icon('cabin') + '创建房间', true) + button('queue', icon('fire') + '在线匹配') + '</div>' + '<div class="duoPair"><input id="duoCode" aria-label="六位房间号" inputmode="numeric" maxlength="6" placeholder="输入六位房间号">' + button('join', '加入房间' + icon('arrow')) + '</div>' + '<div class="duoFoot">' + button('duoRank', icon('board') + '双人排行榜') + '<small>倒地后 <strong>30 秒</strong> 内可免费救援。</small></div>' + (location.protocol !== 'file:' ? '<div class="duoPair transferRow">' + (crossSite ? button('relay', relay && !relay.closed ? '联机窗口已连接' : '联机窗口', false, !!relay && !relay.closed) : '') + button('transfer', '存档迁移') + '</div>' : ''));
 }
 async function teamMenu(key) {
     if (key === 'duo') {
@@ -10834,7 +11220,7 @@ async function teamMenu(key) {
             });
         }
         if (team !== t) return;
-        const save = initial(generate(d.seed));
+        const save = initial(expedition(d.seed));
         save.mate = d.mate;
         if (d.elapsed != null) save.started = now() - d.elapsed;
         openGame({
@@ -10852,15 +11238,17 @@ async function teamMenu(key) {
 let aid = null;
 function jobBoard() {
     const p = profile();
-    dialog('tasks', '每日委托', '<p class="small">北京时间零点更新 · 完成目标并平安撤离，每项 100 积分。双人需共同撤离并等候结算，无怪验算不计入。</p>' + tasks(now()).map((i)=>'<div class="row"><b>' + orders[i] + '</b>' + button('reward' + i, p.orders.taken.includes(i) ? '已领取' : p.orders.done.includes(i) ? '领取 100 分' : '进行中', p.orders.done.includes(i), !p.orders.done.includes(i) || p.orders.taken.includes(i)) + '</div>').join('') + '<div class="actions">' + button('week', '每周特殊地图') + (game ? button('panorama', '返回木屋') : button('practice', '进入练习', true)) + '</div>');
+    dialog('tasks', '每日委托', '<p class="small">北京时间零点更新 · 完成目标并平安撤离，每项 50 积分。双人需共同撤离并等候结算，无怪验算不计入。</p>' + tasks(now()).map((i)=>'<div class="row"><b>' + orders[i] + '</b>' + button('reward' + i, p.orders.taken.includes(i) ? '已领取' : p.orders.done.includes(i) ? '领取 50 分' : '进行中', p.orders.done.includes(i), !p.orders.done.includes(i) || p.orders.taken.includes(i)) + '</div>').join('') + '<div class="actions">' + button('week', '每周特殊地图') + (game ? button('panorama', '返回木屋') : button('practice', '进入练习', true)) + '</div>');
 }
 function special(start = false) {
     const event = weekly(now()), seed = seeds[event.index];
     if (!start) {
-        dialog('week', '本周 · ' + event.title, '<p>' + event.detail + '</p><p>山路 ' + seed + '　·　7 分钟　·　不携带道具</p><p>带回 100 分，领取本周首次达标奖励 <strong>300 分</strong>。</p><p class="small">周一零点换图。' + (profile().weekPrize === event.key ? '奖励已领取，可重复探索。' : '撤离后自动发放。') + '</p><div class="actions">' + (game ? button('panorama', '结束本局后可参加') : button('startWeek', '进入本周地图', true)) + button('tasks', '每日委托') + '</div>');
+        const p = profile(), paid = p.weekPrize === event.key, ready = p.weekReady === event.key;
+        const action = paid ? button('paid', '已领取', false, true) : ready ? button('claimWeek', '领取积分', true) : button('startWeek', '进入本周地图', true, !!game);
+        dialog('week', '本周 · ' + event.title, '<p>' + event.detail + '</p><p>山路 ' + seed + '　·　7 分钟　·　不携带道具</p><p>平安带回 100 分即可手动领取 <strong>300 分</strong>，周一零点更新。</p><div class="actions weeklyActions">' + button('tasks', '每日委托') + action + '</div>');
         return;
     }
-    const save = initial(generate(seed));
+    const save = initial(expedition(seed));
     save.weather = event.weather;
     save.weekKey = event.key;
     openGame({
@@ -10888,7 +11276,7 @@ function applyTeamEvents(s, d) {
         s.hp = 1;
         s.safeUntil = s.time + 4;
         s.fallen = false;
-        if (panel === 'down') closePanel();
+        if (panel === 'down' || panel === 'watch') closePanel();
         flash('队友救起了你 · 4 秒保护');
     }
     if (d.paid && team) {
@@ -10902,6 +11290,7 @@ function applyTeamEvents(s, d) {
     for (const m of (d.moves || []).slice(s.transfers)){
         const delta = m.gain ? 1 : -1;
         if (m.value) {
+            if (/^(item|cast)/.test(m.key)) (m.gain ? s.received : s.lost).push(m.key);
             s.score = Math.max(0, s.score + delta * m.value);
             if (m.gain) {
                 const i = Number(m.key.replace(/\D/g, ''));
@@ -10958,8 +11347,28 @@ async function syncTeam() {
     sending = true;
     const t = team, s = game.save, k = claim, free = release;
     const action = aid;
+    const view = {
+        skin: s.skin,
+        blaze: s.blaze > s.time,
+        foes: s.enemies.flatMap((b, i)=>dist(s.p, b) < 640 ? [
+                [
+                    i,
+                    Math.round(b.x),
+                    Math.round(b.y),
+                    Math.round(b.dir * 100),
+                    +b.frog,
+                    +(b.attack > 0)
+                ]
+            ] : []),
+        bats: s.bats.filter((b)=>dist(b, s.p) < 720).map((b)=>[
+                Math.round(b.x),
+                Math.round(b.y)
+            ])
+    };
     const state = {
         ...s.p,
+        view,
+        eaten: s.eaten,
         life: s.rescues,
         fallen: s.fallen,
         resin: s.resin,
@@ -11004,8 +11413,9 @@ async function syncTeam() {
             const msg = $('#teamReceipt');
             if (msg) msg.innerText = d.success ? '双人撤离成功 · 合计 ' + d.total + ' 分' : d.ended !== 'escaped' || d.mate?.end === 'failed' ? '未能共同撤离 · 不计入双人榜' : '你已撤离 · 等待队友回屋';
             if (d.success) saveProfile(complete(profile(), now(), s));
-            ending = !!(d.success || d.ended !== 'escaped' || d.mate?.end);
-            if (ending) put('match', null);
+            ending = !!(d.success || d.mate?.end || !d.mate);
+            if (panel === 'watch' && ending) result();
+            if (ending || state.end === 'dead') put('match', null);
             const leaveBtn = document.querySelector('[data-go="teamLeave"]');
             if (leaveBtn) leaveBtn.disabled = false;
         } else if (d.ended) {
@@ -11135,7 +11545,7 @@ const trimLabel = ()=>'门饰 · ' + [
         '花环'
     ][decor];
 function openRoom() {
-    if (game && !game.save.home) return;
+    if (game && (!game.save.home || game.save.started)) return;
     if (![
         'room',
         'floor',
@@ -11169,7 +11579,7 @@ function openGame(match, started = false) {
     team = match.team ?? null;
     game = match;
     remote = started;
-    w = s.layout === 3 ? s.lootVersion >= 8 ? generate(s.seed) : s.lootVersion ? generateV7(s.seed) : generateV5(s.seed) : s.layout === 2 ? generateV2(s.seed) : generateLegacy(s.seed);
+    w = s.layout === 3 ? s.lootVersion >= 9 ? expedition(s.seed) : s.lootVersion >= 8 ? generate(s.seed) : s.lootVersion ? generateV7(s.seed) : generateV5(s.seed) : s.layout === 2 ? generateV2(s.seed) : generateLegacy(s.seed);
     last = 0;
     stored = 0;
     synced = performance.now();
@@ -11185,6 +11595,7 @@ function openGame(match, started = false) {
     }
     const d = match.daily;
     if (s.fishing) s.fishing.width = .1225;
+    if (!s.home && s.started) s.departed = true;
     if (d) s.runId = 'd:' + d.date + ':' + d.slot;
     else if (!s.runId) s.runId = 'p:' + now() + ':' + Math.random().toString(36).slice(2);
     s.skin = profile().skin;
@@ -11211,7 +11622,7 @@ function practice(seed, peaceful = false, ready = false) {
         return;
     }
     put('lastSeed', nextSeed);
-    const save = initial(generate(nextSeed), peaceful);
+    const save = initial(expedition(nextSeed), peaceful);
     save.catchSeed = Math.floor(Math.random() * 4294967296);
     save.pack = loadout(p, false, peaceful);
     openGame({
@@ -11230,13 +11641,18 @@ function activate(item) {
     }
     if (s.started && now() - s.started - s.pausedTotal >= 420000) return;
     if (!useGear(s, item)) return;
+    if (item === 2 && s.home && s.departed) finish(s, 'escaped');
     if (!saveProfile(after) || !persist(game)) flash('本机存档失败，请检查可用空间');
+    if (s.result) {
+        result();
+        return;
+    }
     audio.play(item === 2 ? 'warp' : item === 1 ? 'ignite' : 'pickup');
     if (item === 3) closePanel();
 }
 function bank(m, score, status) {
     const s = m.save, p = profile(), next = credit(p, now(), s.runId, score, status, s.peaceful);
-    if (status === 'escaped' && !s.peaceful && !s.weather) put('history', recordRun(local('history', []), {
+    if (m.daily && status === 'escaped' && !s.peaceful && !s.weather) put('history', recordRun(local('history', []), {
         id: s.runId,
         date: m.daily?.date ?? today(now()),
         seed: s.seed,
@@ -11257,7 +11673,7 @@ function leave() {
 }
 function map() {
     if (!game) return;
-    const s = game.save, home = s.home;
+    const s = game.save, home = s.home && !s.started;
     dialog('map', home ? '木屋地图桌' : '山路图', `
     <div class="mapwrap"><canvas id="atlas"></canvas>
     <div><div class="small">种子 ${w.seed}　·　${team ? '双人模式' : s.weather ? '每周特殊地图' : game.daily ? '每日第 ' + game.daily.slot + ' 场' : s.peaceful ? '无怪验算' : '练习模式'}</div>
@@ -11272,7 +11688,7 @@ function map() {
 }
 let knocks = [], fadeAt = 0;
 function listen() {
-    if (!game?.save.home) return;
+    if (!game?.save.home || game.save.started) return;
     const ms = performance.now();
     knocks = game.save.talked ? [
         {
@@ -11306,7 +11722,7 @@ function result(label = '') {
     if (ok && !s.peaceful && !team) saveProfile(complete(profile(), now(), s));
     if (team) {
         persist(game);
-        dialog('result', ok ? '平安撤离' : '未能撤离', '<p>个人携带 ' + s.score + ' 分</p><p id="teamReceipt">正在同步双人成绩…</p><div class="actions">' + button('teamLeave', '返回首页', true, true) + '</div>', false);
+        dialog('result', ok ? '平安撤离' : '未能撤离', '<p>个人携带 ' + s.score + ' 分</p><p id="teamReceipt">正在同步双人成绩…</p><div class="actions">' + (s.result === 'dead' ? button('watch', '观战队友') : '') + button('teamLeave', '返回首页', true, true) + '</div>', false);
         pollAt = 0;
         void syncTeam();
         return;
@@ -11320,7 +11736,7 @@ function result(label = '') {
     <p>${ok ? '带回' : '失去'} <strong>${s.score}</strong> 分　${ok ? '' : '本局不计分'}</p>
     <div class="small">最深到达　${lands[s.zone]}　／　用时 ${clock(s.time)}<br>点亮营火　${s.ever.length} 处<br>最大连通火光面积　${s.area} m²</div>
     <p>${ok ? s.clue || '木屋的火还没有熄灭。' : s.result === 'dead' ? '最后一串脚步声，来自另一个方向。' : '七分钟到了。只有回到木屋才安全。'}</p>
-    <small id="receipt">${daily ? label || '正在保存…' : s.weather ? profile().weekPrize === s.weekKey ? '本周奖励已领取 · 300 分' : '带回 100 分可获得本周奖励' : s.peaceful ? '无怪模式不计入成绩' : '练习最佳 ' + Math.max(best, ok ? s.score : 0) + ' 分 · 不计入每日成绩' + (ok ? ' · 积分 +' + s.score : '')}</small>
+    <small id="receipt">${daily ? label || '正在保存…' : s.weather ? profile().weekPrize === s.weekKey ? '本周奖励已领取 · 300 分' : profile().weekReady === s.weekKey ? '已达标 · 回木屋办公桌领取 300 分' : '带回 100 分可获得本周奖励' : s.peaceful ? '无怪模式不计入成绩' : '练习最佳 ' + Math.max(best, ok ? s.score : 0) + ' 分 · 不计入每日成绩' + (ok ? ' · 积分 +' + s.score : '')}</small>
     </div></div><div class="actions" id="after">${daily ? '' : s.weather ? button('weekAgain', '每周地图') + button('leave', '返回首页') : button('retry', '重试本图', true) + button('new', '换一张图') + button('leave', '返回首页')}</div>`, false);
     drawMap($('#atlas'), s, w);
     audio.play(ok ? 'win' : 'lose');
@@ -11375,12 +11791,12 @@ async function submit() {
 function guide() {
     dialog('guide', '野外手册', `
     <p>阿远失踪前，只留下一句话。<b>「山里要是有人叫你，先听它的脚步。」</b></p>
-    <div class="small">离屋后有 7 分钟。选一条山路，跟随箭头折返，在地图桌结算。按 P 或点右上角暂停键可以暂停。看地图、回木屋都照常计时。拾取过的物品可在木屋陈列，点木屋就能进入。</div>
+    <div class="small">离屋后有 7 分钟。选一条山路，搜集物资后跟随箭头折返。回到木屋立即结算，不能再次出发。按 P 或点右上角暂停键可以暂停。看地图时照常计时。拾取过的物品可在木屋陈列，点木屋就能进入。</div>
     <p><b>${controls.touch ? '左摇杆移动，右手交互' : 'WASD 移动，E 交互，M 地图，V 静音'}</b><br>用 1 份松脂点燃火坑。火圈内安全，红旗标着容易熄灭的风口。小灯只能照明。</p>
     <div class="small">${controls.touch ? '拖动火把瞄准，松手投出，拖回原处或移到取消区可取消。' : '按住鼠标左键瞄准，松开投出，右键或 Esc 取消。'}火把消耗 1 松脂，能暂时引开回声兽。碎石响，苔径静，留心芦苇里摇晃的黑影。三次受伤就会失去全部携带分。</div>
     <p><b>黏蛙盯上你时，立刻停下。</b>被圆舌黏住会减速一半，持续 5 秒。每张图有 3 只野鸡，抓到后 40 秒内到营火边烤熟，恢复 1 血。留意左上角的进度圈。</p>
     <p><b>池边钓鱼</b>　靠近木板凳${controls.touch ? '点手掌' : '按 E'}下竿。浮漂下沉后，指针进入金色区时${controls.touch ? '点校准条或手掌' : '按 E、空格或点校准条'}收竿。校准失败后需等 60 秒，提前移动可收线。每池只能成功收竿一次，可能获得鲜鱼或 10 分物资，鲜鱼只留本局。在营火旁烤鱼恢复半格生命。</p>
-    <div class="small">每张图有两个增益宝箱，开箱获得 25 秒加速、无声脚步或寻物指引。留意苔径上的紫红毒草，踩中会失去半格生命。若同时带着野鸡和鱼，营火边还可以${controls.touch ? '点「烤鱼」' : '按 F 烤鱼'}。</div>
+    <div class="small">每张图有两个增益宝箱，开箱获得 25 秒加速、无声脚步或寻物指引。留意苔径上的紫红毒草，踩中会失去半格生命。在营火前交互可选择食材。松茸、野栗烤熟恢复半格，搭配鸡或鱼多回半格，吃掉会扣除物资分。</div><p>岩洞里有矿石或琥珀，蝙蝠每击扣半格血。点燃洞内柴堆，利用火圈掩护探索岔路。</p>
     <div class="small">山路图只记录亲眼看过的路，苔径交叉处可以转向。探索过的井会标在图上，找到黄色入口后只能跳一次。每日挑战或练习前在行囊中选道具，点左上角图标或按数字键使用。积分、签到和收藏保存在此浏览器。</div>
     <hr><b>演示山路</b>　<small>随时重试，不计入每日成绩</small>
     <div class="actions">${button('seedA', '连火径 · 314159', true)}${button('seedB', '回声径 · 271828')}${button('custom', '输入种子')}</div>`);
@@ -11392,7 +11808,7 @@ function custom() {
 }
 const portable = !!document.querySelector('#fileMode');
 function rankTabs(tab) {
-    return '<div class="tabline ranktabs">' + button('board', portable ? '今日成绩' : '今日本机记录', tab === 'board') + button('recordDay', '每日单局', tab === 'recordDay') + button('recordPractice', '练习单局', tab === 'recordPractice') + button('duoRank', '双人榜') + '</div>';
+    return '<div class="tabline ranktabs">' + button('board', portable ? '今日成绩' : '今日本机记录', tab === 'board') + button('recordDay', '每日单局', tab === 'recordDay') + button('duoRank', '双人榜') + '</div>';
 }
 function personal(tab) {
     const daily = tab === 'recordDay';
@@ -11514,7 +11930,7 @@ async function changePause(paused) {
     }
 }
 async function go(key) {
-    if (!game && remotePage && [
+    if (!game && [
         'transfer',
         'carry',
         'restoreSave',
@@ -11527,6 +11943,22 @@ async function go(key) {
     }
     if (!game && crossSite && key === 'relay') {
         openRelay();
+        return;
+    }
+    if (key === 'claimWeek') {
+        const p = profile(), q = claimWeek(p);
+        if (q !== p && saveProfile(q)) flash('已领取 300 积分');
+        special();
+        return;
+    }
+    if (key.startsWith('dish-') && game && panel === 'kitchen') {
+        const s = game.save;
+        if (prepare(s, w, key.slice(5))) {
+            audio.play('cook');
+            persist(game);
+            pollAt = 0;
+        } else flash(s.hp >= 3 ? '生命已满，食材已保留' : '食材已失效或营火已熄灭');
+        closePanel();
         return;
     }
     if (key === 'weekAgain') {
@@ -11572,6 +12004,21 @@ async function go(key) {
             closePanel();
             pollAt = 0;
             void syncTeam();
+        }
+        return;
+    }
+    if (team && game && key === 'watch') {
+        if (!game.save.mate || game.save.mate.end) {
+            flash('队友已结束探索');
+            return;
+        }
+        dialog('watch', '', '<div class="watchBar"><b>观战 · ' + esc(game.save.mate.name) + '</b><small id="watchClock"></small>' + button('unwatch', '退出观战') + '</div>', false);
+        return;
+    }
+    if (team && game && panel === 'watch') {
+        if (key === 'unwatch' || key === 'menu' || key === 'close') {
+            if (game.save.result) result();
+            else closePanel();
         }
         return;
     }
@@ -11733,7 +12180,7 @@ async function go(key) {
         guide();
         return;
     }
-    if (key === 'recordDay' || key === 'recordPractice') {
+    if (key === 'recordDay') {
         personal(key);
         return;
     }
@@ -11779,7 +12226,7 @@ async function go(key) {
                 'reserved',
                 'running'
             ].includes(r.status)) throw new Error('场次已结束');
-            const save = r.save ?? initial(generate(r.seed));
+            const save = r.save ?? initial(expedition(r.seed));
             if (!r.save) save.pack = loadout(profile(), true, false);
             if (r.startedAt) alignClock({
                 daily,
@@ -11925,7 +12372,29 @@ document.addEventListener('visibilitychange', ()=>{
     }
 });
 addEventListener('resize', ()=>scene.resize());
+const taught = local('tutorial94', []);
+let tipEnd = 0;
+function teach(s, ms) {
+    const hint = $('#coach');
+    if (panel || s.fallen || s.result || ms > tipEnd) {
+        hint.hidden = true;
+        document.querySelector('.coached')?.classList.remove('coached');
+    }
+    if (panel || s.fallen || s.result || !s.started || !hint.hidden || s.fishing) return;
+    const kind = !taught.includes('throw') && s.enemies.some((b)=>!b.frog && dist(s.p, b) < 235) ? 'throw' : !taught.includes('use') && s.resin > 0 && w.pits.some((q, i)=>dist(q, s.p) < 115 && !s.lights.some((f)=>f.id === i)) ? 'use' : '';
+    if (!kind) return;
+    taught.push(kind);
+    put('tutorial94', taught);
+    hint.innerText = kind === 'throw' ? (controls.touch ? '拖动火把，松手投出' : '按住鼠标瞄准，松手投出火把') + ' · 消耗 1 松脂，暂时引开回声兽' : (controls.touch ? '点交互键' : '按 E') + ' · 消耗 1 松脂生火，回声兽和蝙蝠无法进入火圈';
+    hint.hidden = false;
+    tipEnd = ms + 6700;
+    if (controls.touch) $('#' + kind).classList.add('coached');
+}
 function frame(ms) {
+    if (!game || panel || game.save.result) {
+        $('#coach').hidden = true;
+        document.querySelector('.coached')?.classList.remove('coached');
+    }
     requestAnimationFrame(frame);
     if (panel === 'room') gallery.paint(ms);
     if (!game) {
@@ -11938,11 +12407,84 @@ function frame(ms) {
     }
     const s = game.save;
     if (team && ms >= pollAt && !ending && !sending) void syncTeam();
+    if (panel === 'watch' && team) {
+        if (!s.result) {
+            tick(s, w, {
+                x: 0,
+                y: 0
+            }, now(), 0);
+            if (s.result) {
+                result();
+                return;
+            }
+        }
+        const m = s.mate;
+        if (!m || m.end || s.result === 'dead' && ending) {
+            if (s.result) result();
+            else closePanel();
+            return;
+        }
+        const v = m.view || {}, t = s.started ? (now() - s.started) / 1000 : s.time;
+        const view = {
+            ...s,
+            p: {
+                x: m.x,
+                y: m.y
+            },
+            home: Math.hypot(m.x, m.y) <= 82,
+            dir: m.dir,
+            skin: v.skin || 0,
+            hp: m.hp,
+            score: m.score,
+            fallen: false,
+            mate: null,
+            fish: m.fish,
+            resin: m.resin,
+            birds: [],
+            pack: [],
+            pickup: null,
+            fishing: null,
+            note: null,
+            safeUntil: 0,
+            time: t,
+            left: Math.max(0, 420 - t),
+            blaze: v.blaze ? t + 2 : 0,
+            enemies: (v.foes || []).map(([i, x, y, a, f, h])=>({
+                    ...s.enemies[i],
+                    x,
+                    y,
+                    dir: a / 100,
+                    frog: !!f,
+                    attack: h ? t + .35 : 0
+                })),
+            bats: (v.bats || []).map(([x, y])=>({
+                    x,
+                    y
+                }))
+        };
+        scene.render(view, w, ms * .001, .035, null, false, decor, '观战', false);
+        $('#watchClock').innerText = m.offline ? '队友离线' : s.result ? '已阵亡' : m.down ? '双方倒地' : '等待救援';
+        return;
+    }
     if (s.result || s.pausedAt || syncingPause) return;
     const dt = last ? Math.min(.1, (ms - last) / 1000) : 0;
     last = ms;
     const input = controls.read(s.p, (x, y)=>scene.world(x, y));
     const before = s.home, count = s.collected.length, hp = s.hp, well = s.wellUsed, cast = s.fishing, fish = s.fish, prizes = s.rewards.length;
+    if ((input.use || input.cook) && !s.fishing && !s.fallen && !panel && [
+        'meal',
+        'cook',
+        'roast'
+    ].includes(nearby(s, w)?.type || '')) {
+        const options = dishes(s, w);
+        if (options.length > 1 || options[0]?.key) {
+            input.use = input.cook = false;
+            if (options.length === 1) {
+                if (prepare(s, w, options[0].name)) audio.play('cook');
+                else flash('生命已满');
+            } else dialog('kitchen', '营火烹饪', '<p>选择食材 · 烹饪后消耗，计时继续</p><div class="recipes">' + options.map((d)=>button('dish-' + d.name, d.name + '　♥ +' + d.hp + (d.cost ? '　−' + d.cost + ' 分' : ''), true)).join('') + '</div>');
+        }
+    }
     teamInput(s, input);
     if (input.use && s.home) map();
     for (const a of tick(s, w, input, now(), dt)){
@@ -11959,9 +12501,10 @@ function frame(ms) {
         result();
         return;
     }
+    teach(s, ms);
     if (s.fallen && team) {
         if (panel !== 'down') {
-            dialog('down', '等待队友救援', '<p id="downClock">正在通知队友…</p><p>倒地 30 秒内可免费扶起，之后需救援包。放弃后本局无法共同撤离。</p><div class="actions">' + button('yield', '放弃本局') + '</div>', false);
+            dialog('down', '等待队友救援', '<p id="downClock">正在通知队友…</p><p>倒地 30 秒内可免费扶起，之后需救援包。放弃后本局无法共同撤离。</p><div class="actions">' + button('watch', '观战队友', true) + button('yield', '放弃本局') + '</div>', false);
             pollAt = 0;
             persist(game);
         }
