@@ -272,12 +272,12 @@ nav{width:77%;gap:calc(var(--size)*1.02);margin-top:calc(var(--size)*4.15)}
 #sheet .wardrobe b{white-space:nowrap;font-size:.9em}
 .wardrobe .chosen,.kit .chosen{background:#83542669}
 #sheet .chosen .btn:disabled{opacity:.95;color:#fed069}
-.gifts{grid-template-columns:1fr 1fr;gap:1em}
+.gifts{grid-template-columns:1fr auto 1fr;gap:.7em;align-items:center}.gifts>b{color:#ffcf57}
 .gift{gap:.9em;text-align:left;padding:.5em .4em}
 .gift canvas{width:4.4em}
 .gift span{font-size:1.1em;font-weight:bold;color:#ffdc8c}
 .gift small{display:block;font-weight:normal}
-.gift:disabled{opacity:.65}
+.gift:disabled.claimed{opacity:1}.gift:disabled.skipped{opacity:.47;filter:grayscale(1)}
 .milestones{grid-template-columns:repeat(6,1fr);font-size:.9em}
 .milestones button:disabled{opacity:.72}
 #sheet .milestones .earned{opacity:1;background:#84562e55}
@@ -9699,6 +9699,7 @@ function progress(raw, ms) {
         total,
         balance: Math.min(total, count(p.balance ?? total)),
         days,
+        lastGift: p.lastGift === 3 || p.lastGift === 4 ? p.lastGift : 0,
         lastSign: typeof p.lastSign === 'string' && /^\d{4}-\d\d-\d\d$/.test(p.lastSign) ? p.lastSign : '',
         stock,
         equipped,
@@ -9734,7 +9735,7 @@ function signIn(p, ms, item) {
     if (date <= p.lastSign || item !== 3 && item !== 4) return p;
     const week = monday(ms), days = p.days + 1;
     const stock = p.stock.slice();
-    stock[item]++;
+    stock[item] += item === 4 ? 3 : 1;
     const id = decorDays.indexOf(days) + 1;
     return {
         ...p,
@@ -9747,6 +9748,7 @@ function signIn(p, ms, item) {
         weekly: week === p.week ? p.weekly : 0,
         days,
         lastSign: date,
+        lastGift: item,
         stock,
         decor: id ? [
             ...p.decor,
@@ -10097,7 +10099,7 @@ function market(key, panel, dialog, flash) {
                 break;
             case 'claim':
                 next = signIn(p, ms, id);
-                tip = gearNames[id] + ' +1 · 已收入行囊';
+                tip = gearNames[id] + (id === 4 ? ' +3' : ' +1') + ' · 已收入行囊';
                 break;
             case 'trim':
                 next = toggleDecor(p, id);
@@ -10150,7 +10152,7 @@ function market(key, panel, dialog, flash) {
       <div class="gifts">${[
             4,
             3
-        ].map((i)=>`<button class="gift" data-go="claim${i}" ${done ? 'disabled' : ''}>${art(i)}<span>${i === 4 ? '松脂 +1' : '复活叶 +1'}<small>${i === 4 ? '可以点火或投掷' : '获得一次复活机会'}</small></span></button>`).join('')}</div>
+        ].map((i)=>`<button class="gift ${done ? a.lastGift === i ? 'claimed' : 'skipped' : ''}" data-go="claim${i}" ${done ? 'disabled' : ''}>${art(i)}<span>${i === 4 ? '松脂 +3' : '复活叶 +1'}<small>${i === 4 ? '每局限带 1 个' : '获得一次复活机会'}</small></span></button>`).join('<b>或</b>')}</div>
       <div class="milestones">${[
             ...decorDays,
             31,

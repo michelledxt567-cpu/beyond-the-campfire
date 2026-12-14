@@ -12,4 +12,4 @@
 
 ## 微信小游戏
 
-解压 game-source.zip 后，在源码根目录使用 Node.js 24 执行 `node wechat/build.mjs`，将生成的 dist/wechat 导入微信开发者工具。微信界面复用网页版标题、图标与菜品图集，适配横屏触摸及系统胶囊。微信与网页存档分开。联机需配置小游戏合法域名。具体步骤见源码包中的 wechat/README.md。
+解压 game-source.zip 后，在源码根目录使用 Node.js 24 执行 `node wechat/build.mjs`，将生成的 dist/wechat 导入微信开发者工具。微信界面复用网页版标题、图标与菜品图集，适配横屏触摸及系统胶囊。微信与网页存档分开。同网直连可在同一 Wi-Fi 内建房，公网联机需配置小游戏合法域名。微信版在本机保留两份轮换存档，更新时请保持 AppID 不变，勿清除游戏数据。换机前，请用双人模式中的存档迁移备份个人进度。详见源码包中的 wechat/README.md。
