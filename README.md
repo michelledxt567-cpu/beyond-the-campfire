@@ -1,6 +1,8 @@
-# 林火之外 · v0.9.5
+# 林火之外 · v0.9.6
 
 [横屏试玩](https://michelledxt567-cpu.github.io/beyond-the-campfire/) · [双人联机专页](https://campfire-duo-567.evenblossom3.chatgpt.site/play) · [源码与局域网版](game-source.zip)
+
+本次更新重绘了八道营火料理、连续岩层和洞口外的月夜松林，并上移教学字幕。
 
 选中木屋右侧的家具名，点「旋转 90°」调整方向。营火菜谱每行四道，红心表示恢复量。岩洞的矿石与琥珀位于火圈外的短岔路，先点火再取宝。看到黄井或蓝井可按 E 或点手掌传送，两井共用一次机会。
 

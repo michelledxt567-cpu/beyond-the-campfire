@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05101c">
-<title>林火之外 · v0.9.5</title>
+<title>林火之外 · v0.9.6</title>
 <style>*{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 :root{color-scheme:dark;--cream:#f9edce;--amber:#ffb053;--gold:#cfab70;--dim:#a7bec4;--font:"KaiTi","STKaiti","Kaiti SC","FangSong","SimSun",serif;--size:min(1vw,1.81vh)}
 body{background:#040e19;color:var(--cream);margin:0;overflow:hidden;font-family:"Microsoft YaHei","PingFang SC",sans-serif}
@@ -475,7 +475,7 @@ body:has(#title[hidden]) #flash{top:23%;max-width:60vw}
 #sheet[data-panel=watch]{position:fixed;bottom:3vh;width:auto;pointer-events:auto;padding:.6em 1.5em}
 #sheet[data-panel=watch] h2{display:none}
 .watchBar{display:flex;gap:1.5em;align-items:center}
-#coach{position:fixed;z-index:9;left:50%;bottom:max(2vh,env(safe-area-inset-bottom));transform:translateX(-50%);width:61vw;text-align:center;color:#fff1c5;font-weight:bold;text-shadow:0 2px 3px black,0 0 5px #000,0 0 9px black;font-size:clamp(13px,2.3vh,20px);pointer-events:none}
+#coach{position:fixed;z-index:9;left:50%;bottom:max(7vh,env(safe-area-inset-bottom));transform:translateX(-50%);width:61vw;text-align:center;color:#fff1c5;font-weight:bold;text-shadow:0 2px 3px black,0 0 5px #000,0 0 9px black;font-size:clamp(13px,2.3vh,20px);pointer-events:none}
 #touch button.coached:after{content:"";position:absolute;inset:-.5em;border:3px dashed #ffe27d;border-radius:50%;animation:circleHint 4s linear infinite;pointer-events:none}
 @keyframes circleHint{to{transform:rotate(360deg)}}
 
@@ -491,9 +491,9 @@ body:has(#title[hidden]) #flash{top:23%;max-width:60vw}
 #sheet[data-panel=kitchen] h2{margin:0}
 #sheet[data-panel=kitchen] p{margin:.3em 0 .6em}
 .recipes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.3vh}
-.dish{display:flex;align-items:center;justify-content:center;flex-direction:column;aspect-ratio:1;width:100%;font:inherit;line-height:1.24;gap:.12em;background:radial-gradient(ellipse at 50% 31%,#764c31,#172b34 57%,#0a1721);border:2px solid #b98245;box-shadow:inset 0 0 0 2px #10141c;color:#ffd373}
-.dish:hover,.dish:focus-visible{border-color:#ffe49a;background-color:#48351e;filter:brightness(1.2)}
-.dish .plate{height:13vh;width:90%;stroke:none}
+.dish{display:flex;align-items:center;justify-content:center;flex-direction:column;aspect-ratio:1;width:100%;font:inherit;line-height:1.24;gap:.12em;background:#020d177d;clip-path:var(--board);border:0;box-shadow:none;color:#ffd373}
+.dish:hover,.dish:focus-visible{background-color:#34444a;filter:brightness(1.2)}
+.dish .plate{height:15vh;width:90%;stroke:none;filter:drop-shadow(0 0 .7em #ffab4673)}
 .dish span{display:flex;align-items:center;color:#fff1c6;font-weight:bold}
 .dish span svg{width:1.25em;height:1.2em}
 .dish i{display:flex;width:1.25em;position:relative}
@@ -8310,6 +8310,55 @@ function guidePost(c, p, txt, d = 1) {
     });
 }
 class Renderer {
+    strata;
+    rockSeed = -1;
+    drawStone(c, seed, x, y, W, H) {
+        const X = 18900, Y = 19000;
+        if (!this.strata || this.rockSeed !== seed) {
+            const tile = this.strata = document.createElement('canvas');
+            tile.width = 3000;
+            tile.height = 2000;
+            this.rockSeed = seed;
+            const g = tile.getContext('2d'), rng = random(seed + 763);
+            g.fillStyle = '#573421';
+            g.fillRect(0, 0, tile.width, tile.height);
+            g.lineJoin = 'round';
+            const seam = (j)=>Array.from({
+                    length: 38
+                }, (_, i)=>{
+                    const u = i * 90 - 130 + (rng() - .5) * 55;
+                    return [
+                        u,
+                        j * 57 + Math.sin(u * .006 + j * .23) * 37 - u * .06 + rng() * 24
+                    ];
+                });
+            let top = seam(-2);
+            for(let j = -1; j < 44; j++){
+                const base = seam(j);
+                for(let i = 1; i < base.length; i++){
+                    const [a, b] = top[i - 1], [d, e] = top[i], [f, h] = base[i], [l, m] = base[i - 1];
+                    const u = (a + d + f + l) / 4, v = (b + e + h + m) / 4;
+                    const tone = [
+                        '#70432b',
+                        '#633821',
+                        '#77452a',
+                        '#5c3625',
+                        '#6b402b'
+                    ][Math.floor(rng() * 5)];
+                    poly(g, tone, '#341d15', 3, a, b, d, e, f, h, l, m, a, b);
+                    poly(g, '#ffbc7630', '', 0, a, b, d, e, d - 12, e + 8, u, v - 8, a + 14, b + 11);
+                    poly(g, '#210f0e62', '', 0, l, m, l + 8, m - 12, u + 12, v + 7, f, h - 7, f, h);
+                    poly(g, '#35170842', '', 0, d, e, f, h, u + 12, v + 7);
+                    line(g, '#bb7d4966', 2, a + 6, b + 3, d - 6, e + 4);
+                    if (rng() < .55) poly(g, '#382016', '', 0, a, b, u - 8, v - 2, u + 7, v - 3, u + 15, v + 6, u + 6, v, u - 10, v + 1);
+                }
+                top = base;
+            }
+        }
+        c.fillStyle = '#573421';
+        c.fillRect(x, y, W, H);
+        c.drawImage(this.strata, X, Y);
+    }
     forest = new Forest();
     camera = {
         x: 0,
@@ -8379,21 +8428,15 @@ class Renderer {
         c.lineJoin = 'round';
         if (underground(p) && w.cave) {
             const rng = random(w.seed + 62);
-            c.fillStyle = '#24140f';
-            c.fillRect(x, y, W, H);
-            for(let i = 0; i < 520; i++){
-                const a = 19700 + rng() * 1430, b = 19430 + rng() * 1170, r = 13 + rng() * 43;
-                poly(c, i % 3 ? '#492819' : '#61351e', '#29150f', 3, a - r, b, a - r * .32, b - r, a + r * .65, b - r * .73, a + r, b + r * .36, a, b + r * .6);
-                line(c, '#865031', 2, a - r, b, a - r * .32, b - r, a + r * .65, b - r * .73);
-            }
+            this.drawStone(c, w.seed, x, y, W, H);
             for (const [edge, tone] of [
                 [
                     21,
-                    '#28130d'
+                    '#48291b'
                 ],
                 [
                     17,
-                    '#9d6036'
+                    '#794525'
                 ],
                 [
                     10,
@@ -8435,12 +8478,81 @@ class Renderer {
                 }, w.cave.roads).gap < -9) oval(c, a, b, 1 + rng() * 5, 2, i % 3 ? '#7f4929' : '#c88c58');
             }
             for (const q of w.cave.gates)at(c, q, ()=>{
-                glow(c, 0, -20, 108, '#ffcf70', 175);
+                glow(c, 0, -20, 81, '#a0d2ff', 112);
                 poly(c, '#784021', '#30150e', 5, -57, 7, -55, -41, -35, -75, 4, -87, 42, -65, 58, -24, 54, 8);
                 line(c, '#dc9350', 5, -53, -39, -34, -71, 3, -83, 38, -64);
-                poly(c, '#ffe8a1', '#351b11', 5, -37, 4, -34, -36, -15, -60, 8, -65, 31, -43, 38, 5);
-                poly(c, '#65814c', '', 0, -35, -18, -20, -34, -15, -24, 4, -32, 19, -19, 30, -31, 35, 3, -34, 3);
-                poly(c, '#ffca72', '', 0, -9, -20, 5, -20, 27, 9, -30, 9);
+                const mouth = new Path2D('M-37 4L-34 -36 -15 -60 8 -65 31 -43 38 5Z');
+                c.save();
+                c.clip(mouth);
+                const sky = c.createLinearGradient(0, -66, 0, 5);
+                sky.addColorStop(0, '#0c193d');
+                sky.addColorStop(.72, '#527cab');
+                sky.addColorStop(1, '#b0d6dd');
+                c.fillStyle = sky;
+                c.fillRect(-40, -70, 80, 80);
+                for (const [a, b] of [
+                    [
+                        -12,
+                        -50
+                    ],
+                    [
+                        16,
+                        -39
+                    ],
+                    [
+                        -4,
+                        -32
+                    ],
+                    [
+                        0,
+                        -57
+                    ],
+                    [
+                        22,
+                        -46
+                    ]
+                ])oval(c, a, b, 1, 1, '#fffcec');
+                glow(c, 6, -44, 22, '#b4e6ff', 155);
+                oval(c, 6, -44, 8, 8, '#fff7d2');
+                oval(c, 9, -47, 6.8, 6.8, '#2c4873');
+                for (const [a, h] of [
+                    [
+                        -15,
+                        35
+                    ],
+                    [
+                        3,
+                        26
+                    ],
+                    [
+                        14,
+                        32
+                    ],
+                    [
+                        -28,
+                        53
+                    ],
+                    [
+                        26,
+                        47
+                    ],
+                    [
+                        -10,
+                        26
+                    ]
+                ]){
+                    c.save();
+                    c.translate(a, 5);
+                    c.scale(h / 44, h / 44);
+                    poly(c, h > 40 ? '#081323' : '#132d42', '', 0, -12, 0, -5, -13, -10, -11, -3, -25, -7, -22, 0, -44, 7, -22, 3, -25, 10, -11, 5, -13, 12, 0);
+                    c.restore();
+                }
+                poly(c, '#080f1c', '', 0, -38, -7, -10, -11, 36, -6, 38, 6, -37, 6);
+                poly(c, '#8eafc6', '', 0, -2, -10, 5, -10, 13, -6, 5, -4, 18, 5, -15, 5, 5, -6);
+                c.restore();
+                c.strokeStyle = '#31190e';
+                c.lineWidth = 4;
+                c.stroke(mouth);
                 tag(c, 0, -109, '洞口 · 返回', 15, cream);
             });
         } else {
@@ -11603,9 +11715,14 @@ function ui() {
     modal.hidden = !panel;
 }
 function recipeCard(d) {
-    const meat = d.meat === 'bird' ? '<path fill="#fff0bd" d="M-10 0L-25 7Q-36 3-33 14Q-31 23-23 14L-8 10Z"/><path fill="#e77524" d="M-16 1C-11-21 18-24 25-12S22 13 1 12L-16 9Z"/><path stroke="#ffcb62" d="M-4-6Q9-16 16-10"/>' : '<path fill="#ffb444" d="M-19-4L-33-13L-30 10L-18 4Q6 27 30 0Q9-24-19-4Z"/><path stroke="#8f3c20" d="M-7-5L-11 2M3-5L-1 4M13-9Q8 0 14 9"/><circle cx="20" cy="-2" r="1"/>';
-    const plant = d.name.includes('松茸') ? '<path fill="#fff1b3" d="M-6-7L-14 15Q-1 22 12 15L6-6Z"/><path fill="#c16a30" d="M-23 0Q-16-26 4-21Q20-19 23-3Q0 5-23 0Z"/><path stroke="#ffd782" d="M-11-10L-8-12M0-15L5-14"/>' : '<path fill="#ae4b22" d="M-21 1Q-19-8-6-19Q16-11 16 3C16 22-26 22-21 1Z"/><path fill="#ffd378" d="M-20 8Q-2 0 15 7Q4 25-20 8Z"/><path stroke="#f5a43d" d="M-12-3L-7-9"/>';
-    const art = '<svg class="plate" viewBox="0 0 112 74" aria-hidden="true"><g stroke="#180f11" stroke-width="4" stroke-linejoin="round">' + '<ellipse cx="56" cy="49" rx="47" ry="15" fill="#fff1be"/>' + (d.key && d.meat ? '<ellipse cx="56" cy="46" rx="40" ry="11" fill="#eb842e"/><g transform="translate(69 33) rotate(-24)">' + meat + '</g><g transform="translate(35 33) rotate(16)">' + plant + '</g><path fill="#498385" d="M9 48Q56 67 103 48L88 66Q56 75 24 66Z"/>' : '<g transform="translate(56 32) rotate(-13) scale(1.38)">' + (d.key ? plant : meat) + '</g>') + '<path fill="#87bf44" d="M67 51Q72 34 91 38Q84 51 67 51Z"/></g><path fill="#fff5bc" d="M92 1L95 11L104 14L95 16L92 26L89 16L80 14L89 11Z"/></svg>';
+    const bird = '<path fill="#fff0bf" d="M-9 1L-25 7Q-36 2-35 13Q-32 23-23 14L-8 10Z"/><path fill="#a63914" d="M-18 0C-11-24 16-26 26-13S24 14 2 14L-16 10Z"/><path fill="#ff831c" stroke="none" d="M-15 1C-4-21 20-24 24-9Q24 6 8 6L-14 7Z"/><path stroke="#ffe58c" d="M-8-5Q-2-13 6-13M12-13L14-12"/><path stroke="#b54515" stroke-width="2.4" d="M8-5L4 3M16-6L13 1"/>';
+    const fish = '<path fill="#de6322" d="M-6-9L-1-20L13-12M-19-5L-36-15L-32 0L-36 10L-19 5Q8 29 34 1Q8-26-19-5Z"/><path stroke="none" fill="#ffca54" d="M-17 0Q10-14 31 1Q8 22-17 0"/><path stroke="#923619" d="M-7-6L-11 3M2-6L-2 5M11-5L8 4M19-7Q15 1 21 7"/><circle cx="24" cy="-1" r="1.2"/><path stroke="#ffe38a" stroke-width="2.5" d="M-27-3L-22 0M-4-10L7-10"/>';
+    const mushroom = '<path fill="#e69441" d="M-6-7L-14 15Q-1 22 12 15L6-6Z"/><path fill="#fff0a9" stroke="none" d="M-4 1L-10 15L2 16L4 2Z"/><path fill="#a94317" d="M-23 0Q-16-26 4-21Q20-19 23-3Q0 7-23 0Z"/><path fill="#f78d26" stroke="none" d="M-18-3Q-6-30 14-12L8-5Z"/><path stroke="#ffe28c" d="M-11-10L-8-13M0-15L4-14"/>';
+    const nut = '<path fill="#8d2b11" d="M-21 1Q-19-8-6-19Q16-11 16 3C16 22-26 22-21 1Z"/><path fill="#ed7320" stroke="none" d="M-18 0L-6-16Q3-13 6-3L-1 6L-16 5Z"/><path fill="#ffcb62" d="M-20 8Q-2 0 15 7Q4 25-20 8Z"/><path stroke="#fff2ab" d="M-12-3L-7-9"/>';
+    const plant = d.name.includes('松茸') ? mushroom : nut, meat = d.meat === 'bird' ? bird : fish;
+    const part = (item, x, y, angle, k)=>'<g transform="translate(' + x + ' ' + y + ') rotate(' + angle + ') scale(' + k + ')">' + item + '</g>';
+    const mixed = d.key && d.meat;
+    const art = '<svg class="plate" viewBox="0 0 120 88" aria-hidden="true"><g stroke="#180f11" stroke-width="3.8" stroke-linejoin="round">' + '<path stroke="#ffefca" opacity=".8" stroke-width="2.6" d="M48 19C54 13 43 12 49 5M60 14Q56 9 61 3"/>' + '<ellipse cx="60" cy="59" rx="49" ry="17" fill="#76b7b5"/><ellipse cx="60" cy="56" rx="44" ry="14" fill="#fff1be"/>' + (mixed ? '<ellipse cx="60" cy="55" rx="40" ry="11" fill="#ee8c26"/>' + part(meat, 73, 42, -27, 1.02) + part(plant, 40, 44, 16, .88) + '<path fill="#27546a" d="M11 57Q60 78 109 57L91 78Q60 88 29 78Z"/><path stroke="#9ff2e3" d="M20 64Q58 79 99 64"/><path stroke="#efb457" d="M36 76L42 72L49 77M72 77L78 72L84 76"/>' : d.key ? part(plant, 76, 41, 28, .92) + part(plant, 45, 42, -20, 1.17) : part(meat, 60, 42, -16, 1.28)) + '<path fill="#82c43c" stroke-width="2" d="M66 62Q70 45 85 45L79 54Q90 48 98 52Q90 65 66 62Z"/><path stroke="#dc3b16" d="M35 57L39 58M54 60L59 59"/><path stroke="#fff490" d="M41 63L45 63"/></g><path fill="#fff5bc" d="M99 4L102 15L111 18L102 20L99 31L96 20L87 18L96 15Z"/></svg>';
     const heart = '<svg viewBox="0 0 24 22"><path stroke="#35151a" stroke-width="1.5" fill="#ff5345" d="M12 21L3 12C-4 4 6-4 12 4C18-4 28 4 21 12Z"/></svg>';
     return '<button class="dish" data-go="dish-' + d.name + '">' + art + '<b>' + d.name + '</b><span aria-label="恢复' + d.hp + '格">+' + heart.repeat(Math.floor(d.hp)) + (d.hp % 1 ? '<i>' + heart + '</i>' : '') + '</span><small>消耗 ' + d.cost + ' 分</small></button>';
 }
