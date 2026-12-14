@@ -12,6 +12,8 @@
 
 ## 微信小游戏
 
-解压 game-source.zip 后，在源码根目录使用 Node.js 24 执行 `node wechat/build.mjs`，将生成的 dist/wechat 导入微信开发者工具。执行 `node wechat/cloud-build.mjs` 单独生成 dist/cloudfunctions/campfire，公网双人和本周榜需要在绑定的微信云环境部署这个云函数。未部署时可使用同网直连。
+解压 game-source.zip 后，在源码根目录使用 Node.js 24 执行 `node wechat/build.mjs`，将生成的 dist/wechat 导入微信开发者工具。执行 `node wechat/cloud-build.mjs` 单独生成 dist/cloudfunctions/campfire，在绑定的微信云环境部署云函数。好友榜使用 friends 开放数据域。
 
-微信版保留两份轮换存档。更新请保持 AppID 不变，勿清除本机数据。换机前可用双人模式中的存档迁移备份进度。详见源码包中的 wechat/README.md。
+无尽模式沿主路进入下一片森林，得分只计无尽榜。主菜单左下角可设置昵称、查看个人战绩。双人模式使用微信云开发，双人榜在房间面板右下角。遇到狐狸可用火把追回物资。
+
+微信版保留两份轮换存档。更新请保持 AppID 不变，勿清除本机数据。详见源码包中的 wechat/README.md。
