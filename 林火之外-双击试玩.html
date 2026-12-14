@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#05101c">
-<title>林火之外 · v0.9.4</title>
+<title>林火之外 · v0.9.5</title>
 <style>*{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 :root{color-scheme:dark;--cream:#f9edce;--amber:#ffb053;--gold:#cfab70;--dim:#a7bec4;--font:"KaiTi","STKaiti","Kaiti SC","FangSong","SimSun",serif;--size:min(1vw,1.81vh)}
 body{background:#040e19;color:var(--cream);margin:0;overflow:hidden;font-family:"Microsoft YaHei","PingFang SC",sans-serif}
@@ -470,12 +470,12 @@ body:has(#title[hidden]) #flash{top:23%;max-width:60vw}
 
 .weeklyActions .btn:last-child{margin-left:auto;font-size:1.26em;min-height:3em;min-width:10em}.weeklyActions .btn:disabled{filter:grayscale(1);opacity:.65}
 
-.recipes{display:grid;grid-template-columns:1fr 1fr;gap:.65em}
+
 #modal:has([data-panel=watch]){background:none;backdrop-filter:none;pointer-events:none}
 #sheet[data-panel=watch]{position:fixed;bottom:3vh;width:auto;pointer-events:auto;padding:.6em 1.5em}
 #sheet[data-panel=watch] h2{display:none}
 .watchBar{display:flex;gap:1.5em;align-items:center}
-#coach{position:fixed;z-index:9;left:50%;bottom:18vh;transform:translateX(-50%);max-width:49vw;background:#101e28ef;color:#ffe5a1;border:2px dashed #ffcd67;padding:.7em 1em;font-size:clamp(13px,2.3vh,20px);pointer-events:none}
+#coach{position:fixed;z-index:9;left:50%;bottom:max(2vh,env(safe-area-inset-bottom));transform:translateX(-50%);width:61vw;text-align:center;color:#fff1c5;font-weight:bold;text-shadow:0 2px 3px black,0 0 5px #000,0 0 9px black;font-size:clamp(13px,2.3vh,20px);pointer-events:none}
 #touch button.coached:after{content:"";position:absolute;inset:-.5em;border:3px dashed #ffe27d;border-radius:50%;animation:circleHint 4s linear infinite;pointer-events:none}
 @keyframes circleHint{to{transform:rotate(360deg)}}
 
@@ -484,6 +484,21 @@ body:has(#title[hidden]) #flash{top:23%;max-width:60vw}
 #frame:has([data-panel=watch]):before,#frame:has([data-panel=watch]):after{display:none}
 #frame #sheet[data-panel=watch]{position:relative;bottom:0;background:#091b29ef;width:max-content;max-width:96vw;white-space:nowrap;padding:.7em 1.5em}
 .watchBar{gap:1em;font-size:clamp(12px,2.6vh,18px)}
+
+#floorHint .btn{display:block;width:100%;margin-bottom:.35em}
+#touch #throw{border-color:white}
+#sheet[data-panel=kitchen]{width:min(94vw,136vh);padding:2vh 4vh;font-size:clamp(11px,2.65vh,21px)}
+#sheet[data-panel=kitchen] h2{margin:0}
+#sheet[data-panel=kitchen] p{margin:.3em 0 .6em}
+.recipes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.3vh}
+.dish{display:flex;align-items:center;justify-content:center;flex-direction:column;aspect-ratio:1;width:100%;font:inherit;line-height:1.24;gap:.12em;background:radial-gradient(ellipse at 50% 31%,#764c31,#172b34 57%,#0a1721);border:2px solid #b98245;box-shadow:inset 0 0 0 2px #10141c;color:#ffd373}
+.dish:hover,.dish:focus-visible{border-color:#ffe49a;background-color:#48351e;filter:brightness(1.2)}
+.dish .plate{height:13vh;width:90%;stroke:none}
+.dish span{display:flex;align-items:center;color:#fff1c6;font-weight:bold}
+.dish span svg{width:1.25em;height:1.2em}
+.dish i{display:flex;width:1.25em;position:relative}
+.dish i svg{mask-image:linear-gradient(90deg,black 50%,#0004 50%)}
+.dish small{color:#ebddc8;font-size:.95em}
 #fileMode{position:absolute;bottom:2vh;left:3vw;font-size:clamp(11px,1vw,17px);color:#e8d3a9;background:#06131ecc;padding:.25em .65em}#fileHelp{position:fixed;inset:0;color:#ffe6ba;background:#081827f5;display:grid;place-content:center;padding:8vw;line-height:1.8;z-index:50}</style>
 </head>
 <body>
@@ -545,7 +560,7 @@ body:has(#title[hidden]) #flash{top:23%;max-width:60vw}
       
     </nav>
   </div>
-<div class="links"><button data-go="board" aria-label="排行榜" title="排行榜"><svg aria-hidden="true"><use href="#i-board"/></svg></button><button data-go="room" aria-label="木屋" title="木屋"><svg aria-hidden="true"><use href="#i-cabin"/></svg></button><button data-go="guide" aria-label="野外手册" title="野外手册"><svg aria-hidden="true"><use href="#i-book"/></svg></button></div>
+<div class="links"><button data-go="board" aria-label="排行榜" title="排行榜"><svg aria-hidden="true" viewBox="0 0 30 30"><g stroke="#100f11" stroke-width="2" stroke-linejoin="round"><path fill="#ffd258" d="M10 6H2Q2 17 12 17L11 13Q6 12 6 9H10M20 6H28Q28 17 18 17L19 13Q24 12 24 9H20"/><path fill="#eb8a26" d="M13 14H17L18 22H22L24 27H6L8 22H12Z"/><path fill="#ffcf38" d="M7 3H23L22 12Q21 18 15 19Q9 18 8 12Z"/><path fill="#fff9d7" stroke="none" d="M15 5L17 9H21L18 12L19 16L15 14L11 16L12 12L9 9H13Z"/></g></svg></button><button data-go="room" aria-label="木屋" title="木屋"><svg aria-hidden="true" viewBox="0 0 30 30"><g stroke="#100f11" stroke-width="2" stroke-linejoin="round"><path fill="#ae6031" d="M5 13L15 5L25 13V26H5ZM19 9V3H24V13Z"/><path fill="#e66829" d="M1 14L15 2L29 14L26 17L15 8L4 17Z"/><path fill="#ffcd61" d="M9 26V17H15V26M18 16H23V21H18Z"/><path stroke="#ffe992" stroke-width="1.3" d="M5 13L15 4L20 8"/></g></svg></button><button data-go="guide" aria-label="野外手册" title="野外手册"><svg aria-hidden="true" viewBox="0 0 30 30"><g stroke="#100f11" stroke-width="2" stroke-linejoin="round"><path fill="#ffda89" d="M4 6L21 2L27 22L9 28L4 24Z"/><path fill="#518c64" d="M3 6L21 2L26 21L8 25Z"/><path fill="#26493c" d="M3 6L7 5L12 24L8 25Z"/><path stroke="none" fill="#ffe79d" d="M14 7L12 14L14 13L11 19L20 17L16 13L18 13Z"/><path fill="#ef6135" stroke-width="1" d="M18 23L20 29L22 26L25 27L23 22Z"/></g></svg></button></div>
 </main>
 <div id="coach" hidden></div><div id="touch" hidden>
   <div id="joystick"><b></b></div>
@@ -2014,10 +2029,10 @@ function expedition(id) {
             pt(360, -70 * bend),
             pt(560, 0),
             pt(765, 20),
-            pt(230, -200 * bend),
-            pt(360, -270 * bend),
-            pt(585, 210 * bend),
-            pt(460, 280 * bend)
+            pt(180, -144 * bend),
+            pt(238, -204 * bend),
+            pt(560, 144 * bend),
+            pt(502, 204 * bend)
         ];
         const roads = [];
         for (const [a, b, width] of [
@@ -2162,6 +2177,7 @@ function fieldState(w) {
         blaze: 0,
         slow: 0,
         fallen: false,
+        visibleWell: -1,
         wellUsed: false,
         jumps: [],
         warp: -2,
@@ -2485,10 +2501,11 @@ function nearby(s, w) {
         id: bird,
         text: '抓野鸡'
     };
-    if (!s.wellUsed && w.wells?.[0] && dist(s.p, w.wells[0]) <= 78) return {
+    const wellId = w.wells?.findIndex((q)=>dist(s.p, q) <= 78) ?? -1;
+    if (!s.wellUsed && wellId >= 0) return {
         type: 'well',
-        id: 0,
-        text: '跳入传送井 · 单向'
+        id: wellId,
+        text: '跳入传送井 · 仅一次'
     };
     const pit = w.pits.findIndex((q, i)=>!s.lights.some((f)=>f.id === i) && dist(s.p, q) <= 75);
     if (pit >= 0) return {
@@ -2517,6 +2534,12 @@ function nearby(s, w) {
         type: 'cast',
         id: pond,
         text: '坐下钓鱼'
+    };
+    const i = s.visibleWell;
+    if (!s.wellUsed && w.wells?.[i] && dist(s.p, w.wells[i]) < 850) return {
+        type: 'well',
+        id: i,
+        text: '跳入传送井 · 仅一次'
     };
     return null;
 }
@@ -2759,7 +2782,7 @@ function tick(s, w, input, now, dt) {
                 0,
                 1
             ];
-            jump(s, w.wells[1]);
+            jump(s, w.wells[1 - a.id]);
             s.wellUsed = true;
             say('warp');
             wave(p, 'gold');
@@ -4630,7 +4653,6 @@ function well(c, time, role) {
             dot(c, 25 * cos(i * 3.7), -30 - 26 * phase, 1.7 - phase, 2.2 - phase, color);
         }
         c.translate(0, -56 + 3 * sin(time * 4));
-        c.scale(1, role === 0 ? 1 : -1);
         glow(c, 0, 0, 30, aura + '91');
         plate(c, 'M-7 -17 L7 -17 7 -3 16 -3 0 15 -16 -3 -7 -3Z', color, ink, 3.3);
         line(c, '#fffbe6', 2, -4, -13, -4, 0, -8, 0, -1, 8);
@@ -8357,46 +8379,70 @@ class Renderer {
         c.lineJoin = 'round';
         if (underground(p) && w.cave) {
             const rng = random(w.seed + 62);
-            c.fillStyle = '#090d19';
+            c.fillStyle = '#24140f';
             c.fillRect(x, y, W, H);
             for(let i = 0; i < 520; i++){
                 const a = 19700 + rng() * 1430, b = 19430 + rng() * 1170, r = 13 + rng() * 43;
-                poly(c, i % 3 ? '#172030' : '#212c39', '#080d17', 3, a - r, b, a - r * .32, b - r, a + r * .65, b - r * .73, a + r, b + r * .36, a, b + r * .6);
-                line(c, '#354555', 2, a - r, b, a - r * .32, b - r, a + r * .65, b - r * .73);
+                poly(c, i % 3 ? '#492819' : '#61351e', '#29150f', 3, a - r, b, a - r * .32, b - r, a + r * .65, b - r * .73, a + r, b + r * .36, a, b + r * .6);
+                line(c, '#865031', 2, a - r, b, a - r * .32, b - r, a + r * .65, b - r * .73);
             }
             for (const [edge, tone] of [
                 [
-                    16,
-                    '#080e16'
+                    21,
+                    '#28130d'
+                ],
+                [
+                    17,
+                    '#9d6036'
                 ],
                 [
                     10,
-                    '#495268'
+                    '#482317'
                 ],
                 [
                     3,
-                    '#252d40'
+                    '#6c3921'
                 ],
                 [
-                    0,
-                    '#454155'
-                ],
-                [
-                    -9,
-                    '#383649'
+                    -6,
+                    '#a1653c'
                 ]
             ])for (const q of w.cave.roads)line(c, tone, 2 * (q.r + edge), q.a.x, q.a.y, q.b.x + .01, q.b.y);
+            for (const q of w.cave.roads){
+                const angle = Math.atan2(q.b.y - q.a.y, q.b.x - q.a.x), len = dist(q.a, q.b);
+                for(let j = 0; j < 2 * len + 6.28 * q.r; j += 11 + rng() * 15){
+                    const u = j < len ? j : j < len * 2 ? j - len : j < len * 2 + 3.14 * q.r ? len : 0;
+                    const a = angle + (j < len ? -1.57 : j < 2 * len ? 1.57 : (j - 2 * len) / q.r - 1.57);
+                    const X = q.a.x + u * Math.cos(angle) + Math.cos(a) * (q.r + 8), Y = q.a.y + u * Math.sin(angle) + Math.sin(a) * (q.r + 8);
+                    if (nearest({
+                        x: X,
+                        y: Y
+                    }, w.cave.roads).gap < 6) continue;
+                    c.save();
+                    c.translate(X, Y);
+                    c.rotate(a);
+                    c.scale(.65 + .64 * rng(), .7 + .65 * rng());
+                    poly(c, rng() < .5 ? '#784022' : '#60311b', '#361a0e', 2, -12, -7, -3, -15, 16, -12, 21, 7, 1, 15, -9, 9);
+                    line(c, '#c48348', 3, -8, -6, -2, -12, 12, -10);
+                    c.restore();
+                }
+            }
             for(let i = 0; i < 380; i++){
                 const a = 19900 + rng() * 1000, b = 19650 + rng() * 700;
                 if (nearest({
                     x: a,
                     y: b
-                }, w.cave.roads).gap < 0) oval(c, a, b, 1 + rng() * 5, 2, i % 3 ? '#242131' : '#666077');
+                }, w.cave.roads).gap < -9) oval(c, a, b, 1 + rng() * 5, 2, i % 3 ? '#7f4929' : '#c88c58');
             }
-            for (const q of w.cave.gates){
-                glow(c, q.x, q.y, 96, '#79e7ff', 165);
-                tag(c, q.x, q.y - 48, '洞口 · 返回', 15, cream);
-            }
+            for (const q of w.cave.gates)at(c, q, ()=>{
+                glow(c, 0, -20, 108, '#ffcf70', 175);
+                poly(c, '#784021', '#30150e', 5, -57, 7, -55, -41, -35, -75, 4, -87, 42, -65, 58, -24, 54, 8);
+                line(c, '#dc9350', 5, -53, -39, -34, -71, 3, -83, 38, -64);
+                poly(c, '#ffe8a1', '#351b11', 5, -37, 4, -34, -36, -15, -60, 8, -65, 31, -43, 38, 5);
+                poly(c, '#65814c', '', 0, -35, -18, -20, -34, -15, -24, 4, -32, 19, -19, 30, -31, 35, 3, -34, 3);
+                poly(c, '#ffca72', '', 0, -9, -20, 5, -20, 27, 9, -30, 9);
+                tag(c, 0, -109, '洞口 · 返回', 15, cream);
+            });
         } else {
             this.forest.draw(c, w, x, y, W, H);
             for (const q of w.cave?.doors || [])if (visible(q)) at(c, q, ()=>{
@@ -8575,10 +8621,12 @@ class Renderer {
                 }
             }
         }
+        if (record) s.visibleWell = -1;
         for (const [i, q] of w.wells.entries())if (visible(q, 126)) {
+            if (record && visible(q, 0)) s.visibleWell = i;
             if (record && visible(q, 0) && !s.seenWells.includes(i)) s.seenWells.push(i);
             at(c, q, ()=>well(c, time, s.wellUsed ? 2 : i));
-            if (dist(p, q) < 265) tag(c, q.x, q.y - 98, s.wellUsed ? '井道已封闭' : i ? '出口 · 无法进入' : '传送井 · 入口', 14, '#baf9df');
+            if (dist(p, q) < 265) tag(c, q.x, q.y - 98, s.wellUsed ? '井道已封闭' : i ? '蓝井 · 可传送' : '黄井 · 可传送', 14, '#baf9df');
         }
         for (const b of s.birds)if (!b.until && visible(b) && dist(b, p) < radius + 105) {
             at(c, b, ()=>pheasant(c, b.dir, b.walk, time));
@@ -9339,9 +9387,9 @@ function drawMap(cv, s, w) {
     for (const q of wells){
         const p = pos(q);
         oval(c, p.x, p.y, 12, 9, ink);
-        oval(c, p.x, p.y, 9, 6, '#73bfc4');
+        oval(c, p.x, p.y, 9, 6, q === w.wells[0] ? '#ffd469' : '#73bfc4');
         oval(c, p.x, p.y, 6, 4, ink);
-        label(p, s.wellUsed ? '封闭井' : q === w.wells[0] ? '井口' : '井出口', '#174857', 16);
+        label(p, s.wellUsed ? '封闭井' : q === w.wells[0] ? '黄井' : '蓝井', '#174857', 16);
     }
     label(house, '木屋', brown, 22);
     for(let i = 0; i < 3; i++){
@@ -10077,7 +10125,11 @@ function house() {
         return pos;
     });
 }
-function overview(el, guest, go) {
+function turns() {
+    const a = local("turns", []);
+    return labels.map((_, i)=>(a?.[i] || 0) & 3);
+}
+function overview(el, guest, go, angles = guest ? [] : turns()) {
     const p = profile(), slots = guest?.slice() ?? house();
     let active = -1;
     const half = [
@@ -10130,6 +10182,10 @@ function overview(el, guest, go) {
             41
         ]
     ];
+    const angle = (i)=>(angles[i] || 0) * Math.PI / 2;
+    half.forEach((v, i)=>{
+        if (angles[i] % 2) v.reverse();
+    });
     function fit(i, u, v) {
         const [w, h] = half[i];
         return [
@@ -10235,7 +10291,7 @@ function overview(el, guest, go) {
         return result;
     }
     const bed = ()=>at(9);
-    const help = '拖动家具布置 · 轻点行走或互动';
+    const help = '拖动布置 · 点名称旋转 · 轻点互动';
     let drag;
     let x = 450, y = 423, tx = x, ty = y, dir = 1.55, step = 0, pose = '', action = '', last = 0, frame = 0;
     const backdrop = document.createElement('canvas');
@@ -10306,17 +10362,23 @@ function overview(el, guest, go) {
         }
         if (slots[11] >= 0) {
             const [u, v] = at(11);
+            c.save();
+            c.translate(u, v);
+            c.rotate(angle(11));
+            c.translate(-u, -v);
             rect(u - 53, v - 39, 106, 79, '#47281d', 2);
             for(let k = -2; k <= 2; k++)for(let j = -1; j <= 1; j++){
                 const a = u + 20 * k, b = v + 24 * j;
                 line(a - 9, b + 5, a, b - 4, '#ce8546', 8);
                 line(a, b - 4, a + 9, b + 5, '#a25c30', 8);
             }
+            c.restore();
         }
         c.save();
         if (slots[10] >= 0) {
             const [u, v] = at(10);
             c.translate(u, v);
+            c.rotate(angle(10));
             c.translate(-450, -284);
         }
         if (slots[10] === -1) c.globalAlpha = 0;
@@ -10352,6 +10414,7 @@ function overview(el, guest, go) {
             const [a, b] = at(3);
             c.save();
             c.translate(a, b);
+            c.rotate(angle(3));
             rect(-48, -34, 96, 68, '#953a26', 3);
             rect(-41, -28, 82, 56, '#224b50', 3, honey);
             for(let j = -2; j <= 2; j++){
@@ -10415,6 +10478,7 @@ function overview(el, guest, go) {
         const [bx, by] = bed();
         c.save();
         c.translate(bx, by);
+        c.rotate(angle(9));
         c.translate(-807, -153);
         wood(757, 60, 100, 183);
         rect(765, 68, 84, 164, '#ca9b6a', 4);
@@ -10527,6 +10591,7 @@ function overview(el, guest, go) {
             const [x, y] = at(i);
             c.save();
             c.translate(x, y);
+            c.rotate(angle(i));
             oval(4, 10, 40, 25, '#200e1266');
             if (i === 0) {
                 wood(-34, -26, 68, 9);
@@ -10625,6 +10690,20 @@ function overview(el, guest, go) {
             list.append(b);
         });
         hint.innerText = guest ? '仅供参观' : active < 0 ? help : '拖动家具或点地面放置 · 再点名称取消';
+        if (active >= 0 && !guest) {
+            const b = document.createElement('button');
+            b.className = 'btn hot';
+            b.textContent = '↻ 旋转 90°';
+            b.onclick = ()=>{
+                const i = active, [u, v] = at(i);
+                angles[i] = (angles[i] + 1) % 4;
+                half[i].reverse();
+                put('turns', angles);
+                if (slots[i] >= 0) place(packed(i, u, v), true);
+                else draw();
+            };
+            hint.prepend(b);
+        }
         if (active >= 0 && active !== 9 && slots[active] >= 0) {
             const b = document.createElement('button');
             b.textContent = '收起';
@@ -10686,12 +10765,12 @@ function overview(el, guest, go) {
         }
         c.restore();
     }
-    function place(pos) {
+    function place(pos, keep = false) {
         slots[active] = pos;
         const saved = local('floor', defaults.slice());
         for(let i = 0; i < slots.length; i++)if (slots[i] >= 0 || i === active) saved[i] = slots[i];
         put('floor', saved);
-        active = -1;
+        if (!keep) active = -1;
         draw();
     }
     function motion(ms) {
@@ -10727,7 +10806,9 @@ function overview(el, guest, go) {
         ctx.save();
         if (pose === 'sleep') {
             const [u, v] = bed();
-            ctx.translate(u, v - 56);
+            ctx.translate(u, v);
+            ctx.rotate(angle(9));
+            ctx.translate(0, -56);
             sleepingHead(ctx, p.skin, t);
         } else {
             ctx.translate(x, y);
@@ -10840,9 +10921,9 @@ function overview(el, guest, go) {
         action = pose = '';
         hint.innerText = help;
         const [bx, by] = bed();
-        if (Math.abs(u - bx) < 55 && Math.abs(v - by) < 95) {
-            tx = bx;
-            ty = Math.min(457, by + 106);
+        if (Math.abs(u - bx) < half[9][0] && Math.abs(v - by) < half[9][1]) {
+            tx = Math.max(46, Math.min(854, bx - 106 * Math.sin(angle(9))));
+            ty = Math.max(50, Math.min(457, by + 106 * Math.cos(angle(9))));
             action = 'sleep';
         } else if (u > 295 && u < 605 && v < 130) {
             tx = 450;
@@ -10869,9 +10950,9 @@ function overview(el, guest, go) {
     if (!guest) frame = requestAnimationFrame(motion);
 }
 
-return {overview,house};})();
+return {overview,house,turns};})();
 modules.main=(()=>{
-const { overview, house }=modules.lodge;
+const { overview, house, turns }=modules.lodge;
 const { names, expedition, generate, generateV7, generateV5, generateV2, generateLegacy, seeds, lands, dist, FIRE, groundValue }=modules.map;
 const { dishes, prepare, carriedBirds, nearby, tick, initial, finish, setPause, fieldState, useGear }=modules.rules;
 const { claimWeek, progress, weekly, tasks, orders, complete, collect, credit, loadout, consume, today }=modules.progress;
@@ -11031,6 +11112,7 @@ const portableKeys = [
     'album',
     'history',
     'floor',
+    'turns',
     'decor',
     'best',
     'solo.best',
@@ -11061,7 +11143,7 @@ function parseSave(code) {
     if (!code.startsWith('BF1-') || code.length > 2000000) throw Error();
     const obj = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(code.slice(4)), (c)=>c.charCodeAt(0))));
     const d = obj.data;
-    if (obj.version !== 1 || !d || !portableKeys.every((k)=>Object.prototype.hasOwnProperty.call(d, k))) throw Error();
+    if (obj.version !== 1 || !d || !portableKeys.every((k)=>k === "turns" || Object.prototype.hasOwnProperty.call(d, k))) throw Error();
     const p = progress(d.progress, now());
     p.usedKits = {};
     const ints = (v, max)=>Array.isArray(v) ? v.filter((n)=>Number.isInteger(n) && n >= 0 && n < max) : [];
@@ -11087,6 +11169,7 @@ function parseSave(code) {
         'solo.best': score(d['solo.best']),
         'solo.name': String(d['solo.name'] || '夜行者').slice(0, 12),
         duoName: String(d.duoName || '').slice(0, 8),
+        turns: Array.isArray(d.turns) ? d.turns.slice(0, 12).map((n)=>n & 3) : [],
         floor: Array.isArray(d.floor) ? d.floor.slice(0, 12).map((n)=>Number.isInteger(n) && n >= -1 && n <= 478868 ? n : null) : []
     };
     return clean;
@@ -11375,6 +11458,7 @@ async function syncTeam() {
         fish: s.fish,
         bird: (carriedBirds(s)[0]?.until || 0) - s.time,
         house: house(),
+        turns: turns(),
         hp: s.hp,
         dir: s.dir,
         started: !!s.started,
@@ -11517,6 +11601,13 @@ function ui() {
     $('[data-go="full"]').hidden = !!game || !document.documentElement.requestFullscreen;
     $('#tools').hidden = !!panel;
     modal.hidden = !panel;
+}
+function recipeCard(d) {
+    const meat = d.meat === 'bird' ? '<path fill="#fff0bd" d="M-10 0L-25 7Q-36 3-33 14Q-31 23-23 14L-8 10Z"/><path fill="#e77524" d="M-16 1C-11-21 18-24 25-12S22 13 1 12L-16 9Z"/><path stroke="#ffcb62" d="M-4-6Q9-16 16-10"/>' : '<path fill="#ffb444" d="M-19-4L-33-13L-30 10L-18 4Q6 27 30 0Q9-24-19-4Z"/><path stroke="#8f3c20" d="M-7-5L-11 2M3-5L-1 4M13-9Q8 0 14 9"/><circle cx="20" cy="-2" r="1"/>';
+    const plant = d.name.includes('松茸') ? '<path fill="#fff1b3" d="M-6-7L-14 15Q-1 22 12 15L6-6Z"/><path fill="#c16a30" d="M-23 0Q-16-26 4-21Q20-19 23-3Q0 5-23 0Z"/><path stroke="#ffd782" d="M-11-10L-8-12M0-15L5-14"/>' : '<path fill="#ae4b22" d="M-21 1Q-19-8-6-19Q16-11 16 3C16 22-26 22-21 1Z"/><path fill="#ffd378" d="M-20 8Q-2 0 15 7Q4 25-20 8Z"/><path stroke="#f5a43d" d="M-12-3L-7-9"/>';
+    const art = '<svg class="plate" viewBox="0 0 112 74" aria-hidden="true"><g stroke="#180f11" stroke-width="4" stroke-linejoin="round">' + '<ellipse cx="56" cy="49" rx="47" ry="15" fill="#fff1be"/>' + (d.key && d.meat ? '<ellipse cx="56" cy="46" rx="40" ry="11" fill="#eb842e"/><g transform="translate(69 33) rotate(-24)">' + meat + '</g><g transform="translate(35 33) rotate(16)">' + plant + '</g><path fill="#498385" d="M9 48Q56 67 103 48L88 66Q56 75 24 66Z"/>' : '<g transform="translate(56 32) rotate(-13) scale(1.38)">' + (d.key ? plant : meat) + '</g>') + '<path fill="#87bf44" d="M67 51Q72 34 91 38Q84 51 67 51Z"/></g><path fill="#fff5bc" d="M92 1L95 11L104 14L95 16L92 26L89 16L80 14L89 11Z"/></svg>';
+    const heart = '<svg viewBox="0 0 24 22"><path stroke="#35151a" stroke-width="1.5" fill="#ff5345" d="M12 21L3 12C-4 4 6-4 12 4C18-4 28 4 21 12Z"/></svg>';
+    return '<button class="dish" data-go="dish-' + d.name + '">' + art + '<b>' + d.name + '</b><span aria-label="恢复' + d.hp + '格">+' + heart.repeat(Math.floor(d.hp)) + (d.hp % 1 ? '<i>' + heart + '</i>' : '') + '</span><small>消耗 ' + d.cost + ' 分</small></button>';
 }
 function dialog(name, heading, html, close = true) {
     controls.reset();
@@ -11797,7 +11888,7 @@ function guide() {
     <p><b>黏蛙盯上你时，立刻停下。</b>被圆舌黏住会减速一半，持续 5 秒。每张图有 3 只野鸡，抓到后 40 秒内到营火边烤熟，恢复 1 血。留意左上角的进度圈。</p>
     <p><b>池边钓鱼</b>　靠近木板凳${controls.touch ? '点手掌' : '按 E'}下竿。浮漂下沉后，指针进入金色区时${controls.touch ? '点校准条或手掌' : '按 E、空格或点校准条'}收竿。校准失败后需等 60 秒，提前移动可收线。每池只能成功收竿一次，可能获得鲜鱼或 10 分物资，鲜鱼只留本局。在营火旁烤鱼恢复半格生命。</p>
     <div class="small">每张图有两个增益宝箱，开箱获得 25 秒加速、无声脚步或寻物指引。留意苔径上的紫红毒草，踩中会失去半格生命。在营火前交互可选择食材。松茸、野栗烤熟恢复半格，搭配鸡或鱼多回半格，吃掉会扣除物资分。</div><p>岩洞里有矿石或琥珀，蝙蝠每击扣半格血。点燃洞内柴堆，利用火圈掩护探索岔路。</p>
-    <div class="small">山路图只记录亲眼看过的路，苔径交叉处可以转向。探索过的井会标在图上，找到黄色入口后只能跳一次。每日挑战或练习前在行囊中选道具，点左上角图标或按数字键使用。积分、签到和收藏保存在此浏览器。</div>
+    <div class="small">山路图只记录亲眼看过的路，苔径交叉处可以转向。探索过的井会标在图上，黄井和蓝井可互传，任意一端使用后两井同时封闭。每日挑战或练习前在行囊中选道具，点左上角图标或按数字键使用。积分、签到和收藏保存在此浏览器。</div>
     <hr><b>演示山路</b>　<small>随时重试，不计入每日成绩</small>
     <div class="actions">${button('seedA', '连火径 · 314159', true)}${button('seedB', '回声径 · 271828')}${button('custom', '输入种子')}</div>`);
 }
@@ -11972,7 +12063,7 @@ async function go(key) {
     }
     if (key.startsWith('reward')) {
         const p = profile(), q = collect(p, Number(key.slice(-1)));
-        if (p !== q && saveProfile(q)) flash('委托奖励 +100');
+        if (p !== q && saveProfile(q)) flash('委托奖励 +50');
         jobBoard();
         return;
     }
@@ -11990,7 +12081,7 @@ async function go(key) {
     }
     if (key === 'visit' && game?.save.mate?.house) {
         dialog('visit', '', '', false);
-        overview(sheet, game.save.mate.house);
+        overview(sheet, game.save.mate.house, undefined, game.save.mate.turns);
         return;
     }
     if (team && game && (key === 'helpMate' || key.startsWith('take-'))) {
@@ -12477,12 +12568,9 @@ function frame(ms) {
         'roast'
     ].includes(nearby(s, w)?.type || '')) {
         const options = dishes(s, w);
-        if (options.length > 1 || options[0]?.key) {
+        if (options.length) {
             input.use = input.cook = false;
-            if (options.length === 1) {
-                if (prepare(s, w, options[0].name)) audio.play('cook');
-                else flash('生命已满');
-            } else dialog('kitchen', '营火烹饪', '<p>选择食材 · 烹饪后消耗，计时继续</p><div class="recipes">' + options.map((d)=>button('dish-' + d.name, d.name + '　♥ +' + d.hp + (d.cost ? '　−' + d.cost + ' 分' : ''), true)).join('') + '</div>');
+            dialog('kitchen', '营火烹饪', '<p>选择食材 · 烹饪后消耗，计时继续</p><div class="recipes">' + options.map(recipeCard).join('') + '</div>');
         }
     }
     teamInput(s, input);
