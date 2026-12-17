@@ -8216,6 +8216,19 @@ const { pond, angling, fish }=modules.waterArt;
 const { observe }=modules.survey;
 const cream = '#f8edcd', gold = '#ffcf60', sky = '#c2d6ce', ink = '#030a10', pi = Math.PI;
 const font = '"Microsoft YaHei","PingFang SC",sans-serif';
+function nearestTreasure(s, w, p) {
+    const cave = underground(p);
+    let target, best = Infinity;
+    for(let i = 0; i < w.items.length; i++){
+        const q = w.items[i];
+        if (!(q.value > 0) || q.kind === 5 || underground(q) !== cave || cave && Math.abs(q.x - p.x) >= 1600) continue;
+        const d = (p.x - q.x) ** 2 + (p.y - q.y) ** 2;
+        if (d >= best || s.collected.includes(i) || s.shared.includes('item' + i)) continue;
+        best = d;
+        target = q;
+    }
+    return target;
+}
 function topLayout(width, touch, count) {
     const step = touch ? 57 : 52;
     const status = clamp(width / 2 - 109 - step * (count + 2), 205, 294);
@@ -8874,7 +8887,7 @@ class Renderer {
             tag(c, m.x, m.y - 76, m.down ? '倒地 · ' + m.name : m.name, 14, '#86ffe3');
         }
         if (s.buffs[2] > s.time) {
-            const target = w.items.filter((q, i)=>underground(q) === underground(p) && !s.collected.includes(i) && !s.shared.includes('item' + i)).sort((a, b)=>dist(p, a) - dist(p, b))[0];
+            const target = nearestTreasure(s, w, p);
             if (target) {
                 c.save();
                 c.translate(p.x, p.y - 20);
