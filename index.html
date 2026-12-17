@@ -4718,8 +4718,31 @@ function gear(c, kind, time) {
     plate(c, 'M0 -6 L1 -1 5 0 1 1 0 6 -1 1 -5 0 -1 -1Z', '#fff9dc', ink, 0);
     c.restore();
 }
+function drawPortrait(c, x, y, size, id) {
+    const [hood, top, trim, scarf, , eyes] = cloth[id] || cloth[0];
+    c.save();
+    c.translate(x, y);
+    c.scale(size, size);
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+    plate(c, 'M-6 6 L-17 9 -13 12 -16 15 -4 13 2 10Z', scarf, ink, 1.9);
+    plate(c, 'M-13 7 Q-17 -2 -8 -12 L-10 -15 Q2 -17 10 -9 Q16 -3 14 7 L8 11 -6 12Z', hood, ink, 2.4);
+    plate(c, 'M-13 1 Q-12 -7 -5 -11 L-8 -14 Q3 -15 9 -8 Q-1 -10 -6 1 L-7 -3Z', top, ink, 0);
+    line(c, trim, 1.3, -10, -6, -5, -11, -6, -13, 0, -13);
+    plate(c, 'M-7 6 Q-8 -4 3 -8 Q13 -7 13 5 L9 9 -2 10Z', ink, ink, 1.8);
+    line(c, trim, 1.35, -7, 0, -4, -5, 3, -8, 8, -6);
+    dot(c, -.3, 1.8, 1.55, 3.2, eyes);
+    dot(c, 8.3, 1.3, 1.32, 2.95, id ? eyes : gold);
+    plate(c, 'M-12 6 Q-3 11 13 6 L12 11 3 15 -10 13Z', scarf, ink, 1.9);
+    line(c, trim, 1.1, -8, 9, -2, 10, 5, 9);
+    if (id) {
+        c.translate(0, 39);
+        headdress(c, id, 0, 0);
+    }
+    c.restore();
+}
 
-return {plate,shape,line,dot,glow,cabin,cloth,headdress,relic,lantern,hero,beast,pit,desk,ranger,shelter,well,pheasant,frog,gear,sleepingHead};})();
+return {plate,shape,line,dot,glow,cabin,cloth,headdress,relic,lantern,hero,beast,pit,desk,ranger,shelter,well,pheasant,frog,gear,drawPortrait,sleepingHead};})();
 modules.waterArt=(()=>{
 const { plate, shape, line, dot, glow }=modules.sprites;
 const ink = '#040e17', silver = '#adf4ef', gold = '#ffd570';
@@ -9201,10 +9224,28 @@ class Renderer {
 return {Renderer,clock};})();
 modules.atlas=(()=>{
 const { underground, dist, home, random, arms, clamp, project }=modules.map;
+const { drawPortrait }=modules.sprites;
 const { discovered }=modules.survey;
 const { line, oval, poly }=modules.terrain;
 const brown = '#3d281b', ink = '#170f0c', paper = '#f5dca4';
 const font = '"Microsoft YaHei","PingFang SC",sans-serif';
+function pinCenter(p) {
+    return {
+        x: p.x,
+        y: p.y + (p.y < 98 ? 46 : -46)
+    };
+}
+function playerPin(c, p, skin) {
+    const { x, y } = pinCenter(p), dir = Math.sign(p.y - y);
+    c.save();
+    c.lineJoin = 'round';
+    poly(c, '#ffda73', '#091622', 3, x - 13, y + dir * 25, p.x, p.y, x + 13, y + dir * 25);
+    oval(c, x, y, 33, 33, '#091622');
+    oval(c, x, y, 30, 30, '#ffda73');
+    oval(c, x, y, 26, 26, '#fff5d2');
+    drawPortrait(c, x, y + (skin ? 5 : 0), skin ? 1.24 : 1.55, skin);
+    c.restore();
+}
 function drawMap(cv, s, w) {
     cv.width = 1200;
     cv.height = 964;
@@ -9213,18 +9254,22 @@ function drawMap(cv, s, w) {
     if (underground(s.p) && w.cave) {
         c.fillStyle = '#181928';
         c.fillRect(0, 0, 600, 482);
+        const origin = 20000 + 4096 * Math.round((s.p.x - 20000) / 4096);
         c.translate(100, 242);
         c.scale(.53, .53);
-        c.translate(-20000, -20000);
+        c.translate(-origin, -20000);
         c.lineCap = 'round';
         for (const q of w.cave.roads)line(c, '#645e70', 2 * q.r, q.a.x, q.a.y, q.b.x + .1, q.b.y);
         for (const q of w.cave.gates)oval(c, q.x, q.y, 19, 19, '#96f0fa');
         for (const q of s.lights)oval(c, q.x, q.y, 16, 16, '#ffb653');
-        oval(c, s.p.x, s.p.y, 13, 13, '#fff');
         c.setTransform(2, 0, 0, 2, 0, 0);
+        playerPin(c, {
+            x: 100 + (s.p.x - origin) * .53,
+            y: 242 + (s.p.y - 20000) * .53
+        }, s.skin);
         c.fillStyle = '#fff';
         c.font = 'bold 16px sans-serif';
-        c.fillText('洞穴   白色 · 你    蓝色 · 洞口    金色 · 篝火', 24, 37);
+        c.fillText('洞穴   头像 · 你    蓝色 · 洞口    金色 · 篝火', 24, 37);
         return;
     }
     const roads = discovered(s.survey, w).filter((q)=>!underground(q.a));
@@ -9394,6 +9439,11 @@ function drawMap(cv, s, w) {
     line(c, paper, 4, x, y + 6, x, y - 1);
     const occupied = [
         {
+            ...pinCenter(you),
+            w: 72,
+            h: 72
+        },
+        {
             x: 548,
             y: 58,
             w: 30,
@@ -9513,9 +9563,7 @@ function drawMap(cv, s, w) {
         const far = seen.reduce((a, b)=>dist(a, home) > dist(b, home) ? a : b);
         if (dist(far, home) > 760) label(pos(far), arms[i], brown, 21);
     }
-    oval(c, you.x, you.y, 14, 14, ink);
-    oval(c, you.x, you.y, 11, 11, '#fff5dd');
-    oval(c, you.x, you.y, 7, 7, '#aa311a');
+    playerPin(c, you, s.skin);
 }
 
 return {drawMap};})();
@@ -11067,7 +11115,7 @@ function overview(el, guest, go, angles = guest ? [] : turns()) {
 return {overview,house,turns};})();
 modules.main=(()=>{
 const { overview, house, turns }=modules.lodge;
-const { names, expedition, generate, generateV7, generateV5, generateV2, generateLegacy, seeds, lands, dist, FIRE, groundValue }=modules.map;
+const { underground, names, expedition, generate, generateV7, generateV5, generateV2, generateLegacy, seeds, lands, dist, FIRE, groundValue }=modules.map;
 const { dishes, prepare, carriedBirds, nearby, tick, initial, finish, setPause, fieldState, useGear }=modules.rules;
 const { claimWeek, progress, weekly, tasks, orders, complete, collect, credit, loadout, consume, today }=modules.progress;
 const { profile, saveProfile, market }=modules.market;
@@ -11888,7 +11936,7 @@ function map() {
     <div class="mapwrap"><canvas id="atlas"></canvas>
     <div><div class="small">种子 ${w.seed}　·　${team ? '双人模式' : s.weather ? '每周特殊地图' : game.daily ? '每日第 ' + game.daily.slot + ' 场' : s.peaceful ? '无怪验算' : '练习模式'}</div>
     <p>携带 <strong>${s.score}</strong>　 松脂 <b>${s.resin}</b>　生命 <b>${s.hp}</b>${s.fish ? '　鲜鱼 <b>' + s.fish + '</b>' : ''}</p>
-    <div class="small">只标出探索过的路段和井。白圈是你，朱线是足迹，绿线是苔径。${s.seenPonds.length ? '蓝色标记是池塘。' : ''}<br>点地图放大，再点缩小。</div>
+    <div class="small">头像尖角指向你的位置。${underground(s.p) ? '蓝色是洞口，金色是篝火。' : '朱线是足迹，绿线是苔径。只标出探索过的路段和井。' + (s.seenPonds.length ? '蓝色标记是池塘。' : '')}<br>点地图放大，再点缩小。</div>
     <p>${s.clue || '阿远进山后没回来。路上留有他的东西。'}</p>
     ${home ? button('room', '木屋全景') + (s.mate?.house ? ' ' + button('visit', '拜访队友') : '') + ' ' + button('listen', '关灯听声') : ''}
     </div></div>
